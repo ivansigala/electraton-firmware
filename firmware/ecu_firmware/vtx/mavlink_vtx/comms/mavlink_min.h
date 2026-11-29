@@ -60,6 +60,11 @@
 #define MAVLINK_CRC_RAW_IMU           144U /* confirmed: mavfwd's RAW_IMU validates */
 #define MAVLINK_MSG_ATTITUDE          30U
 #define MAVLINK_CRC_ATTITUDE          39U
+#define MAVLINK_MSG_GLOBAL_POSITION_INT 33U
+/* Derived, not captured - the same derivation as NAMED_VALUE_FLOAT's below,
+ * which reproduces HEARTBEAT 50 and ATTITUDE 39. If a ground station shows
+ * bad CRCs for id 33, suspect this first. */
+#define MAVLINK_CRC_GLOBAL_POSITION_INT 104U
 #define MAVLINK_MSG_NAMED_VALUE_FLOAT 251U
 /* Derived, not captured: the CRC_EXTRA derivation (x25 over the message and
  * field names) reproduces all four hardware-confirmed constants above. */
@@ -172,6 +177,18 @@ uint16_t mavlink_gps_raw_int(uint8_t *out, size_t cap, mavlink_node_t *node,
                              int32_t lat_1e7, int32_t lon_1e7, int32_t alt_mm,
                              uint16_t eph, uint16_t epv,
                              uint16_t vel_cm_s, uint16_t cog_cdeg);
+
+/*!
+ * @brief GLOBAL_POSITION_INT: the fused position from nav/ins.c.
+ * @param alt_mm          above mean sea level
+ * @param relative_alt_mm above the INS origin (the first good fix)
+ * @param v_cm_s          velocity north, east, down, cm/s; saturated
+ * @param hdg_cdeg        heading 0..35999, MAVLINK_U16_UNKNOWN if not known
+ */
+uint16_t mavlink_global_position_int(uint8_t *out, size_t cap, mavlink_node_t *node,
+                                     uint32_t time_boot_ms, int32_t lat_1e7, int32_t lon_1e7,
+                                     int32_t alt_mm, int32_t relative_alt_mm,
+                                     const int32_t v_cm_s[3], uint16_t hdg_cdeg);
 
 /*! @brief ATTITUDE: Euler angles in radians, body rates in rad/s, from
  *         nav/ahrs.c. */

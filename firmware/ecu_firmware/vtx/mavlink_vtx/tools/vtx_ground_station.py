@@ -111,6 +111,7 @@ MAV_CRC_EXTRA = {
     27: 144,   # RAW_IMU
     26: 170,   # SCALED_IMU
     30: 39,    # ATTITUDE
+    33: 104,   # GLOBAL_POSITION_INT  (derived, not yet seen on the link)
     251: 170,  # NAMED_VALUE_FLOAT
     109: 185,  # RADIO_STATUS  (confirmed against a captured frame)
 }
@@ -196,10 +197,21 @@ def mav_describe(msgid, pl):
         return (f"ATTITUDE {t_ms / 1000.0:8.2f}s "
                 f"roll {roll * d:+7.2f} pitch {pitch * d:+7.2f} yaw {yaw * d:+7.2f} deg  "
                 f"rates {p * d:+6.1f}{q * d:+6.1f}{r * d:+6.1f}dps")
+    if msgid == 33:
+        pl = pl.ljust(28, b"\x00")
+        t_ms, lat, lon, alt, rel = struct.unpack_from("<Iiiii", pl, 0)
+        vx, vy, vz, hdg = struct.unpack_from("<hhhH", pl, 20)
+        hd = "   hdg   -" if hdg == 65535 else f"   hdg {hdg / 100.0:5.1f}"
+        return (f"GLOBAL_POSITION_INT {t_ms / 1000.0:8.2f}s "
+                f"{lat / 1e7:+11.7f} {lon / 1e7:+12.7f} {alt / 1000.0:7.1f}m "
+                f"v {vx / 100.0:+6.2f}{vy / 100.0:+6.2f}{vz / 100.0:+6.2f}m/s{hd}")
     if msgid == 251:
         pl = pl.ljust(18, b"\x00")
         t_ms, value = struct.unpack_from("<If", pl, 0)
         name = pl[8:18].split(b"\x00", 1)[0].decode("ascii", "replace")
+        if name == "INS_STATE":
+            label = {0: "waiting (fix/heading)", 1: "GPS-aided", 2: "DEAD RECKONING", 3: "RE-ANCHORED"}
+            return f"INS_STATE {label.get(int(value), value)}"
         if name == "MAG_STATE":
             label = {0: "unverified", 1: "trusted", 2: "DROPPED (disagrees with GPS)"}
             return f"MAG_STATE {label.get(int(value), value)}"

@@ -6,6 +6,8 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include <math.h>
+
 /* FreeRTOS kernel includes. */
 #include "FreeRTOS.h"
 #include "task.h"
@@ -27,6 +29,7 @@
 #include "mavlink_min.h"
 #include "gps_m10.h"
 #include "ahrs.h"
+#include "ins.h"
 #include "mag_cal.h"
 #include "pmac_link.h"
 
@@ -171,12 +174,34 @@ static const char *const k_pmac_names[PMAC_TV_COUNT] = {
  * every 5 ms, so this is pure insurance against a scheduling hiccup rather
  * than a working buffer. Overruns are counted, never silently dropped.
  */
-#define  VTX_TX_SLOTS          16U /* the busiest pass queues 11: HEARTBEAT,
+#define  VTX_TX_SLOTS          24U /* the busiest pass queues 12: HEARTBEAT,
                                      * 6 x NAMED_VALUE_FLOAT, RAW_IMU,
-                                     * ATTITUDE, GPS_RAW_INT */
+                                     * ATTITUDE, GPS_RAW_INT, a motor value and
+                                     * GLOBAL_POSITION_INT. 16 left 3 spare. */
 /* Motor controller telemetry older than this is not sent: the Linux daemon
  * sends at 10 Hz, so a second of silence means it or the link is down. */
 #define  PMAC_STALE_MS       1000U
+
+/*
+ * GPS/IMU fusion (nav/ins.c). GLOBAL_POSITION_INT goes out on every other
+ * VTX_IMU_DIVISOR pass, 25 Hz; its status as NAMED_VALUE_FLOAT once a second,
+ * half a second after the heartbeat so the two bursts do not share a pass.
+ */
+#define  INS_ENABLED           1
+#define  INS_POS_DIVISOR       2U   /* x VTX_IMU_DIVISOR samples: 25 Hz */
+#define  INS_NHC_DIVISOR       4U   /* non-holonomic constraint at 50 Hz */
+#define  INS_STATUS_OFFSET_MS  500U
+/*
+ * The IMU's distance ahead of the rear axle, m - see INS_NHC_LEVER_X in
+ * nav/ins.h. MEASURE IT once the board is mounted: in the simulation, leaving
+ * a true 0.5 m at 0 costs about a third of the fused accuracy.
+ */
+#define  INS_IMU_AHEAD_OF_AXLE_M 0.0f
+/* Motor speed is used as a speed measurement only while this fresh. */
+#define  INS_RPM_MAX_AGE_MS    300U
+/* Parked means, besides a quiet IMU: GPS speed and motor speed near zero. */
+#define  INS_ZUPT_MAX_GPS_MM_S 500U
+#define  INS_ZUPT_MAX_RPM      50.0f
 /* Big enough for the longest frame either format produces: GPS_RAW_INT is 42
  * bytes on the wire against the raw frame's 24. */
 #define  VTX_SLOT_BYTES        48U
@@ -280,6 +305,20 @@ typedef struct {
     uint32_t speed_mm_s;
     uint32_t course_1e3;   /*!< degrees x 1000, >= 360000 when unknown */
     uint32_t head_acc_1e5; /*!< degrees x 1e5; UINT32_MAX when not reported (NMEA) */
+
+    /*
+     * For the INS, straight from NAV-PVT. NMEA has no velocity vector and no
+     * accuracy estimate, so on NMEA these are not filled and ubx is false:
+     * the INS does not use a solution it cannot weigh.
+     */
+    bool     ubx;          /*!< the fields below are valid */
+    bool     fix_ok;       /*!< gnssFixOK */
+    int32_t  hmsl_mm;
+    int32_t  vel_ned_mm_s[3];
+    uint32_t h_acc_mm;
+    uint32_t v_acc_mm;
+    uint32_t s_acc_mm_s;
+    uint32_t itow_ms;
 } gps_snapshot_t;
 
 static gps_snapshot_t s_gps_snap;
@@ -541,9 +580,11 @@ int main(void)
 
     micros_init();
 
-    /* configMINIMAL_STACK_SIZE + 300: icm42686_data_t plus the burst buffer is
-     * a few hundred bytes of frame, and PRINTF is not cheap on stack either. */
-    if (xTaskCreate(imu_task, "imu_task", configMINIMAL_STACK_SIZE + 300, NULL, imu_task_PRIORITY, NULL) !=
+    /* configMINIMAL_STACK_SIZE + 500: icm42686_data_t plus the burst buffer is
+     * a few hundred bytes of frame, and PRINTF is not cheap on stack either.
+     * The INS's measurement updates add about 700 bytes of small matrices -
+     * its 10x10 scratch is static, not on this stack. Words, not bytes. */
+    if (xTaskCreate(imu_task, "imu_task", configMINIMAL_STACK_SIZE + 500, NULL, imu_task_PRIORITY, NULL) !=
         pdPASS)
     {
         PRINTF("IMU task creation failed!.\r\n");
@@ -637,13 +678,45 @@ static void ahrs_feed_gps(ahrs_t *ahrs, const gps_snapshot_t *snap)
     ahrs_update_course(ahrs, fix_ok, (float)snap->speed_mm_s / 1000.0f, course, acc);
 }
 
+#if INS_ENABLED
+/*!
+ * @brief Feed one new GPS solution to the INS. Only NAV-PVT carries the
+ *        velocity vector and the accuracy figures it weighs a fix by, so an
+ *        NMEA solution is not used.
+ */
+static void ins_feed_gps(ins_t *ins, const gps_snapshot_t *snap)
+{
+    ins_gps_t fix;
+
+    if (!snap->ubx)
+    {
+        return;
+    }
+
+    fix.fix_ok  = snap->fix_ok && (snap->fix_type >= GPS_FIX_TYPE_3D_FIX);
+    fix.lat_1e7 = snap->lat_1e7;
+    fix.lon_1e7 = snap->lon_1e7;
+    fix.hmsl_mm = snap->hmsl_mm;
+    for (uint32_t i = 0U; i < 3U; i++)
+    {
+        fix.vel_ned[i] = (float)snap->vel_ned_mm_s[i] * 1e-3f;
+    }
+    fix.h_acc = (float)snap->h_acc_mm * 1e-3f;
+    fix.v_acc = (float)snap->v_acc_mm * 1e-3f;
+    fix.s_acc = (float)snap->s_acc_mm_s * 1e-3f;
+
+    (void)ins_update_gps(ins, &fix);
+}
+#endif
+
 /*!
  * @brief The IMU, the attitude filter, and everything on the VTX link.
  *
- * Every 5 ms: read the ICM-42686-P, run the attitude filter, and hand it any
- * new GPS solution. Every VTX_IMU_DIVISOR-th pass: RAW_IMU (accelerometer,
- * gyro and the latest magnetometer sample, all raw counts) and ATTITUDE. Also
- * HEARTBEAT at 1 Hz and GPS_RAW_INT per GPS solution.
+ * Every 5 ms: read the ICM-42686-P, run the attitude filter and the INS, and
+ * hand them any new GPS solution and motor speed. Every VTX_IMU_DIVISOR-th
+ * pass: RAW_IMU (accelerometer, gyro and the latest magnetometer sample, all
+ * raw counts) and ATTITUDE; every other one of those, GLOBAL_POSITION_INT.
+ * Also HEARTBEAT at 1 Hz and GPS_RAW_INT per GPS solution.
  *
  * This task is the only writer of the VTX queue and of the MAVLink sequence
  * counter, which is why the GPS and magnetometer data come to it through
@@ -656,6 +729,9 @@ static void imu_task(void *pvParameters)
     status_t        status;
     /* Static: the filter state is small, but this task's stack is not. */
     static ahrs_t   ahrs;
+#if INS_ENABLED
+    static ins_t    ins; /* 10x10 covariance: definitely not on the stack */
+#endif
 
     (void)pvParameters;
 
@@ -671,11 +747,20 @@ static void imu_task(void *pvParameters)
     imu_spi.enable_dma     = true;
     imu_spi.pcs_continuous = true;
 
+    /*
+     * Without the IMU - sensor board unplugged - this task keeps running: it
+     * is the only writer of the VTX link, so HEARTBEAT, GPS_RAW_INT and the
+     * motor controller values must not depend on the IMU being there. Only
+     * the messages computed from IMU samples (RAW_IMU, ATTITUDE,
+     * GLOBAL_POSITION_INT) stop.
+     */
+    bool imu_ok = true;
+
     status = spi_init(&imu_spi);
     if (status != kStatus_Success)
     {
-        PRINTF("IMU: spi_init failed (%d)\r\n", (int)status);
-        vTaskDelete(NULL);
+        PRINTF("IMU: spi_init failed (%d), VTX link continues without IMU data\r\n", (int)status);
+        imu_ok = false;
     }
 
     icm42686_get_default_config(&imu, &imu_spi);
@@ -688,14 +773,18 @@ static void imu_task(void *pvParameters)
     imu.accel_odr = ACCEL_ODR_200Hz;
     imu.gyro_odr  = GYRO_ODR_200Hz;
 
-    status = icm42686_init(&imu);
-    if (status != kStatus_Success)
+    if (imu_ok)
     {
-        uint8_t id = 0U;
-        (void)icm42686_who_am_i(&imu, &id);
-        PRINTF("IMU: init failed (%d), WHO_AM_I=0x%02X expected 0x%02X\r\n",
-               (int)status, id, ICM42686_WHO_AM_I_VAL);
-        vTaskDelete(NULL);
+        status = icm42686_init(&imu);
+        if (status != kStatus_Success)
+        {
+            uint8_t id = 0U;
+            (void)icm42686_who_am_i(&imu, &id);
+            PRINTF("IMU: init failed (%d), WHO_AM_I=0x%02X expected 0x%02X - "
+                   "VTX link continues without IMU data\r\n",
+                   (int)status, id, ICM42686_WHO_AM_I_VAL);
+            imu_ok = false;
+        }
     }
 
     if (!s_dwt_ok)
@@ -705,6 +794,10 @@ static void imu_task(void *pvParameters)
     }
 
     ahrs_init(&ahrs);
+#if INS_ENABLED
+    ins_init(&ins);
+    ins.nhc_lever_x = INS_IMU_AHEAD_OF_AXLE_M;
+#endif
 
     uint32_t   reads    = 0U;
     uint32_t   fails    = 0U;
@@ -715,6 +808,14 @@ static void imu_task(void *pvParameters)
 #if VTX_STREAM_MAVLINK
     TickType_t next_beat = xTaskGetTickCount();
 #endif
+#if INS_ENABLED
+    uint32_t   pmac_seen   = 0U;    /* pm.seq last given to the INS */
+    uint32_t   gps_speed   = 0U;    /* mm/s, last solution with a fix */
+    TickType_t gps_fix_at  = 0U;
+    bool       gps_had_fix = false;
+    uint32_t   ins_cyc_max = 0U;    /* worst INS pass this second, cycles */
+    TickType_t next_ins_status = xTaskGetTickCount() + pdMS_TO_TICKS(INS_STATUS_OFFSET_MS);
+#endif
 
     while (1)
     {
@@ -722,8 +823,14 @@ static void imu_task(void *pvParameters)
         float          dt;
         gps_snapshot_t gps;
         mag_snapshot_t mag;
+        bool           gps_new  = false;
+        bool           imu_used = false; /* this sample went to the filters */
+        float          acc_b[3] = {0.0f, 0.0f, 0.0f};
 
-        status = icm42686_read_data(&imu, &sample);
+        /* No IMU: every pass is a failed sample, without the bus traffic or the
+         * read-failed warning. reads still counts passes - the divisors below
+         * use it as the pass clock. */
+        status = imu_ok ? icm42686_read_data(&imu, &sample) : kStatus_Fail;
         reads++;
 
         now    = micros64();
@@ -734,7 +841,6 @@ static void imu_task(void *pvParameters)
         {
             float gyro_s[3];
             float gyro_b[3];
-            float acc_b[3];
 
             for (uint32_t i = 0U; i < 3U; i++)
             {
@@ -748,9 +854,10 @@ static void imu_task(void *pvParameters)
             if ((dt > 0.0f) && (dt < 0.05f))
             {
                 ahrs_update(&ahrs, gyro_b, acc_b, dt);
+                imu_used = true;
             }
         }
-        else
+        else if (imu_ok)
         {
             /*
              * kStatus_Timeout means the transfer was accepted but the eDMA
@@ -784,6 +891,7 @@ static void imu_task(void *pvParameters)
         if ((gps.updates != 0U) && (gps.updates != gps_seen))
         {
             gps_seen = gps.updates;
+            gps_new  = true;
             ahrs_feed_gps(&ahrs, &gps);
 
 #if VTX_STREAM_MAVLINK
@@ -801,13 +909,93 @@ static void imu_task(void *pvParameters)
 #endif
         }
 
-        /* Every sample feeds the filter, but only every Nth is transmitted:
-         * a GCS has no use for 200 Hz and the link does. */
-        if ((status == kStatus_Success) && ((reads % VTX_IMU_DIVISOR) == 0U))
+#if INS_ENABLED
+        /*
+         * The INS, after the attitude filter it takes its attitude from.
+         * Prediction first, so each correction applies to the state as of now.
+         * A GPS solution is used even on a pass whose IMU read failed: it is
+         * consumed here or not at all.
+         */
+        uint32_t ins_c0 = s_dwt_ok ? DWT->CYCCNT : 0U;
+
+        if (imu_used)
         {
-            vtx_queue_imu_sample(&sample, (mag.updates != 0U) ? mag.raw : NULL);
+            ins_predict(&ins, ahrs.q, acc_b,
+                        ahrs.yaw_aligned || (ahrs.mag_state == kAhrsMagTrusted), dt);
+        }
+        if (gps_new)
+        {
+            ins_feed_gps(&ins, &gps);
+            if (gps.fix_type >= GPS_FIX_TYPE_3D_FIX)
+            {
+                gps_speed   = gps.speed_mm_s;
+                gps_fix_at  = xTaskGetTickCount();
+                gps_had_fix = true;
+            }
+        }
+        if (imu_used)
+        {
+            pmac_telem_t pm     = {0}; /* left alone when nothing has arrived */
+            uint32_t     pm_age = pmac_link_latest(&pm);
+            bool         rpm_ok = (pm_age < INS_RPM_MAX_AGE_MS) &&
+                                  ((pm.valid & (1UL << PMAC_TV_SPEED_RPM)) != 0U);
+
+            /* Motor speed, once per message from Linux. Torque gates out
+             * wheelspin inside the INS; unknown torque is passed as NAN. */
+            if (rpm_ok && (pm.seq != pmac_seen))
+            {
+                pmac_seen = pm.seq;
+                ins_update_speed(&ins, ahrs.q, pm.v[PMAC_TV_SPEED_RPM],
+                                 ((pm.valid & (1UL << PMAC_TV_TORQUE_PU)) != 0U)
+                                     ? pm.v[PMAC_TV_TORQUE_PU] : NAN);
+            }
+
+            if ((reads % INS_NHC_DIVISOR) == 0U)
+            {
+                ins_update_nhc(&ins, ahrs.q, ahrs.rate);
+            }
+
+            /*
+             * Parked: a quiet IMU is not enough - a car cruising on a smooth
+             * road can be as quiet - so the GPS speed and the motor speed must
+             * agree, whichever of them is available. Without either, no ZUPT.
+             */
+            {
+                bool still    = ins_still(&ins, ahrs.rate, acc_b, dt);
+                bool gps_live = gps_had_fix && ((xTaskGetTickCount() - gps_fix_at) < pdMS_TO_TICKS(1000U));
+                bool gps_slow = gps_speed < INS_ZUPT_MAX_GPS_MM_S;
+                bool rpm_slow = rpm_ok && (fabsf(pm.v[PMAC_TV_SPEED_RPM]) < INS_ZUPT_MAX_RPM);
+
+                if (still && (gps_live || rpm_ok) && (!gps_live || gps_slow) && (!rpm_ok || rpm_slow))
+                {
+                    ins_update_zupt(&ins);
+                }
+            }
+
+            if (s_dwt_ok)
+            {
+                uint32_t cyc = DWT->CYCCNT - ins_c0;
+
+                if (cyc > ins_cyc_max)
+                {
+                    ins_cyc_max = cyc;
+                }
+            }
+        }
+#endif
+
+        /* Every sample feeds the filter, but only every Nth pass transmits:
+         * a GCS has no use for 200 Hz and the link does. The IMU messages need
+         * this pass's sample; the motor controller value below does not. */
+        if ((reads % VTX_IMU_DIVISOR) == 0U)
+        {
+            if (status == kStatus_Success)
+            {
+                vtx_queue_imu_sample(&sample, (mag.updates != 0U) ? mag.raw : NULL);
+            }
 
 #if VTX_STREAM_MAVLINK
+            if (status == kStatus_Success)
             {
                 uint8_t  frame[VTX_SLOT_BYTES];
                 uint16_t len;
@@ -818,6 +1006,42 @@ static void imu_task(void *pvParameters)
                                        (uint32_t)(now / 1000ULL), roll, pitch, yaw,
                                        ahrs.rate[0], ahrs.rate[1], ahrs.rate[2]);
                 vtx_queue_frame(frame, len);
+
+#if INS_ENABLED
+                /* The fused position, every other pass: 25 Hz. */
+                {
+                    int32_t lat, lon, alt;
+
+                    if ((((reads / VTX_IMU_DIVISOR) % INS_POS_DIVISOR) == 0U) &&
+                        ins_position(&ins, &lat, &lon, &alt))
+                    {
+                        float    v[3];
+                        int32_t  v_cm[3];
+                        uint16_t hdg = (uint16_t)MAVLINK_U16_UNKNOWN;
+
+                        ins_velocity(&ins, v);
+                        for (uint32_t i = 0U; i < 3U; i++)
+                        {
+                            v_cm[i] = (int32_t)roundf(v[i] * 100.0f);
+                        }
+                        if (ahrs.yaw_aligned || (ahrs.mag_state == kAhrsMagTrusted))
+                        {
+                            float cdeg = yaw * (18000.0f / 3.14159265f);
+
+                            if (cdeg < 0.0f)
+                            {
+                                cdeg += 36000.0f;
+                            }
+                            hdg = (cdeg >= 35999.5f) ? 0U : (uint16_t)roundf(cdeg);
+                        }
+                        len = mavlink_global_position_int(frame, sizeof(frame), &s_mav,
+                                                          (uint32_t)(now / 1000ULL), lat, lon, alt,
+                                                          (int32_t)roundf(ins_height(&ins) * 1000.0f),
+                                                          v_cm, hdg);
+                        vtx_queue_frame(frame, len);
+                    }
+                }
+#endif
             }
 
             /*
@@ -919,6 +1143,48 @@ static void imu_task(void *pvParameters)
         }
 #endif
 
+#if VTX_STREAM_MAVLINK && INS_ENABLED
+        /*
+         * INS status, once a second, half a second off the heartbeat burst.
+         * INS_STATE: 0 waiting (no fix, or heading not yet known - GPS-only
+         * smoothing), 1 GPS-aided, 2 dead reckoning, 3 just re-anchored to the
+         * GPS. INS_PSTD: horizontal position sigma, m. INS_REJ: GPS positions
+         * rejected as outliers since power-up. INS_K: learned motor speed
+         * scale, m/s per 1000 rpm (0 until the motor controller reports).
+         * INS_US: worst INS processing time in one sample this second, us -
+         * the budget is a tenth of the 5 ms tick.
+         */
+        if ((int32_t)(xTaskGetTickCount() - next_ins_status) >= 0)
+        {
+            uint8_t  frame[VTX_SLOT_BYTES];
+            uint16_t len;
+            uint32_t t_ms = (uint32_t)(now / 1000ULL);
+
+            next_ins_status += pdMS_TO_TICKS(VTX_HEARTBEAT_MS);
+
+            len = mavlink_named_value_float(frame, sizeof(frame), &s_mav, t_ms, "INS_STATE",
+                                            (float)ins.state);
+            vtx_queue_frame(frame, len);
+            len = mavlink_named_value_float(frame, sizeof(frame), &s_mav, t_ms, "INS_PSTD",
+                                            ins.valid ? ins_hpos_std(&ins) : NAN);
+            vtx_queue_frame(frame, len);
+            len = mavlink_named_value_float(frame, sizeof(frame), &s_mav, t_ms, "INS_REJ",
+                                            (float)ins.gps_rejected);
+            vtx_queue_frame(frame, len);
+            len = mavlink_named_value_float(frame, sizeof(frame), &s_mav, t_ms, "INS_K",
+                                            ins_speed_scale(&ins, NULL));
+            vtx_queue_frame(frame, len);
+            if (s_dwt_ok)
+            {
+                len = mavlink_named_value_float(frame, sizeof(frame), &s_mav, t_ms, "INS_US",
+                                                (float)ins_cyc_max /
+                                                    (float)(SystemCoreClock / 1000000U));
+                vtx_queue_frame(frame, len);
+                ins_cyc_max = 0U;
+            }
+        }
+#endif
+
         vTaskDelay(pdMS_TO_TICKS(IMU_SAMPLE_RATE_MS));
     }
 }
@@ -966,16 +1232,21 @@ static void mag_task(void *pvParameters)
 
         /* Nothing answered where we expected it - say who is on the bus, if
          * anyone. All-silent points at the pull-ups; something at another
-         * address points at ADSEL or the wrong bus. */
-        PRINTF("MAG: scanning bus...\r\n");
-        for (uint8_t a = 0x08U; a < 0x78U; a++)
+         * address points at ADSEL or the wrong bus. Only after a NAK: any
+         * other failure means the bus itself is not working, and 112 probes
+         * of a stuck bus tell nothing while keeping lower tasks off the CPU. */
+        if (status == kStatus_LPI2C_Nak)
         {
-            if (i2c_probe(&mag_i2c, a) == kStatus_Success)
+            PRINTF("MAG: scanning bus...\r\n");
+            for (uint8_t a = 0x08U; a < 0x78U; a++)
             {
-                PRINTF("MAG:   ACK at 0x%02X\r\n", a);
+                if (i2c_probe(&mag_i2c, a) == kStatus_Success)
+                {
+                    PRINTF("MAG:   ACK at 0x%02X\r\n", a);
+                }
             }
+            PRINTF("MAG: scan done\r\n");
         }
-        PRINTF("MAG: scan done\r\n");
         vTaskDelete(NULL);
     }
 
@@ -1356,6 +1627,34 @@ static void gps_publish(const gps_m10_t *gps)
     snap.speed_mm_s   = d->speed_mm_s;
     snap.course_1e3   = d->course_1e3;
     snap.head_acc_1e5 = d->from_ubx ? gps->ubx.pvt.head_acc_1e5 : UINT32_MAX;
+
+    snap.ubx = d->from_ubx;
+    if (d->from_ubx)
+    {
+        const gps_ubx_nav_pvt_t *p = &gps->ubx.pvt;
+
+        snap.fix_ok          = p->fix_ok;
+        snap.hmsl_mm         = p->hmsl_mm;
+        snap.vel_ned_mm_s[0] = p->vel_n_mm_s;
+        snap.vel_ned_mm_s[1] = p->vel_e_mm_s;
+        snap.vel_ned_mm_s[2] = p->vel_d_mm_s;
+        snap.h_acc_mm        = p->h_acc_mm;
+        snap.v_acc_mm        = p->v_acc_mm;
+        snap.s_acc_mm_s      = p->s_acc_mm_s;
+        snap.itow_ms         = p->itow_ms;
+    }
+    else
+    {
+        snap.fix_ok          = false;
+        snap.hmsl_mm         = 0;
+        snap.vel_ned_mm_s[0] = 0;
+        snap.vel_ned_mm_s[1] = 0;
+        snap.vel_ned_mm_s[2] = 0;
+        snap.h_acc_mm        = UINT32_MAX;
+        snap.v_acc_mm        = UINT32_MAX;
+        snap.s_acc_mm_s      = UINT32_MAX;
+        snap.itow_ms         = 0U;
+    }
 
     taskENTER_CRITICAL();
     s_gps_snap = snap;

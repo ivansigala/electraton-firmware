@@ -22,6 +22,12 @@
 # goes to /dev/null, which is how stray ones end up in the project root.
 *.su
 
+# --- Host tests (nav/test) ------------------------------------------------
+/nav/test/*.o
+/nav/test/test_ahrs
+/nav/test/test_mag
+/nav/test/test_ins
+
 # --- Python (tools/) ------------------------------------------------------
 __pycache__/
 *.pyc

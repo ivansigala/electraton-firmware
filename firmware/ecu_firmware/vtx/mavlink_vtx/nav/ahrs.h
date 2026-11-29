@@ -56,6 +56,26 @@
  * than this from 1 g: hard braking, acceleration, bumps. */
 #define AHRS_ACCEL_GATE_G     0.15f
 #define AHRS_I_TERM_MAX       0.1f   /*!< rad/s, anti-windup on the bias estimate */
+/*
+ * Forward acceleration, from the GPS speed. Gravity correction compares the
+ * accelerometer with 1 g by magnitude, and a forward push barely changes the
+ * magnitude - 0.25 g of braking moves it by 3 % but tilts the measured "down"
+ * by 14 degrees. Uncompensated, every braking zone pitched the estimate by
+ * about that much (found in the nav/test INS simulation). The derivative of
+ * the GPS speed is subtracted instead, low-passed with this time constant:
+ * the raw 10 Hz difference of a 0.1 m/s-noisy speed is 1.4 m/s^2 of noise.
+ */
+#define AHRS_ALONG_TAU_S      0.3f
+/* While moving, what remains is the lag and noise of that estimate, so the
+ * gravity correction is also slowed down: the gyro carries the attitude and the
+ * accelerometer only trims it, averaging over several seconds. */
+#define AHRS_KP_ACCEL_MOVING  0.2f
+#define AHRS_MOVING_SPEED     1.0f   /*!< m/s */
+/* GPS lost while moving: the car is still accelerating and braking, but now
+ * nothing says by how much, so the gravity correction is suspended and the
+ * gyro carries roll and pitch alone - for at most this long. Treating "no
+ * speed" as "parked" put the full braking tilt straight back. */
+#define AHRS_COAST_MAX_S      30.0f
 
 /* ---- Yaw from GPS course ------------------------------------------------ */
 #define AHRS_K_COURSE         0.1f   /*!< fraction of the course error removed per GPS sample */
@@ -132,8 +152,11 @@ typedef struct {
     float    bias_sum[3];
     uint32_t bias_n;
 
-    float speed_m_s;        /*!< latest GPS ground speed */
+    float speed_m_s;        /*!< latest GPS ground speed, kept through a fix loss */
     float speed_age_s;
+    float a_long;           /*!< m/s^2, forward, from the GPS speed; low-passed */
+    float prev_speed;
+    bool  prev_speed_ok;
 
     bool     yaw_aligned;   /*!< yaw is referenced to north, not relative */
     uint32_t course_rejects;
@@ -155,6 +178,7 @@ typedef struct {
 
     /* Diagnostics, for a debugger or a log. */
     bool     accel_used;    /*!< last update applied the gravity correction */
+    bool     coasting;      /*!< GPS lost while moving: gyro only */
     uint32_t course_used;
     uint32_t mag_used;      /*!< samples that corrected yaw */
     uint32_t mag_disturbed; /*!< samples failing the strength, dip or innovation gate */
@@ -172,7 +196,9 @@ void ahrs_update(ahrs_t *a, const float gyro_rad_s[3], const float accel_g[3], f
 
 /*!
  * @brief One GPS solution. Call once per new solution, not per IMU sample.
- * @param fix_ok        3-D fix
+ * @param fix_ok        3-D fix. Without one the speed is not used and the
+ *                      last good one is kept, ageing, so a fix lost while
+ *                      moving is not mistaken for being parked.
  * @param speed_m_s     2-D ground speed
  * @param course_rad    course over ground, 0 = north, clockwise; ignored when
  *                      negative (unknown)

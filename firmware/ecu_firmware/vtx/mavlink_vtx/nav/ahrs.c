@@ -201,17 +201,23 @@ void ahrs_update(ahrs_t *a, const float gyro_rad_s[3], const float accel_g[3], f
      * below throws out samples where the latter is large.
      */
     if (a->speed_age_s < AHRS_SPEED_MAX_AGE_S) {
+        f[0] -= a->a_long / AHRS_G_M_S2;
         f[1] -= a->rate[2] * a->speed_m_s / AHRS_G_M_S2;
         f[2] += a->rate[1] * a->speed_m_s / AHRS_G_M_S2;
     }
 
+    a->coasting = (a->speed_age_s >= AHRS_SPEED_MAX_AGE_S) && (a->speed_m_s > AHRS_MOVING_SPEED) &&
+                  (a->speed_age_s < AHRS_COAST_MAX_S);
+
     n = sqrtf(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
-    a->accel_used = (n > 0.1f) && (fabsf(n - 1.0f) < AHRS_ACCEL_GATE_G);
+    a->accel_used = !a->coasting && (n > 0.1f) && (fabsf(n - 1.0f) < AHRS_ACCEL_GATE_G);
 
     if (a->accel_used) {
         float d[3] = {-f[0] / n, -f[1] / n, -f[2] / n}; /* measured down */
         float v[3];
         float e[3];
+        float kp   = ((a->speed_age_s < AHRS_SPEED_MAX_AGE_S) &&
+                      (a->speed_m_s > AHRS_MOVING_SPEED)) ? AHRS_KP_ACCEL_MOVING : AHRS_KP_ACCEL;
 
         down_in_body(a->q, v);                          /* estimated down */
 
@@ -224,7 +230,7 @@ void ahrs_update(ahrs_t *a, const float gyro_rad_s[3], const float accel_g[3], f
         for (uint32_t i = 0U; i < 3U; i++) {
             a->i_term[i] = clampf(a->i_term[i] + AHRS_KI_ACCEL * e[i] * dt,
                                   -AHRS_I_TERM_MAX, AHRS_I_TERM_MAX);
-            w[i] += AHRS_KP_ACCEL * e[i];
+            w[i] += kp * e[i];
         }
     }
 
@@ -389,7 +395,26 @@ void ahrs_update_course(ahrs_t *a, bool fix_ok, float speed_m_s, float course_ra
         return;
     }
 
-    a->speed_m_s   = fix_ok ? speed_m_s : 0.0f;
+    /* No fix: keep the last speed and let it age - see ahrs_t.coasting. */
+    if (!fix_ok) {
+        a->prev_speed_ok = false;
+        a->a_long        = 0.0f;
+        return;
+    }
+
+    /* Forward acceleration as the derivative of the GPS speed, before the
+     * age is reset: the age is the time since the previous solution. */
+    if (a->prev_speed_ok && (a->speed_age_s > 0.02f) && (a->speed_age_s < AHRS_SPEED_MAX_AGE_S)) {
+        float raw = (speed_m_s - a->prev_speed) / a->speed_age_s;
+
+        a->a_long += (a->speed_age_s / (AHRS_ALONG_TAU_S + a->speed_age_s)) * (raw - a->a_long);
+    } else {
+        a->a_long = 0.0f;
+    }
+    a->prev_speed    = speed_m_s;
+    a->prev_speed_ok = true;
+
+    a->speed_m_s   = speed_m_s;
     a->speed_age_s = 0.0f;
 
     /*
@@ -397,7 +422,7 @@ void ahrs_update_course(ahrs_t *a, bool fix_ok, float speed_m_s, float course_ra
      * the car points only when it is moving forward, fast, and not turning
      * hard: in a turn the course lags by the GPS latency.
      */
-    if ((a->state != kAhrsRunning) || !fix_ok || (course_rad < 0.0f) ||
+    if ((a->state != kAhrsRunning) || (course_rad < 0.0f) ||
         (speed_m_s < AHRS_COURSE_MIN_SPEED) || (course_acc_rad > AHRS_COURSE_MAX_ACC) ||
         (fabsf(a->rate[2]) > AHRS_COURSE_MAX_RATE)) {
         return;

@@ -5,7 +5,8 @@ turns them into dicts for code that wants the numbers (vtx_dashboard.py). No
 GUI or third-party dependencies.
 
 Covers what is actually on the link: the M33 firmware's HEARTBEAT,
-GPS_RAW_INT, RAW_IMU, ATTITUDE and NAMED_VALUE_FLOAT (sys 1 comp 1), the VTX
+GPS_RAW_INT, RAW_IMU, ATTITUDE, GLOBAL_POSITION_INT (the GPS/IMU fusion) and
+NAMED_VALUE_FLOAT (sys 1 comp 1), the VTX
 mavfwd's injected RAW_IMU temperature (sys 1 comp 250) and wfb-ng's
 RADIO_STATUS (sys 3 comp 68). Anything else is still framed and counted, by id.
 
@@ -17,6 +18,7 @@ splits frames across radio packets, and a lost packet leaves a frame tail
 whose bytes can look like a header.
 """
 
+import math
 import struct
 
 STX_V1 = 0xFE
@@ -36,14 +38,18 @@ CRC_EXTRA = {
     26: 170,   # SCALED_IMU
     27: 144,   # RAW_IMU
     30: 39,    # ATTITUDE
+    33: 104,   # GLOBAL_POSITION_INT - derived, not captured: the first suspect
+               # if id 33 shows bad CRCs
     109: 185,  # RADIO_STATUS
     251: 170,  # NAMED_VALUE_FLOAT
 }
 
 MSG_NAMES = {
     0: "HEARTBEAT", 24: "GPS_RAW_INT", 26: "SCALED_IMU", 27: "RAW_IMU",
-    30: "ATTITUDE", 109: "RADIO_STATUS", 251: "NAMED_VALUE_FLOAT",
+    30: "ATTITUDE", 33: "GLOBAL_POSITION_INT", 109: "RADIO_STATUS", 251: "NAMED_VALUE_FLOAT",
 }
+
+INS_STATE = {0: "waiting", 1: "GPS-aided", 2: "dead reckoning", 3: "re-anchored"}
 
 GPS_FIX = {0: "no GPS", 1: "no fix", 2: "2D", 3: "3D", 4: "DGPS", 5: "RTK float", 6: "RTK"}
 
@@ -103,6 +109,15 @@ def decode_payload(msgid, pl):
         k = 57.29578
         return {"time_boot_ms": t_ms, "roll_deg": r * k, "pitch_deg": p * k, "yaw_deg": y * k,
                 "rollspeed_dps": rs * k, "pitchspeed_dps": ps * k, "yawspeed_dps": ys * k}
+    if msgid == 33:
+        pl = pl.ljust(28, b"\x00")
+        t_ms, lat, lon, alt, rel = struct.unpack_from("<Iiiii", pl, 0)
+        vx, vy, vz, hdg = struct.unpack_from("<hhhH", pl, 20)
+        vn, ve, vd = vx / 100.0, vy / 100.0, vz / 100.0
+        return {"time_boot_ms": t_ms, "lat": lat / 1e7, "lon": lon / 1e7, "alt_m": alt / 1000.0,
+                "rel_alt_m": rel / 1000.0, "vn": vn, "ve": ve, "vd": vd,
+                "speed_kmh": math.hypot(vn, ve) * 3.6,
+                "hdg_deg": None if hdg == 0xFFFF else hdg / 100.0}
     if msgid == 109:
         pl = pl.ljust(9, b"\x00")
         rxerr, fixed = struct.unpack_from("<HH", pl, 0)
@@ -133,6 +148,9 @@ def summary(msgid, d):
         return f"acc {a[0]:+.2f} {a[1]:+.2f} {a[2]:+.2f} g  mag {d['mag_raw']}"
     if msgid == 30:
         return f"roll {d['roll_deg']:+.1f}  pitch {d['pitch_deg']:+.1f}  yaw {d['yaw_deg']:+.1f} deg"
+    if msgid == 33:
+        hdg = "-" if d["hdg_deg"] is None else f"{d['hdg_deg']:.0f}"
+        return f"{d['lat']:+.7f} {d['lon']:+.7f}  {d['speed_kmh']:.1f} km/h  hdg {hdg}"
     if msgid == 109:
         return f"rssi {d['rssi']}  noise {d['noise']}  rxerr {d['rxerrors']}  fixed {d['fixed']}"
     if msgid == 251:

@@ -294,3 +294,25 @@ uint16_t mavlink_attitude(uint8_t *out, size_t cap, mavlink_node_t *node,
     return mavlink_build(out, cap, node, MAVLINK_MSG_ATTITUDE,
                          MAVLINK_CRC_ATTITUDE, pl, (uint8_t)i);
 }
+
+uint16_t mavlink_global_position_int(uint8_t *out, size_t cap, mavlink_node_t *node,
+                                     uint32_t time_boot_ms, int32_t lat_1e7, int32_t lon_1e7,
+                                     int32_t alt_mm, int32_t relative_alt_mm,
+                                     const int32_t v_cm_s[3], uint16_t hdg_cdeg)
+{
+    uint8_t  pl[28];
+    uint32_t i = 0U;
+
+    i = put_u32(pl, i, time_boot_ms);
+    i = put_i32(pl, i, lat_1e7);
+    i = put_i32(pl, i, lon_1e7);
+    i = put_i32(pl, i, alt_mm);
+    i = put_i32(pl, i, relative_alt_mm);
+    for (uint32_t a = 0U; a < 3U; a++) {
+        i = put_i16(pl, i, sat_i16(v_cm_s[a]));
+    }
+    i = put_u16(pl, i, hdg_cdeg);
+
+    return mavlink_build(out, cap, node, MAVLINK_MSG_GLOBAL_POSITION_INT,
+                         MAVLINK_CRC_GLOBAL_POSITION_INT, pl, (uint8_t)i);
+}

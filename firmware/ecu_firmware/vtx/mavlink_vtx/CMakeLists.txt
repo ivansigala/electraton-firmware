@@ -74,7 +74,18 @@ mcux_add_source(
             comms/mavlink_min.c
             comms/pmac_link.c
             nav/ahrs.c
+            nav/ins.c
             mcimx93evk/freertos_hello/rsc_table.c
+)
+
+# The navigation filters are always optimised, debug build included: at -O0
+# the debug image no longer fits the 127 KB code TCM once nav/ins.c is in
+# (overflowed by 1.4 KB). They are tested on the host (nav/test), which is the
+# place to step through them anyway.
+set_source_files_properties(
+    ${CMAKE_CURRENT_LIST_DIR}/nav/ahrs.c
+    ${CMAKE_CURRENT_LIST_DIR}/nav/ins.c
+    PROPERTIES COMPILE_OPTIONS "-Os"
 )
 
 mcux_add_include(

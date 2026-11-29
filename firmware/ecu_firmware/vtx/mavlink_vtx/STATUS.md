@@ -1,9 +1,9 @@
 # Sensor bring-up on the FRDM-i.MX93 Cortex-M33 — status
 
-**Date:** 2026-10-06
-**Branch:** `ivansigala/gps`
+**Date:** 2026-10-07 (GPS/IMU fusion added, §7h)
+**Branch:** `firmware/dev`
 **Board:** FRDM-i.MX93 + NXP IO expansion board (`TMP_SENSOR_BOARD.pdf`)
-**Build:** `mavlink_vtx`, MCUXpresso SDK 26.09.00-pvw2, armgcc, 86 KB text / 21 KB bss
+**Build:** `mavlink_vtx`, MCUXpresso SDK 26.09.00-pvw2, armgcc, release 62.7 KB text / 48.8 KB bss (debug 123.8 KB text)
 
 ---
 
@@ -396,10 +396,18 @@ mavlink_vtx/
 │   ├── hardware_init.c       clock roots and gates
 │   └── app.h                 port assignments
 ├── comms/
-│   └── mavlink_min.{c,h}     hand-rolled MAVLink v2 encoder
+│   ├── mavlink_min.{c,h}     hand-rolled MAVLink v2 encoder
+│   └── pmac_link.{c,h}       motor controller telemetry from Linux over RPMsg
+├── nav/
+│   ├── ahrs.{c,h}            attitude: Mahony filter, GPS course + magnetometer yaw
+│   ├── ins.{c,h}             GPS/IMU fusion Kalman filter (§7h)
+│   ├── mag_cal.h             magnetometer calibration (tools/mag_calibrate.py)
+│   └── test/                 host tests: make -C nav/test
 ├── tools/
 │   ├── vtx_imu_decode.py     serial decoder + link rate/loss meter
-│   └── vtx_ground_station.py wfb-ng bring-up, video + telemetry window
+│   ├── vtx_ground_station.py wfb-ng bring-up, video + telemetry window
+│   ├── vtx_mavlink.py        MAVLink decoder as data, for the dashboard
+│   └── vtx_dashboard.py      live telemetry GUI, video, CSV recording
 └── main.c                    tasks: imu (+ MAVLink to the VTX), gps; mag/baro gated off
 ```
 
@@ -815,13 +823,326 @@ are small.
   tree for reuse but are out of the build, so their interrupt handlers no longer
   land in the image.
 
+## 7h. GPS/IMU fusion (INS) — built and simulated, not yet on hardware
+
+Implemented from `INS_PLAN.md` on 2026-10-07. The plan is the design record;
+this section records what was built, what changed from the plan and why, and
+what the simulation showed. **Nothing in this section has run on the board
+yet.**
+
+### What it does
+
+The GPS (u-blox M10, 10 Hz NAV-PVT) jitters by about a metre from fix to fix.
+A Kalman filter on the M33 fuses it with the IMU (200 Hz), the attitude from
+`nav/ahrs.c`, the car's motion constraints and the motor speed. The result is
+a smooth position and velocity, sent as **GLOBAL_POSITION_INT** at 25 Hz
+alongside the raw GPS_RAW_INT. It removes the fix-to-fix jitter, rejects
+outlier fixes, and carries the position through short GPS dropouts. It does
+not remove error common to every fix (multipath, the receiver's ~1 m bias):
+that needs RTK.
+
+### Files
+
+| file | change |
+|---|---|
+| `nav/ins.{c,h}` | **new**: the filter |
+| `nav/ahrs.{c,h}` | **bug fix**: tilt under acceleration, and behaviour on fix loss (below) |
+| `nav/test/` | **new**: `Makefile`, `test_ins.c` (the INS simulation), and `test_ahrs.c` / `test_mag.c` |
+| `main.c` | GPS snapshot extended; INS wired into `imu_task`; new MAVLink output |
+| `comms/mavlink_min.{c,h}` | `mavlink_global_position_int()` |
+| `CMakeLists.txt` | `nav/ins.c` added; `ahrs.c` and `ins.c` always compiled `-Os` |
+| `tools/vtx_mavlink.py`, `tools/vtx_ground_station.py` | decode id 33 and `INS_STATE` |
+| `tools/vtx_dashboard.py` | fused track, speed curve, two gauges, CSV columns, `--csv-position` |
+| `.gitignore` | host test binaries |
+
+`test_ahrs.c` and `test_mag.c` existed only in an earlier session's scratch
+directory. They are now in the repo, unchanged, and still pass against the
+modified `ahrs.c`.
+
+### The filter — `nav/ins.{c,h}`
+
+A loosely coupled Kalman filter in a local north-east-down frame whose origin
+is the first good fix. Attitude is not a state: it comes from `ahrs.c` and is
+treated as known, which keeps the filter linear.
+
+| state | units |
+|---|---|
+| position N, E, D from the origin | m |
+| velocity N, E, D | m/s |
+| accelerometer bias, **body** frame | m/s² |
+| motor speed scale k | m/s per **1000** rpm (keeps its variance close to the others' in float) |
+
+- **Prediction, 200 Hz:** body specific force minus bias, rotated to NED by the
+  AHRS quaternion, plus gravity. The covariance propagation is done row-wise,
+  exploiting F's sparsity, not as two full 10×10 multiplies.
+- **Without a north-referenced heading** (`ahrs.yaw_aligned`, or a trusted
+  magnetometer), the horizontal rows of the rotation are zeroed. The horizontal
+  channel then runs GPS-only as a constant-velocity model with a 3 m/s² random
+  walk. Vertical prediction always runs, since it needs only roll and pitch.
+  Constraints that need heading (the non-holonomic one and motor speed) are
+  skipped in this mode.
+- **Updates** all go through one Joseph-form routine, with Cholesky inversion of
+  the innovation covariance S (m ≤ 3). A Cholesky failure is the
+  positive-definiteness check the plan called for.
+
+| measurement | when | noise | gate (χ² 99.9 %) |
+|---|---|---|---|
+| GPS position | each NAV-PVT with 3-D fix, `gnssFixOK`, hAcc ≤ 20 m | (1.5 × max(hAcc, 0.5 m))², vertical likewise from vAcc (floor 0.8 m) | 16.27, 3 DOF |
+| GPS velocity | same, gated on its own | (1.5 × max(sAcc, 0.1 m/s))² | 16.27 |
+| non-holonomic | 50 Hz | 0.3 m/s lateral and vertical | 13.82, 2 DOF |
+| zero velocity (ZUPT) | parked (see below) | 0.02 m/s | 16.27 |
+| motor speed | each RPMsg message, < 300 ms old | 0.2 m/s | 10.83, 1 DOF |
+
+- **Outliers and recovery:** a rejected position increments `gps_rejected`.
+  After 20 consecutive rejections (2 s) the filter assumes it is the one that is
+  wrong, and resets position and velocity to the GPS. Bias and k are kept. A
+  NaN in the state, a non-positive covariance diagonal, or a failed Cholesky
+  sets `need_reset`, and the next fix restarts the filter. If bias and k are
+  still finite they are kept; otherwise they are reinitialised as well.
+- **States reported:** 0 waiting (no fix yet, or heading not known: GPS-only
+  smoothing), 1 GPS-aided, 2 dead reckoning (no position accepted for 1 s),
+  3 re-anchored (shown for 1 s).
+- **Coordinates:** the origin stays as the receiver's int32 1e-7° and mm.
+  Every fix is converted by integer difference first and scaled second, using
+  the WGS-84 metres-per-degree series at the origin; output is converted back
+  the same way. 111 320 m/° for both axes would be 0.6 % off in latitude here,
+  a scale disagreement between GPS position and GPS velocity.
+- **Not reentrant:** two 10×10 scratch matrices are file-static to keep them
+  off `imu_task`'s stack. One filter, one task.
+- Clean under `-Wall -Wextra -Wshadow -Wconversion -Wdouble-promotion -Werror`.
+  No double, no allocation.
+
+### Deviations from the plan
+
+1. **`ins_predict()` takes a `heading_ok` argument**, so `ins.c` does not
+   depend on `ahrs.h`.
+2. **The non-holonomic constraint has a lever arm.** It holds at the rear
+   axle, not at the IMU. An IMU 0.5 m ahead of the axle swings sideways at
+   0.5 m × yaw rate, which is 0.35 m/s at a kart's 0.7 rad/s. The uncorrected
+   constraint dragged the velocity toward zero through every corner: in
+   simulation the velocity error was 0.18 m/s, against a 0.15 target. So
+   `ins_update_nhc()` also takes the body rates and expects (l·ωz, −l·ωy).
+   `l` is `ins_t.nhc_lever_x`, set from `INS_IMU_AHEAD_OF_AXLE_M` in `main.c`,
+   **currently 0 because it has not been measured**.
+3. **k is learned inside the filter**, not by a separate scalar estimator.
+   With k as a state starting at 0 ± 10, the motor-speed update is linear in
+   (v, k) and learns k from GPS by itself. Wheelspin and locked wheels are
+   gated by |torque| > 0.5 of rated and |longitudinal specific force| > 4 m/s².
+   The sign of rpm does not matter: k learns it.
+4. **Stillness detection is statistical.** The plan's per-sample thresholds
+   never fired with 0.3 m/s² of noise: one noisy sample restarted the clock.
+   `ins_still()` now uses half-second running means of |gyro| (< 0.05 rad/s)
+   and of the variance of |f| (σ < 0.5 m/s²), sustained for 1 s. `main.c`
+   decides whether to apply the ZUPT (below).
+5. **Two extra status values:** `INS_K` and `INS_US`.
+
+### AHRS bug found by the simulation — `nav/ahrs.{c,h}`
+
+Run with the real AHRS in the loop, the INS initially failed badly: 3.8 m
+error, 110 re-anchors, a 32 m dropout error. The cause was the attitude.
+**Pitch was off by up to ±13° in every acceleration and braking zone**, and
+the error then rotated into roll through the following corner.
+
+The gravity correction only skips samples whose |f| is far from 1 g. A forward
+push barely changes |f|: 0.25 g of braking moves it by 3 %, which passes the
+0.15 g gate, yet tilts the measured "down" by 14°. The filter compensated
+centripetal acceleration (speed × yaw rate) but never longitudinal. **This
+affects the ATTITUDE the car sends today**, not only the INS. Fixes:
+
+- `AHRS_ALONG_TAU_S`: the forward acceleration, taken as the derivative of the
+  GPS speed and low-passed over 0.3 s, is subtracted from f[0].
+- `AHRS_KP_ACCEL_MOVING` = 0.2 (from 1.0) above `AHRS_MOVING_SPEED` (1 m/s):
+  the gyro carries the attitude, and gravity only trims it over several
+  seconds, which averages out the lag and noise of that estimate.
+- **Fix loss no longer means "parked".** Before, `ahrs_update_course()` with
+  `fix_ok = false` set the speed to 0 with a fresh timestamp, so a GPS dropout
+  at speed put back the full braking tilt and drove dead reckoning to 32 m.
+  Now it keeps the last speed and lets it age. While the last speed was above
+  1 m/s and has been stale for less than `AHRS_COAST_MAX_S` (30 s), the
+  gravity correction is suspended (`ahrs.coasting`).
+
+Afterwards, attitude errors in the simulated laps are within about ±3°. The
+INS meets every target, and the old AHRS and magnetometer tests (39 checks)
+still pass.
+
+### Firmware integration — `main.c`
+
+- **`gps_snapshot_t`** gains `ubx`, `fix_ok`, `hmsl_mm`, `vel_ned_mm_s[3]`,
+  `h_acc_mm`, `v_acc_mm`, `s_acc_mm_s` and `itow_ms`, filled from
+  `gps->ubx.pvt` in `gps_publish()`. On NMEA, `ubx` is false and the INS
+  ignores the solution: it has no accuracy figure to weigh it by.
+  `itow_ms` is unused for now; it is there for latency compensation.
+- **In `imu_task`, after `ahrs_update()`:** predict, then the GPS update when
+  `gps.updates` changes, then motor speed when `pm.seq` changes, then the
+  non-holonomic update every 4th sample, then ZUPT. The GPS solution is fed even
+  on a pass whose IMU read failed, because it is consumed there or not at all.
+- **ZUPT** needs `ins_still()`, plus agreement from whichever of these is
+  available: GPS (a fix within 1 s, speed < 0.5 m/s) and motor (< 50 rpm,
+  fresh). With neither available there is no ZUPT. A car cruising on a smooth
+  road can look as quiet to the IMU as a parked one.
+- **CPU:** the DWT cycle count across the INS calls; the worst in each second
+  goes out as `INS_US`. The budget is 500 µs, a tenth of the 5 ms tick. Not
+  measured yet.
+- **`VTX_TX_SLOTS`** went from 16 to 24: the busiest pass now queues 12 frames.
+  The INS status goes out 500 ms after the heartbeat, so the two bursts never
+  share a pass.
+- **`imu_task` stack** went from +300 to +500 words. `-fstack-usage` gives
+  `imu_task` 536 B + `ins_update_gps` 224 B + `kf_update` 440 B at the deepest
+  point. `ins_t` itself is static.
+- `INS_ENABLED` (default 1) compiles all of it out.
+
+### On the link
+
+**GLOBAL_POSITION_INT**, id 33, 28-byte payload, CRC_EXTRA **104**, 25 Hz
+(every other `VTX_IMU_DIVISOR` pass, and only once the INS has a position):
+
+| field | value |
+|---|---|
+| time_boot_ms | `micros64() / 1000` |
+| lat, lon | fused, degE7 |
+| alt | fused, mm MSL |
+| relative_alt | mm above the INS origin |
+| vx, vy, vz | fused N/E/D velocity, cm/s, saturated to int16 |
+| hdg | AHRS yaw in cdeg, or 65535 until heading is referenced to north |
+
+CRC_EXTRA 104 is derived, not captured. The same derivation reproduces
+HEARTBEAT 50 and ATTITUDE 39. If id 33 shows bad CRCs on the dashboard, this
+is the first suspect.
+
+**NAMED_VALUE_FLOAT at 1 Hz:** `INS_STATE` (0-3 as above), `INS_PSTD` (horizontal
+position σ in m, NaN before the first fix), `INS_REJ` (positions rejected since
+power-up), `INS_K` (m/s per 1000 rpm, 0 until the motor controller reports),
+`INS_US` (worst INS time per sample, µs).
+
+Link budget: about +1 kB/s, roughly 9 % of the 115200 link.
+
+### Ground side — `tools/`
+
+- `vtx_mavlink.py` decodes id 33 (lat, lon, alt, velocity, speed, heading)
+  and has a `summary()` line for it. `vtx_ground_station.py` prints it, and
+  names the `INS_STATE` values.
+- `vtx_dashboard.py`:
+  - **Map:** the fused track is a white line over the raw fixes. The raw dots
+    are dimmed once a fused track exists, and the car marker follows the fused
+    position.
+  - **Speed:** a "Fused" curve next to "GPS" on the speed chart, and a "Fused
+    speed" gauge.
+  - **Status:** a "GPS/IMU fusion" gauge showing state, ±σ and rejections.
+  - **Recorded CSV:** `lat`/`lon`/`speed_kmh` carry the fused solution when it
+    is arriving, and the raw fix otherwise. `distance_m` integrates the same
+    speed. New columns: `gps_lat_raw`, `gps_lon_raw`, `gps_speed_raw_kmh`,
+    `pos_source` (fused/raw), `ins_state` and `ins_pos_std_m`.
+    `--csv-position raw` keeps the raw fix in the suite's columns. Fused is the
+    default the plan proposed; **the user has not confirmed it yet.**
+- Checked off-board: frames encoded by the real `mavlink_min.c` on the host,
+  fed through `LiveState`, the map, gauges, strip charts and `Recorder` under
+  headless Qt. 0 CRC errors, and both CSV modes are correct.
+
+### Tests — `nav/test/`
+
+```bash
+make -C nav/test          # builds ahrs.c and ins.c with the strict flags, runs all three
+nav/test/test_ins -v      # adds a trace: state, sigma, NIS, bias, k, attitude error
+```
+
+`test_ins.c` simulates laps of the **Óscar Casillas** track: the 18 waypoints
+from the Telemetry Suite's `core/mock_source.py`, as a closed Catmull-Rom spline
+scaled to 550 m. Speed is grip-limited (7 m/s² lateral, 76 km/h maximum),
+with 2.5 m/s² acceleration and 5 m/s² braking. The truth is integrated from
+the track curvature, and every sensor is synthesised from that truth:
+
+- **IMU:** 200 Hz, mounted 0.5 m ahead of the rear axle, with body roll of
+  0.035 rad/g. Noise 0.3 m/s² and 0.5 °/s. Accelerometer bias
+  (0.20, −0.15, 0.10) m/s² with a 5e-4 m/s²/√s drift; constant gyro bias.
+- **GPS:** 10 Hz, 1 m horizontal and 1.5 m vertical noise, reported hAcc
+  1.0-1.5 m. Velocity noise 0.1 m/s. One 10-15 m outlier per lap; one 5 s
+  dropout at t = 300 s.
+- **rpm:** about 10 Hz, forward speed / k with 1 % noise; true k = 5.2.
+
+The attitude comes either from the truth, which tests the INS alone and is the
+only fair test of the bias estimate, or from `ahrs.c` run on the same
+synthetic data, which tests the system as it runs on the car.
+
+| scenario | fused RMS | raw RMS | vel. RMS | dropout end | outliers rejected |
+|---|---|---|---|---|---|
+| truth attitude, 30 min | 0.13 m | 1.41 m | 0.062 m/s | 0.35 m | 44 / 44 |
+| truth attitude + motor speed | 0.13 m | 1.41 m | 0.063 m/s | 0.22 m | 14 / 14 |
+| **AHRS attitude, 30 min** | **0.26 m** | 1.41 m | **0.094 m/s** | **2.84 m** | 45 / 45 |
+| **AHRS + motor speed** | 0.24 m | 1.41 m | 0.091 m/s | **0.73 m** | 15 / 15 |
+
+Acceptance (`INS_PLAN.md` §6), all met:
+
+- fused ≤ 0.6 × raw
+- velocity ≤ 0.15 m/s
+- dropout < 10 m, or < 3 m with motor speed
+- every outlier rejected, and none moving the estimate by more than 1 m
+- accelerometer bias within 0.05 m/s² after 2 laps and after 30 min (truth
+  attitude)
+- k within 2 %: learned 5.195 / 5.202
+- 30 min with no NaN, P positive definite throughout, no re-anchor, no
+  numerical fault
+- **parked 5 min:** the fused position stays within 0.131 m of the truth,
+  while the raw fixes scatter at 1.41 m RMS
+
+The unit checks cover:
+
+- exact round trip of the first fix
+- ±2 km of offsets round-tripping within 1e-7°
+- no drift when level and still
+- no-fix, 50 m hAcc and NaN hAcc solutions ignored
+- a persistent 50 m jump re-anchoring after exactly 19 rejections
+- a NaN attitude not reaching the state
+- a NaN prediction flagging a reset that the next fix performs
+
+Total across the three tests: **86 checks, 0 failed.**
+
+Two scenarios are reported as information only, not pass/fail:
+
+- **80 ms GPS latency:** fused error 0.70 m, velocity 0.30 m/s. The receiver's
+  real latency is about 50-100 ms, so this is the case for phase 3 (latency
+  compensation) once hardware logs confirm it.
+- **Lever arm left at 0 when it is really 0.5 m:** fused error 0.35 m,
+  velocity 0.17 m/s. That is why `INS_IMU_AHEAD_OF_AXLE_M` matters.
+
+### Build
+
+| build | code (m_text, 127 KB) | note |
+|---|---|---|
+| release (`-Os`) | 62.7 KB (48 %) | was 55.5 KB before the INS |
+| debug (`-O0`) | 123.8 KB (95 %) | overflowed by 1.4 KB until `ahrs.c`/`ins.c` were forced to `-Os` |
+
+Both build with no warnings under the project's `-Wall -Werror`. The
+`-O0` debug build is nearly full. Plan step 0 (move to release for flashing)
+still stands.
+
+### Still to do, on the board (`INS_PLAN.md` steps 0, 5 and §6)
+
+1. **Step 0:** flash `release/mavlink_vtx_cm33.elf` and repeat the smoke checks:
+   - no console warnings
+   - the dashboard shows ATTITUDE, RAW_IMU, GPS_RAW_INT and the magnetometer
+     status
+   - `can2m33/can2m33_test` gives `PMAC LIVE`
+
+   Also watch ATTITUDE, since the AHRS fix changes it.
+2. **Step 5:** read `INS_US` against the 500 µs budget. If it is too slow,
+   propagate P at 50 Hz instead.
+3. Check that id 33 arrives without CRC errors (CRC_EXTRA 104).
+4. Parked: the fused position sits still and `INS_STATE` reaches 1 once the car
+   has driven above 3 m/s in a straight line.
+5. Walk a loop, then drive. Cover the antenna for 5 s while moving: the fused
+   track continues and rejoins without a jump. Record CSVs and keep them; they
+   are the tuning data.
+6. Measure and set `INS_IMU_AHEAD_OF_AXLE_M`, and verify `k_imu_to_body` with
+   the board mounted (`INS_PLAN.md` §8).
+
+Open questions for the team:
+
+- the IMU's distance from the rear axle
+- the gear ratio and wheel diameter (`INS_K_INIT`; otherwise k is learned)
+- the GPS antenna position, if more than 0.5 m from the board
+- whether fused-by-default is right for the CSV columns
+
 ## 8. Next session
 
-1. Resolve the BMM350 bus — §4.1, steps 1–4. Blocking.
-2. Set `CONFIG_I2C_RETRY_TIMES` non-zero. It matters more now that two tasks
-   use I2C: the blocking path can spin forever on a stuck line.
-3. Verify LPUART6 TX on a scope, so the VTX path is proven before the MAVLink
-   application is layered on it. Note that LPUART3 TX is now proven — the GPS
-   ACKs could not arrive otherwise — so the LPUART transmit path itself works.
-4. If 25 Hz is ever wanted, enable `GPS_SINGLE_GNSS_25HZ` and check the
-   `gnss` step ACKs — §4.2. Default answer: leave it off.
+0. GPS/IMU fusion on hardware: flash the release build, then run the checklist
+   at the end of §7h. Measure the IMU's distance from the rear axle.

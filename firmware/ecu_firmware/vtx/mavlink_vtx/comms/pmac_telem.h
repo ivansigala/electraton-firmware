@@ -15,6 +15,11 @@
  * rpmsg_char driver binds to and exposes as /dev/rpmsgN. Every write() there
  * is one message, so message boundaries survive - unlike a tty.
  *
+ * The same message also goes to the steering wheel over Wi-Fi: wheel_link/
+ * can2wheel.c broadcasts it as one UDP datagram per message to
+ * PMAC_TELEM_UDP_PORT, and the wheel dashboard (wheel_firmware/v1, ESP32-C6,
+ * also little-endian IEEE-754) receives it. A third reader: rebuild it too.
+ *
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
@@ -28,6 +33,8 @@
 
 #define PMAC_TELEM_MAGIC    0x4D50U   /* "PM" little-endian */
 #define PMAC_TELEM_VERSION  1U
+
+#define PMAC_TELEM_UDP_PORT 4210U     /* can2wheel -> wheel dashboard */
 
 /* Index into pmac_telem_t.v[]. */
 enum {

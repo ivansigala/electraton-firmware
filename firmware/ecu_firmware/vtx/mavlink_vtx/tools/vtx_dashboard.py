@@ -12,6 +12,10 @@ One window for everything that comes back from the car over the VTX:
 Recording writes a CSV in the Telemetry Suite's column format to tools/logs,
 so a session recorded here opens in that tool for lap analysis. Columns the
 car has no sensor for (throttle, brake, battery temperature) are left empty.
+lat, lon and speed_kmh carry the fused GPS/IMU solution (GLOBAL_POSITION_INT)
+when the firmware sends it, and the raw GPS otherwise; the raw fix is always
+in gps_lat_raw, gps_lon_raw and gps_speed_raw_kmh. --csv-position raw puts the
+raw fix in the suite's columns instead.
 
 It replaces vtx_ground_station.py for normal use: it runs the receiver checks
 (shown in the status bar instead of a terminal), starts wifibroadcast@gs if
@@ -73,6 +77,8 @@ ORANGE, BLUE, PURPLE, GREY = "#ff9100", "#00b0ff", "#b388ff", "#8b949e"
 PMAC_STATE = {0: ("NO DATA (Linux)", RED), 1: ("NO CAN", ORANGE), 2: ("LIVE", GREEN)}
 NMT_NAME = {5: "Operational", 127: "Pre-op", 4: "Stopped", 0: "boot-up", 255: "no heartbeat"}
 MAG_STATE = {0: ("unverified", GREY), 1: ("trusted", GREEN), 2: ("DROPPED", ORANGE)}
+INS_STATE = {0: ("waiting", GREY), 1: ("GPS-aided", GREEN), 2: ("DEAD RECKONING", ORANGE),
+             3: ("RE-ANCHORED", RED)}
 
 
 # ------------------------------------------------------------------ data ---
@@ -104,7 +110,8 @@ class Series:
 class LiveState:
     """Everything the dashboard knows, updated frame by frame."""
 
-    SERIES = ("speed", "rpm", "torque", "ibat", "ax", "ay", "tmot", "ths", "roll", "pitch")
+    SERIES = ("speed", "speed_ins", "rpm", "torque", "ibat", "ax", "ay", "tmot", "ths", "roll",
+              "pitch")
 
     def __init__(self):
         self.t0 = time.monotonic()
@@ -119,7 +126,8 @@ class LiveState:
         for s in self.series.values():
             s.clear()
         self.latest = {}          # key -> (value, t)
-        self.track = collections.deque(maxlen=TRACK_MAX)   # (lat, lon, speed)
+        self.track = collections.deque(maxlen=TRACK_MAX)   # (lat, lon, speed) raw GPS
+        self.track_ins = collections.deque(maxlen=TRACK_MAX * 3)   # (lat, lon) fused, 25 Hz
         self.gg = collections.deque(maxlen=2000)           # (t, ay, ax)
         self.inspector = {}       # row key -> dict
         self.t_last_rx = None
@@ -187,6 +195,11 @@ class LiveState:
             self.series["speed"].add(t, d["speed_kmh"])
             if d["fix_type"] >= 2:
                 self.track.append((d["lat"], d["lon"], d["speed_kmh"] or 0.0))
+        elif fr.msgid == 33:                                    # fused, nav/ins.c
+            for k in ("lat", "lon", "alt_m", "speed_kmh", "hdg_deg"):
+                self._set("ins_" + k, d[k], t)
+            self.series["speed_ins"].add(t, d["speed_kmh"])
+            self.track_ins.append((d["lat"], d["lon"]))
         elif fr.msgid == 251:
             n, v = d["name"], d["value"]
             self._set(n, v, t)
@@ -215,10 +228,13 @@ class Recorder:
                "battery_temp_c", "pack_voltage_v", "pack_current_a",
                # extras
                "roll_deg", "pitch_deg", "yaw_deg", "torque_pu", "heatsink_temp_c",
-               "gps_fix", "gps_sats"]
+               "gps_fix", "gps_sats",
+               "gps_lat_raw", "gps_lon_raw", "gps_speed_raw_kmh", "pos_source", "ins_state",
+               "ins_pos_std_m"]
 
-    def __init__(self, path):
+    def __init__(self, path, position="fused"):
         self.path = path
+        self.position = position   # "fused" or "raw": what goes in lat/lon/speed_kmh
         self.fh = open(path, "w", newline="")
         self.w = csv.writer(self.fh)
         self.w.writerow(self.COLUMNS)
@@ -231,24 +247,32 @@ class Recorder:
         t = st.now()
         if self.t_start is None:
             self.t_start = self.t_prev = t
-        spd = st.get("speed_kmh")
-        if spd is not None:
-            self.dist += spd / 3.6 * (t - self.t_prev)
-        self.t_prev = t
-
         def g(key, scale=1.0, nd=4):
             v = st.get(key)
             return "" if v is None else round(v * scale, nd)
 
         fix = st.get("fix_type")
         has_pos = fix is not None and fix >= 2
+        raw = (g("lat", nd=7) if has_pos else "", g("lon", nd=7) if has_pos else "", g("speed_kmh"))
+        # Fused when it is there and wanted; the raw fix otherwise, so a
+        # session without the INS still records a track.
+        fused = self.position == "fused" and st.get("ins_lat") is not None
+        pos = (g("ins_lat", nd=7), g("ins_lon", nd=7), g("ins_speed_kmh")) if fused else raw
+
+        spd = pos[2]
+        if spd != "":
+            self.dist += spd / 3.6 * (t - self.t_prev)
+        self.t_prev = t
+
+        ins = st.get("INS_STATE", stale=3.0)
         self.w.writerow([
             int((t - self.t_start) * 1000), round(self.dist, 2),
-            g("lat", nd=7) if has_pos else "", g("lon", nd=7) if has_pos else "",
-            g("speed_kmh"), g("ax_g"), g("ay_g"), g("yawspeed_dps"), g("MOT_RPM"),
+            pos[0], pos[1], pos[2], g("ax_g"), g("ay_g"), g("yawspeed_dps"), g("MOT_RPM"),
             "", "", g("MOT_TEMP"), "", g("CAP_V"), g("BAT_A"),
             g("roll_deg"), g("pitch_deg"), g("yaw_deg"), g("MOT_TRQ"), g("HS_TEMP"),
-            "" if fix is None else fix, g("sats")])
+            "" if fix is None else fix, g("sats"),
+            raw[0], raw[1], raw[2], "fused" if fused else ("raw" if has_pos else ""),
+            "" if ins is None else int(ins), g("INS_PSTD", nd=3)])
         self.rows += 1
 
     def close(self):
@@ -417,7 +441,7 @@ class LiveStripCharts(QWidget):
     """The suite's strip charts, against time over the last WINDOW_S."""
 
     ROWS = [  # (title, units, [(series, colour, legend)])
-        ("Speed", "km/h", [("speed", CYAN, "GPS")]),
+        ("Speed", "km/h", [("speed", CYAN, "GPS"), ("speed_ins", "#ffffff", "Fused")]),
         ("Motor", "rpm", [("rpm", "#ffffff", "RPM")]),
         ("Torque / Current", None, [("torque", GREEN, "Torque %"), ("ibat", RED, "I batt A")]),
         ("G-Force", "g", [("ax", YELLOW, "Ax (long)"), ("ay", MAGENTA, "Ay (lat)")]),
@@ -457,13 +481,14 @@ class LiveStripCharts(QWidget):
 
 
 class LiveTrackMap(QWidget):
-    """GPS trail coloured by speed, with the car's position."""
+    """GPS trail coloured by speed, the fused GPS/IMU track drawn over it as a
+    line, and the car's position - fused when the firmware sends it."""
 
     def __init__(self):
         super().__init__()
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        self.plot = pg.PlotWidget(title="GPS track (colour = speed)")
+        self.plot = pg.PlotWidget(title="GPS track (dots: raw fixes, colour = speed; line: fused)")
         self.plot.setBackground(PANEL)
         self.plot.showGrid(x=True, y=True, alpha=0.2)
         self.plot.setAspectLocked(True)
@@ -474,9 +499,11 @@ class LiveTrackMap(QWidget):
             self.plot.getAxis(ax).enableAutoSIPrefix(False)
         lay.addWidget(self.plot)
         self.trail = pg.ScatterPlotItem(size=5, pen=None)
+        self.fused = pg.PlotDataItem(pen=pg.mkPen("#ffffff", width=2))
         self.car = pg.ScatterPlotItem(size=14, pen=pg.mkPen("w", width=2),
                                       brush=pg.mkBrush(255, 30, 30, 255))
         self.plot.addItem(self.trail)
+        self.plot.addItem(self.fused)
         self.plot.addItem(self.car)
         self.waiting = pg.TextItem("waiting for a GPS fix...", color=GREY, anchor=(0.5, 0.5))
         self.plot.addItem(self.waiting)
@@ -488,26 +515,42 @@ class LiveTrackMap(QWidget):
         self.origin = None
         self.n_drawn = -1
         self.trail.clear()
+        self.fused.clear()
         self.car.clear()
         self.waiting.setVisible(True)
 
+    def _xy(self, lat, lon):
+        lat0, lon0 = self.origin
+        return ((lon - lon0) * 111139.0 * math.cos(math.radians(lat0)),
+                (lat - lat0) * 111139.0)
+
     def refresh(self, st):
-        n = len(st.track)
-        if n == 0 or n == self.n_drawn:
+        n = (len(st.track), len(st.track_ins))
+        if n == (0, 0) or n == self.n_drawn:
             return
         self.n_drawn = n
         self.waiting.setVisible(False)
-        arr = np.array(st.track, dtype=float)
+        raw = np.array(st.track, dtype=float).reshape(-1, 3)
+        ins = np.array(st.track_ins, dtype=float).reshape(-1, 2)
         if self.origin is None:
-            self.origin = (arr[0, 0], arr[0, 1])
-        lat0, lon0 = self.origin
-        x = (arr[:, 1] - lon0) * 111139.0 * math.cos(math.radians(lat0))
-        y = (arr[:, 0] - lat0) * 111139.0
-        spd = arr[:, 2]
-        top = max(float(spd.max()), 10.0)
-        brushes = self.cmap.map(np.clip(spd / top, 0.0, 1.0), mode="qcolor")
-        self.trail.setData(x=x, y=y, brush=brushes)
-        self.car.setData([x[-1]], [y[-1]])
+            first = raw[0] if len(raw) else ins[0]
+            self.origin = (first[0], first[1])
+        if len(raw):
+            x, y = self._xy(raw[:, 0], raw[:, 1])
+            spd = raw[:, 2]
+            top = max(float(spd.max()), 10.0)
+            brushes = self.cmap.map(np.clip(spd / top, 0.0, 1.0), mode="qcolor")
+            # Dimmed once there is a fused track to read instead.
+            if len(ins):
+                for b in brushes:
+                    b.setAlpha(90)
+            self.trail.setData(x=x, y=y, brush=brushes)
+        if len(ins):
+            fx, fy = self._xy(ins[:, 0], ins[:, 1])
+            self.fused.setData(fx, fy)
+            self.car.setData([fx[-1]], [fy[-1]])
+        else:
+            self.car.setData([x[-1]], [y[-1]])
 
 
 class LiveGGDiagram(QWidget):
@@ -555,7 +598,8 @@ class GaugeCards(QWidget):
     """The suite's gauges panel, as live cards."""
 
     FIELDS = [  # key, title, colour
-        ("speed", "GPS speed", CYAN), ("rpm", "Motor RPM", "#ffffff"),
+        ("speed", "GPS speed", CYAN), ("speed_ins", "Fused speed", "#ffffff"),
+        ("rpm", "Motor RPM", "#ffffff"),
         ("torque", "Torque", GREEN), ("ibat", "Battery current", RED),
         ("vbus", "Bus voltage", PURPLE), ("power", "Power", "#ffd740"),
         ("tmot", "Motor temp", ORANGE), ("ths", "Heatsink temp", BLUE),
@@ -563,6 +607,7 @@ class GaugeCards(QWidget):
         ("gps", "GPS", CYAN), ("pmac", "Motor controller", GREEN),
         ("fault", "Fault", RED), ("mag", "Magnetometer", GREY),
         ("radio", "Radio RSSI", "#ffffff"), ("link", "Link", GREY),
+        ("ins", "GPS/IMU fusion", GREEN),
     ]
 
     def __init__(self):
@@ -604,6 +649,7 @@ class GaugeCards(QWidget):
             return "-" if v is None else f.format(v * scale)
 
         self._put("speed", fmt("speed_kmh", "{:.1f} km/h"))
+        self._put("speed_ins", fmt("ins_speed_kmh", "{:.1f} km/h"))
         self._put("rpm", fmt("MOT_RPM", "{:.0f}"))
         self._put("torque", fmt("MOT_TRQ", "{:+.0f} %", 100.0))
         self._put("ibat", fmt("BAT_A", "{:+.1f} A"))
@@ -646,6 +692,18 @@ class GaugeCards(QWidget):
             if err is not None and not math.isnan(err):
                 text += f" · {err:+.0f}°"
             self._put("mag", text, colour)
+
+        ins = st.get("INS_STATE", stale=3.0)
+        if ins is None:
+            self._put("ins", "-", GREY)
+        else:
+            text, colour = INS_STATE.get(int(ins), (f"#{ins:.0f}", GREY))
+            sd, rej = st.get("INS_PSTD", stale=3.0), st.get("INS_REJ", stale=3.0)
+            if sd is not None and not math.isnan(sd):
+                text += f" · ±{sd:.1f} m"
+            if rej:
+                text += f" · {rej:.0f} rej"
+            self._put("ins", text, colour)
 
         rssi = st.get("rssi", stale=3.0)
         self._put("radio", "-" if rssi is None else f"{rssi} (noise {st.get('noise', 3.0)})")
@@ -878,7 +936,7 @@ class MainWindow(QMainWindow):
         if on:
             os.makedirs(self.args.log_dir, exist_ok=True)
             path = os.path.join(self.args.log_dir, time.strftime("telemetry_%Y%m%d_%H%M%S.csv"))
-            self.recorder = Recorder(path)
+            self.recorder = Recorder(path, self.args.csv_position)
             self.rec_timer.start()
         else:
             self.rec_timer.stop()
@@ -951,6 +1009,10 @@ def main():
     ap.add_argument("--keep-gs", action="store_true",
                     help=f"leave {wfb_gs.GS_UNIT} running on exit if this started it")
     ap.add_argument("--record", action="store_true", help="start recording CSV immediately")
+    ap.add_argument("--csv-position", choices=("fused", "raw"), default="fused",
+                    help="what the suite's lat/lon/speed_kmh columns carry: the fused GPS/IMU "
+                         "solution (default; raw GPS if none is arriving) or the raw GPS. "
+                         "The raw fix is always also in gps_*_raw")
     ap.add_argument("--log-dir", default=os.path.join(here, "logs"),
                     help="where CSV recordings go (default tools/logs)")
     args = ap.parse_args()
