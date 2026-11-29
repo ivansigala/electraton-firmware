@@ -1,0 +1,20 @@
+# --- Build output --------------------------------------------------------
+# One directory per CMake preset in CMakePresets.json (binaryDir = presetName).
+/flash_debug/
+/flash_release/
+
+# --- Per-machine MCUXpresso files ----------------------------------------
+# As in ../mavlink_vtx/.gitignore: these hold absolute paths to this machine's
+# SDK, toolchain and Python venv. The MCUXpresso for VS Code extension
+# regenerates them when the project is imported.
+#
+# __repo__ is a symlink to the local SDK checkout.
+/__repo__
+# Included by CMakePresets.json, so `cmake --preset flash_debug` on a fresh
+# clone needs it recreated first (re-import in the extension, or copy one
+# from a working machine and fix the paths).
+/mcux_include.json
+/.vscode/mcuxpresso-tools.json
+
+# --- Compiler by-products outside the build directory --------------------
+*.su

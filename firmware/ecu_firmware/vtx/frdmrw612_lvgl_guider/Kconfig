@@ -1,0 +1,4 @@
+rsource "${SdkRootDirPath}/Kconfig.mcuxpresso"
+orsource "${board}/Kconfig.trace"
+
+rsource "Kconfig.wheel"
