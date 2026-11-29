@@ -1,0 +1,110 @@
+menu "Wheel link (telemetry from the i.MX93)"
+
+    config WHEEL_DEMO
+        bool "Demo animation instead of live data"
+        default n
+        help
+            Animate the dashboard with simulated data and leave Wi-Fi off, as
+            the original GUI demo did. Off: show what the i.MX93 sends.
+
+    choice WHEEL_WIFI_ROLE
+        prompt "Wi-Fi role"
+        depends on !WHEEL_DEMO
+        default WHEEL_WIFI_AP
+        help
+            The i.MX93 broadcasts its telemetry on whatever network it is on
+            (wheel_link/can2wheel), so either works as long as both ends are
+            on the same network.
+
+        config WHEEL_WIFI_STA
+            bool "Join an existing network (station)"
+            help
+                Join the same network the i.MX93 is on, e.g. the phone hotspot.
+
+        config WHEEL_WIFI_AP
+            bool "Create the network (access point)"
+            help
+                The wheel is the access point and the i.MX93 joins it. Nothing
+                else needed in the car, but the board is then only reachable
+                through this network.
+    endchoice
+
+    config WHEEL_WIFI_SSID
+        string "Network to join (SSID)"
+        depends on WHEEL_WIFI_STA
+        default ""
+
+    config WHEEL_WIFI_PASSWORD
+        string "Password of that network (empty = open)"
+        depends on WHEEL_WIFI_STA
+        default ""
+
+    config WHEEL_AP_SSID
+        string "Access point name (SSID)"
+        depends on WHEEL_WIFI_AP
+        default "IRT-WHEEL"
+
+    config WHEEL_AP_PASSWORD
+        string "Access point password (8+ characters, empty = open)"
+        depends on WHEEL_WIFI_AP
+        default "change-me-1234"
+
+    config WHEEL_AP_CHANNEL
+        int "Access point channel"
+        depends on WHEEL_WIFI_AP
+        range 1 13
+        default 6
+
+    config WHEEL_MOTOR_TEETH
+        int "Teeth on the motor sprocket"
+        range 1 200
+        default 14
+
+    config WHEEL_AXLE_TEETH
+        int "Teeth on the wheel axle sprocket"
+        range 1 200
+        default 41
+
+    config WHEEL_TIRE_DIAMETER_IN_X10
+        int "Driven wheel diameter, tenths of an inch"
+        range 50 400
+        default 110
+        help
+            Outside diameter of the driven wheel. 110 = 11.0 in.
+
+    config WHEEL_BATT_V_EMPTY_X10
+        int "Battery resting voltage at 0 %, tenths of a volt"
+        range 0 2000
+        default 460
+        help
+            The charge bar is the resting pack voltage (the controller's DC
+            link) placed linearly between this and the full voltage: an
+            estimate. 460 = 46.0 V. Both 0: no bar, the voltage alone.
+
+    config WHEEL_BATT_V_FULL_X10
+        int "Battery resting voltage at 100 %, tenths of a volt"
+        range 0 2000
+        default 546
+        help
+            546 = 54.6 V, a 13-cell lithium pack at 4.2 V per cell (46.0 V is
+            3.54 V per cell). Set it to your pack's full charge voltage.
+
+    config WHEEL_BATT_REST_A
+        int "Battery current below which the pack counts as resting, A"
+        range 1 100
+        default 3
+        help
+            The voltage sags while the battery supplies energy and rises while
+            it takes energy back, so the charge estimate only updates after the
+            current has stayed below this for a few seconds (stopped,
+            coasting), and holds otherwise.
+
+    config WHEEL_BATT_CRIT_PCT
+        int "Critically low battery warning at or below, %"
+        range 0 50
+        default 10
+        help
+            Shows BATERIA CRITICA, blinking, and turns the bar red. Clears at
+            this value + 3.
+
+endmenu
