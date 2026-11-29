@@ -1,0 +1,43 @@
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Compiled programs (built from the sources next to them, see each README)
+drive_kbd
+sampler
+sampler_sim
+sampler_off
+canfeed
+engine_sim
+tone_probe
+/firmware/ecu_firmware/vtx/can2m33/can2m33
+/firmware/ecu_firmware/vtx/can2m33/can2m33_test
+/firmware/ecu_firmware/wheel_link/can2wheel
+/firmware/ecu_firmware/canlog/canlog
+/firmware/wheel_firmware/v1/test_host/test_wheel_calc
+*.o
+*.a
+*.so
+*.so.*
+*.d
+
+# Recordings and local audio renders
+/firmware/ecu_firmware/vtx/mavlink_vtx/tools/logs/
+*.raw
+*.wav
+
+# Bring-up scratch: SDK sample projects and their build output
+firmware/*/test/
+
+# Editor, OS and tooling noise
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+compile_commands.json
+.cache/
+.clangd/
