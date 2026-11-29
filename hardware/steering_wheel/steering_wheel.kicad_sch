@@ -11,6 +11,7 @@
 		(company "IRT")
 		(comment 1 "Top level: block diagram and notes")
 		(comment 2 "Generated from steering_wheel.py (SKiDL) - edit the script, not this sheet")
+		(comment 3 "Designed by Diego Iván Sigala Sánchez")
 	)
 	(lib_symbols)
 	(sheet

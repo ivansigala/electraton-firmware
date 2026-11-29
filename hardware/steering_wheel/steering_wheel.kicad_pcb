@@ -11,6 +11,7 @@
 		(title "IRT steering wheel controller (RW612)")
 		(rev "0.1")
 		(company "IRT")
+		(comment 1 "Designed by Diego Iván Sigala Sánchez")
 	)
 	(layers
 		(0 "F.Cu" signal)

@@ -486,7 +486,8 @@ def title_block(stitle, date, company_title, page):
     return ["title_block", ["title", QStr(stitle)], ["date", QStr(date)], ["rev", QStr("0.1")],
             ["company", QStr("IRT")],
             ["comment", "1", QStr(company_title)],
-            ["comment", "2", QStr("Generated from steering_wheel.py (SKiDL) - edit the script, not this sheet")]]
+            ["comment", "2", QStr("Generated from steering_wheel.py (SKiDL) - edit the script, not this sheet")],
+            ["comment", "3", QStr("Designed by Diego Iván Sigala Sánchez")]]
 
 
 def prop(name, value, x, y, angle=0, hide=False, justify=None, size=1.27):
