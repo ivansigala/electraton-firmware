@@ -26,7 +26,7 @@ mcux_add_include(
              wifi
              # pmac_telem.h: the telemetry message, shared with the i.MX93
              # (can2wheel, can2m33), the M33 firmware and the ESP32-C6 wheel
-             ../mavlink_vtx/comms
+             ../../ecu_firmware/vtx/mavlink_vtx/comms
 )
 
 mcux_add_source(

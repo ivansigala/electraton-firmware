@@ -45,7 +45,7 @@ The motor controller publishes speed, torque, temperatures and voltages on the C
 | `firmware/ecu_firmware/DEVICETREE.md` | How the Linux device tree hands UARTs, SPI, I2C and GPIO of the 40-pin header to the Cortex-M33 | Both device trees build and were checked against the stock one |
 | `firmware/ecu_firmware/imx93_setup.sh` | Installs all the i.MX93 programs on the board over SSH or USB networking and builds them there | |
 | `firmware/wheel_firmware/v1/` | Steering wheel dashboard on an ESP32-C6 with a 4" ST7796S display: ESP-IDF, LVGL, Wi-Fi access point, host-side unit tests of the speed and gear maths | Running on the hardware since November 2026 |
-| `firmware/ecu_firmware/vtx/frdmrw612_lvgl_guider/` | Port of the dashboard to the NXP FRDM-RW612 (MCUXpresso SDK, FreeRTOS, LVGL, lwIP) | Builds; has not run on the hardware yet |
+| `firmware/wheel_firmware/v2/` | Second version of the dashboard, a port to the NXP FRDM-RW612 (MCUXpresso SDK, FreeRTOS, LVGL, lwIP) | Builds; has not run on the hardware yet |
 | `hardware/steering_wheel/` | The steering wheel controller board: RW612 Wi-Fi MCU, display and touch connector, battery charger and fuel gauge, connectors for encoders and buttons. Four layers, generated from Python (SKiDL schematic, scripted layout) | Design-rule and electrical checks pass; order files in `fab/` |
 
 Each folder has its own README or status document with the details: wiring, build commands, measurements and what is still open.
@@ -64,7 +64,7 @@ Every part builds on its own; the commands are in each folder's README. In short
 | Part | Toolchain |
 |------|-----------|
 | Linux programs (`speaker`, `canlog`, `wheel_link`, `can2m33`) | `gcc` on the board or on a PC; `speaker` needs `libasound2-dev` |
-| `mavlink_vtx`, `frdmrw612_lvgl_guider` | MCUXpresso SDK 26.09 with ARM GCC and CMake |
+| `mavlink_vtx`, `wheel_firmware/v2` | MCUXpresso SDK 26.09 with ARM GCC and CMake |
 | `wheel_firmware/v1` | ESP-IDF v6.1 |
 | Host tests (`nav/test`, `wheel_firmware/v1/test_host`) | `make` with the PC's `gcc` |
 | Steering wheel board | KiCad 10; Python with SKiDL to regenerate the schematic |

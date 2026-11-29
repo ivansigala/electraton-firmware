@@ -12,7 +12,7 @@ The screen, the telemetry it reads and the maths are the same as v1, so
 `wheel_firmware/v1/README.md` §1 (what it shows) and §6 (where each value
 comes from) apply unchanged. This file covers what is different on the RW612.
 
-The folder still carries its SDK name, `frdmrw612_lvgl_guider`: it started as
+The project still carries its SDK name, `frdmrw612_lvgl_guider`: it started as
 the SDK's `lvgl_guider` example. The GUI Guider demo files are gone, and the
 binary is still called `frdmrw612_lvgl_guider.bin`.
 
@@ -44,7 +44,7 @@ preset, Build, then Flash or Debug (LinkServer).
 ```bash
 export PATH="$HOME/.mcuxpressotools/ninja-1.13.2:$HOME/.mcuxpressotools/cmake-3.30.0-linux-x86_64/bin:$HOME/.mcuxpressotools/.mcux-venv-3.12/bin:/usr/local/LinkServer:$PATH"
 export ARMGCC_DIR=/usr/local/mcuxpressoide-25.6.136/ide/tools
-cd firmware/ecu_firmware/vtx/frdmrw612_lvgl_guider
+cd firmware/wheel_firmware/v2
 cmake --preset flash_debug               # once, or after editing prj.conf / Kconfig.wheel
 cmake --build flash_debug                # -> flash_debug/frdmrw612_lvgl_guider.elf / .bin
 cmake --build flash_debug --target flash # LinkServer through J10 (not tried yet: no board here)
@@ -87,7 +87,7 @@ network.
 ## 4. Layout
 
 ```
-frdmrw612_lvgl_guider/
+v2/
 ├── main.c                    board, LVGL task, builds the dashboard, starts the link
 ├── dashboard_ui.{c,h}        the GUI          ┐
 ├── wheel_calc.{c,h}          the maths        ├ identical to wheel_firmware/v1/main/
@@ -102,7 +102,7 @@ frdmrw612_lvgl_guider/
 └── lvgl_examples/            SDK LVGL helpers (idle-time measurement)
 ```
 
-`pmac_telem.h` is compiled straight from `../mavlink_vtx/comms/`, as in v1.
+`pmac_telem.h` is compiled straight from `../../ecu_firmware/vtx/mavlink_vtx/comms/`, as in v1.
 
 The GUI and maths files are copies of v1's, not shared, so each project
 builds on its own. A change in one should go into the other:
@@ -110,7 +110,7 @@ builds on its own. A change in one should go into the other:
 ```bash
 cd firmware
 for f in wheel_calc.c wheel_calc.h dashboard_ui.c fonts/font_speed_120.c; do
-    cmp wheel_firmware/v1/main/$f ecu_firmware/vtx/frdmrw612_lvgl_guider/$f
+    cmp wheel_firmware/v1/main/$f wheel_firmware/v2/$f
 done
 ```
 
