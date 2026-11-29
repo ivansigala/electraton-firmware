@@ -1,0 +1,16 @@
+[Unit]
+Description=IRT CAN -> steering wheel telemetry over Wi-Fi (can2wheel)
+Wants=sys-subsystem-net-devices-can0.device
+After=sys-subsystem-net-devices-can0.device
+# Never stop retrying: Wi-Fi may come up long after boot.
+StartLimitIntervalSec=0
+
+[Service]
+# Brings can0 up at 500 kbit/s itself if it is down; leaves it alone if the
+# speaker (or anything else) already did. Sends are retried while Wi-Fi is down.
+ExecStart=/home/root/irt/wheel_link/can2wheel
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=IRT Wi-Fi: the steering wheel (IRT-WHEEL) first, the bench hotspot otherwise
+After=local-fs.target
+# Never stop retrying: the wheel may be switched on long after the board.
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/home/root/irt/wifi/irt-wifi.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
