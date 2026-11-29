@@ -10,6 +10,9 @@
  *   wheel_net  Wi-Fi bring-up, then keeps the station joined (wheel_link.c)
  *   wheel_udp  receives the telemetry datagrams (wheel_link.c)
  *
+ * Also runs on the IRT steering wheel board (CONFIG_WHEEL_BOARD_IRT, see
+ * wheel_board.h and readme.md section 8).
+ *
  * Panel, pins and LCD clock: frdmrw612/frdmrw612/display_support.h and
  * frdmrw612_lvgl_examples/hardware_init.c, both from the SDK.
  *
@@ -28,6 +31,7 @@
 #include "lvgl_demo_utils.h"
 #include "dashboard_ui.h"
 #include "wheel_link.h"
+#include "wheel_board.h"
 
 /* LVGL's clock. Not lv_tick_inc() from vApplicationTickHook as in the SDK
  * example: the Wi-Fi driver's OS layer owns that hook. */
@@ -50,6 +54,7 @@ static void lvgl_task(void *param)
     lv_init();
     lv_tick_set_cb(lvgl_tick_ms);
     lv_port_disp_init();
+    wheel_board_panel_setup(); /* IRT wheel board: its own panel settings */
 #if LV_USE_LOG
     lv_log_register_print_cb(print_cb);
 #endif
@@ -65,8 +70,15 @@ static void lvgl_task(void *param)
     wheel_link_start();
 #endif
 
+    bool lit = false;
     for (;;) {
-        vTaskDelay(lv_timer_handler());
+        uint32_t wait = lv_timer_handler();
+        if (!lit) {
+            /* IRT wheel board: backlight on once the first frame is drawn */
+            wheel_board_backlight(true);
+            lit = true;
+        }
+        vTaskDelay(wait);
     }
 }
 

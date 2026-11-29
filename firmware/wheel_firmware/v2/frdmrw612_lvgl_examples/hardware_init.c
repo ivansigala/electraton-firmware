@@ -14,11 +14,16 @@
 #include "fsl_gpio.h"
 #include "display_support.h"
 #include "fsl_power.h"
+#include "wheel_board.h"
 /*${header:end}*/
 
 /*${function:start}*/
 void BOARD_InitHardware(void)
 {
+    /* IRT wheel board: hold the power latch before anything else (no-op on
+     * the FRDM-RW612). */
+    wheel_board_early_init();
+
     BOARD_InitBootPins();
     BOARD_InitBootClocks();
     BOARD_InitDebugConsole();
@@ -36,6 +41,10 @@ void BOARD_InitHardware(void)
     RESET_PeripheralReset(kGDMA_RST_SHIFT_RSTn);
     /* CPU1 (Wi-Fi) uses the internal clock in low-power mode. */
     POWER_ConfigCauInSleep(false);
+
+    /* IRT wheel board: the display runs from the switched 5 V rail, which
+     * has to be up before its pins are driven. */
+    wheel_board_lcd_power_on();
 
 #if (DEMO_PANEL == DEMO_PANEL_LCD_PAR_S035)
     BOARD_InitLcd1Pins();
@@ -57,9 +66,12 @@ void BOARD_InitHardware(void)
 
     /* DMA */
     DMA_Init(DMA0);
-    /* GPIO. */
+    /* GPIO. On the IRT wheel board wheel_board_early_init() has done this:
+     * a second reset of the port would release the power latch. */
+#if !CONFIG_WHEEL_BOARD_IRT
     GPIO_PortInit(GPIO, 0);
     GPIO_PortInit(GPIO, 1);
+#endif
 
     /* inputmux */
     INPUTMUX_Init(INPUTMUX);

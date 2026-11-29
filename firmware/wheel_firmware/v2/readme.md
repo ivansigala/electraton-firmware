@@ -1,12 +1,13 @@
-# Steering-wheel dashboard on the FRDM-RW612
+# Steering-wheel dashboard v2: FRDM-RW612 and the IRT wheel board
 
 **Date:** 2026-10-11
 **Branch:** `firmware/dev`
-**Board:** NXP **FRDM-RW612** + **LCD-PAR-S035** (3.5" ST7796S, 480×320) on PMOD J7
+**Board:** NXP **FRDM-RW612** + **LCD-PAR-S035** (3.5" ST7796S, 480×320) on PMOD J7,
+or the **IRT steering wheel board** (`hardware/steering_wheel`, RW612 + 4.0" MSP4031), §8
 **Stack:** MCUXpresso SDK 26.09, FreeRTOS, LVGL 9.4, NXP Wi-Fi driver (WPL) + lwIP
 **Stage:** a port of `wheel_firmware/v1` (ESP32-C6). It builds in all three
 modes (access point, station, demo) with no warnings, but it **has not run on
-the hardware yet**.
+the hardware yet**, on either board.
 
 The screen, the telemetry it reads and the maths are the same as v1, so
 `wheel_firmware/v1/README.md` §1 (what it shows) and §6 (where each value
@@ -141,3 +142,51 @@ As with v1: put a laptop on the wheel's network and run
 - The station mode's rejoin after the hotspot disappears and comes back.
 - IAR and MDK project settings (the SDK's `example.yml` still lists them):
   only the GCC build was changed and checked.
+
+## 8. The IRT steering wheel board
+
+The team's own board (`hardware/steering_wheel`) carries the same RW612, flash,
+crystals, console UART, SWD and LCD pins as the FRDM-RW612, so the SDK's board
+files serve both. It differs in four things, all handled in `wheel_board.c`
+when the build is made for it:
+
+| On the board | Pin | What the firmware does |
+|---|---|---|
+| Soft power latch: the power button only starts the board | GPIO59 `PWR_HOLD` | driven high first thing after reset, before the clocks, so the board stays on when the button is released |
+| The display runs from a switched 5 V rail | GPIO58 `BOOST_EN` | switched on, then a 50 ms wait, before the LCD pins are driven |
+| Backlight with a pull-down | GPIO1 `LCD_BL_PWM` | switched on after the first frame is drawn |
+| Panel is the LCDwiki MSP4031, not NXP's LCD-PAR-S035 | - | after the SDK's own panel set-up, the registers, orientation and inversion are written again with v1's values for this panel |
+
+Build it with the `wheel_flash_debug` / `wheel_flash_release` presets, or on the
+command line with one more option:
+
+```bash
+cmake --preset wheel_flash_debug
+cmake --build wheel_flash_debug
+# without presets: add -DWHEEL_BOARD=irt to the cmake command of section 2
+```
+
+`-DWHEEL_BOARD=irt` adds `wheel_board.conf` to the Kconfig input, which sets
+`CONFIG_WHEEL_BOARD_IRT`. "Turn the picture 180 degrees" in the **Wheel board**
+menu is there for a panel mounted the other way up.
+
+Flash and debug through the 10-pin SWD header (J201); the console is on the
+3-pin UART header (J202), 115200 8N1. Hold the power button until the screen
+lights up.
+
+Not done for this board:
+
+- **It has not run**: the board has not been built yet. The FRDM-RW612 build
+  and this one both compile without warnings; nothing more is known.
+- **Switching off.** `wheel_board_power_off()` releases the latch, but nothing
+  calls it. The power button cannot be used for it on this board revision: it
+  pulls the same node the latch transistor holds low, so `PWR_BTN` (GPIO60)
+  reads "pressed" for as long as the firmware keeps the board on.
+- **Charge state.** After the 4-layer pin swap `MCU_CHG_STAT_N` is on GPIO45,
+  which the SDK's LCD pin set-up (`IO_MUX_LCD_SPI`) claims as the panel's TE
+  input. The firmware does not use TE, so nothing clashes, but reading the pin
+  needs the LCD pins muxed one by one.
+- Fuel gauge, the eight buttons on the I/O expander, the encoders, the LED
+  strip and touch: no code yet.
+- Wi-Fi uses the SDK's FRDM-RW612 radio settings. The RF section follows the
+  FRDM layout but ends in a U.FL connector, so range has to be measured.

@@ -49,6 +49,22 @@
         "board": "frdmrw612",
         "PrjRootDirPath": "${fileDir}//"
       }
+    },
+    {
+      "name": "wheel_flash_debug",
+      "displayName": "wheel_flash_debug (IRT steering wheel board)",
+      "inherits": "flash_debug",
+      "cacheVariables": {
+        "WHEEL_BOARD": "irt"
+      }
+    },
+    {
+      "name": "wheel_flash_release",
+      "displayName": "wheel_flash_release (IRT steering wheel board)",
+      "inherits": "flash_release",
+      "cacheVariables": {
+        "WHEEL_BOARD": "irt"
+      }
     }
   ],
   "buildPresets": [
@@ -61,6 +77,16 @@
       "name": "flash_release",
       "displayName": "flash_release",
       "configurePreset": "flash_release"
+    },
+    {
+      "name": "wheel_flash_debug",
+      "displayName": "wheel_flash_debug",
+      "configurePreset": "wheel_flash_debug"
+    },
+    {
+      "name": "wheel_flash_release",
+      "displayName": "wheel_flash_release",
+      "configurePreset": "wheel_flash_release"
     }
   ],
   "include": [

@@ -6,6 +6,37 @@
 # there: a string symbol is written to mcux_config.h without quotes unless its
 # help says "macro value is in quotes", and "no prefix" drops the CONFIG_.
 
+menu "Wheel board"
+
+    choice WHEEL_BOARD
+        prompt "Board the firmware runs on"
+        default WHEEL_BOARD_FRDM
+        help
+            Both carry the same RW612, flash, crystals, console and LCD pins,
+            so the SDK's FRDM-RW612 board files serve both. wheel_board.c adds
+            what the IRT board needs.
+
+        config WHEEL_BOARD_FRDM
+            bool "NXP FRDM-RW612 with the LCD-PAR-S035 panel"
+
+        config WHEEL_BOARD_IRT
+            bool "IRT steering wheel board (hardware/steering_wheel)"
+            help
+                Holds the soft power latch (GPIO59), switches the 5 V rail of
+                the display (GPIO58) and the backlight (GPIO1), and programs
+                the MSP4031 panel as wheel_firmware/v1 does. Build with
+                -DWHEEL_BOARD=irt, which adds wheel_board.conf.
+    endchoice
+
+    config WHEEL_LCD_ROTATE_180
+        bool "Turn the picture 180 degrees"
+        depends on WHEEL_BOARD_IRT
+        default n
+        help
+            For a panel mounted the other way up in the wheel.
+
+endmenu
+
 menu "Wheel link (telemetry from the i.MX93)"
 
     config WHEEL_DEMO

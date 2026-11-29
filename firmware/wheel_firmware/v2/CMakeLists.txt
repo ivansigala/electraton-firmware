@@ -12,6 +12,12 @@ cmake_minimum_required(VERSION 3.22.0)
 
 cmake_path(APPEND conf_file_path ${CMAKE_CURRENT_LIST_DIR} ${board} prj.conf)
 set(CONF_FILE ${conf_file_path} ${CONF_FILE})
+
+# -DWHEEL_BOARD=irt builds for the IRT steering wheel board instead of the
+# FRDM-RW612 (wheel_board.conf selects it in Kconfig; readme.md section 8).
+if("${WHEEL_BOARD}" STREQUAL "irt")
+    list(APPEND CONF_FILE ${CMAKE_CURRENT_LIST_DIR}/wheel_board.conf)
+endif()
 include(${SdkRootDirPath}/cmake/extension/mcux.cmake)
 
 project(frdmrw612_lvgl_guider LANGUAGES C CXX ASM PROJECT_BOARD_PORT_PATH ${board_root}/${board}/lvgl_examples/lvgl_guider)
@@ -37,6 +43,8 @@ mcux_add_source(
             wheel_link.h
             wheel_calc.c
             wheel_calc.h
+            wheel_board.c
+            wheel_board.h
             fonts/font_speed_120.c
             wifi/lwipopts.h
             wifi/lwippools.h
