@@ -1,6 +1,41 @@
 # Plan: the i.MX93 CAN programs in Rust
 
-Status: plan and empty project only. No Rust code is written yet.
+Status: milestone 1 is done. The `pmac` crate decodes the controller's frames and builds
+the telemetry message, and is tested on a PC against the C decoder. The program
+(`pmac-bridge`, milestones 2 to 5) is still empty, and nothing has run on the board yet.
+
+| Milestone | State |
+|---|---|
+| 0 Toolchain | The workspace builds on the PC and cross-builds for `aarch64-unknown-linux-gnu`. Not run on the i.MX93 yet |
+| 1 `pmac` crate | Done: 37 tests, see below |
+| 2 to 7 | Not started |
+
+What milestone 1 holds (`crates/pmac`, no standard library, no heap, no `unsafe`):
+
+- `map.rs`: the TPDO map, row for row as in `pmac.c`.
+- `decoder.rs`: `Decoder::feed`, with the heartbeat, the emergency object and the counters.
+- `telemetry.rs`: the 52-byte message, written and read one field at a time.
+- `candump.rs`: reader for one line of a `candump -L` log.
+
+How it is checked, with `cargo test`:
+
+- Unit tests for each field type and scaling, short and long frames, the heartbeat, the
+  emergency object, staleness and the log reader.
+- `tests/layout.rs` pins the 52 bytes of a message, byte by byte.
+- `tests/differential.rs` replays `testdata/sim_drive.log` and must print exactly what
+  the C decoder prints for it (`testdata/sim_drive.expected`): how each line is read,
+  the whole decoder state after every frame with the values compared bit for bit, and
+  the bytes of a telemetry message every 50 ms. `scripts/make_expected.sh` rebuilds that
+  file from `speaker/pmac.c` through `tests/reference/pmac_ref.c`.
+
+Two things to know about that comparison:
+
+- The log is synthetic (`scripts/gen_testdata.py`: the simulator's drive cycle plus edge
+  cases). A capture of the real controller should be added to `testdata/` as a second
+  input; the script and the test take any `-L` log.
+- Time is a `Duration` (whole nanoseconds) here and a `double` in C. The two can only
+  disagree when a message is built exactly 0.5 s or 5 s after a frame, so the test log
+  keeps message times away from those instants.
 
 ## 1. Goal
 
@@ -110,8 +145,8 @@ Each one ends with something that can be checked.
   `scripts/`.
 - `wheel_link/pmac_can_sim.py` as the motor controller, `wheel_link/wheel_sim.py` or the
   real wheel as the receiver.
-- Recorded candump logs of the real controller in `testdata/`, replayed with `canplayer`,
-  as fixed inputs for the differential tests.
+- Candump logs in `testdata/` as fixed inputs for the differential tests: a synthetic one
+  today, recorded logs of the real controller to add. `canplayer` replays them on a bus.
 
 ## 6. Open points
 
@@ -130,15 +165,17 @@ Each one ends with something that can be checked.
 rust/
 ├── PLAN.md
 ├── Cargo.toml                 workspace
+├── rustfmt.toml               formatting options
 ├── .cargo/config.toml         cross linker for the i.MX93
 ├── crates/
 │   ├── pmac/                  library: decoder and telemetry message
-│   │   ├── src/lib.rs
-│   │   └── tests/             differential and layout tests
+│   │   ├── src/               lib.rs, map.rs, decoder.rs, telemetry.rs, candump.rs
+│   │   └── tests/             differential.rs, layout.rs, reference/pmac_ref.c
 │   └── pmac-bridge/           program: CAN, real-time loop, UDP, logger
 │       └── src/main.rs
-├── testdata/                  candump logs used by the tests
-├── scripts/                   virtual CAN set-up, cross-build, deployment
+├── testdata/                  candump logs used by the tests and the C decoder's output
+├── scripts/                   test data (gen_testdata.py, make_expected.sh); later the
+│                              virtual CAN set-up, cross-build and deployment
 └── systemd/                   unit file for the car board
 ```
 

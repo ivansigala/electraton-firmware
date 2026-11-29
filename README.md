@@ -44,6 +44,7 @@ The motor controller publishes speed, torque, temperatures and voltages on the C
 | `firmware/ecu_firmware/vtx/mavlink_vtx/tools/` | Ground station in Python: MAVLink decoder, live dashboard, magnetometer calibration | |
 | `firmware/ecu_firmware/DEVICETREE.md` | How the Linux device tree hands UARTs, SPI, I2C and GPIO of the 40-pin header to the Cortex-M33 | Both device trees build and were checked against the stock one |
 | `firmware/ecu_firmware/imx93_setup.sh` | Installs all the i.MX93 programs on the board over SSH or USB networking and builds them there | |
+| `firmware/ecu_firmware/rust/` | Port of the i.MX93 CAN programs to Rust, in progress. The `pmac` crate decodes the motor controller's frames and builds the telemetry message for the steering wheel, with no standard library, heap or `unsafe`. A differential test replays a CAN log through it and through the C decoder and compares the two outputs | Milestone 1 of 7 (`PLAN.md`): the crate and its tests. The program that reads the bus is not written yet |
 | `firmware/wheel_firmware/v1/` | Steering wheel dashboard on an ESP32-C6 with a 4" ST7796S display: ESP-IDF, LVGL, Wi-Fi access point, host-side unit tests of the speed and gear maths | Running on the hardware since November 2026 |
 | `firmware/wheel_firmware/v2/` | Second version of the dashboard on the RW612 (MCUXpresso SDK, FreeRTOS, LVGL, lwIP). One source builds for the NXP FRDM-RW612 and for the steering wheel board below | Builds for both boards; has not run on either yet |
 | `hardware/steering_wheel/` | The steering wheel controller board: RW612 Wi-Fi MCU, display and touch connector, battery charger and fuel gauge, connectors for encoders and buttons. Four layers, generated from Python (SKiDL schematic, scripted layout) | Design-rule and electrical checks pass; order files in `fab/` |
@@ -67,6 +68,7 @@ Every part builds on its own; the commands are in each folder's README. In short
 | `mavlink_vtx`, `wheel_firmware/v2` | MCUXpresso SDK 26.09 with ARM GCC and CMake |
 | `wheel_firmware/v1` | ESP-IDF v6.1 |
 | Host tests (`nav/test`, `wheel_firmware/v1/test_host`) | `make` with the PC's `gcc` |
+| Rust port (`ecu_firmware/rust`) | Rust stable; `cargo test` runs on a PC |
 | Steering wheel board | KiCad 10; Python with SKiDL to regenerate the schematic |
 
 ---
