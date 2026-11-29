@@ -1,0 +1,8 @@
+[package]
+name = "pmac"
+version = "0.1.0"
+edition = "2021"
+description = "Decoder for the PMAC motor controller's CANopen frames and the telemetry message sent to the wheel"
+license = "MIT"
+
+[dependencies]

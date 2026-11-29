@@ -1,0 +1,9 @@
+[package]
+name = "pmac-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "Reads the car's CAN bus on the i.MX93, sends telemetry to the steering wheel and logs every frame"
+license = "MIT"
+
+[dependencies]
+pmac = { path = "../pmac" }

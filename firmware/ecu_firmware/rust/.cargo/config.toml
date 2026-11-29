@@ -1,0 +1,4 @@
+# Cross-compiling for the i.MX93 (64-bit ARM Linux). The linker comes from the
+# distribution's cross toolchain (Ubuntu: gcc-aarch64-linux-gnu).
+[target.aarch64-unknown-linux-gnu]
+linker = "aarch64-linux-gnu-gcc"
