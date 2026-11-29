@@ -1,0 +1,2 @@
+# Keep table rows such as the TPDO map on one line each.
+use_small_heuristics = "Max"
