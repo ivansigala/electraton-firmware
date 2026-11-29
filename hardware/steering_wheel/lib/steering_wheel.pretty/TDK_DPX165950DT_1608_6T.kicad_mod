@@ -233,4 +233,15 @@
 		(uuid "6f4b8fc2-bfff-56c8-b80e-540e64310754")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/3d/TDK_DPX165950DT_1608_6T.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

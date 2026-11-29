@@ -284,6 +284,37 @@ def rw612_symbol(balls_json):
         extra_props={"MPN": "RW612ETA2I"})
 
 
+# Standard KiCad symbols adopted into the project library so that their footprint filters can
+# be extended: KiCad's parity check (footprint_filters_mismatch) wants the assigned footprint
+# to match the symbol's ki_fp_filters, and the stock filters miss the JST "-1MP" names and a
+# 1206 chip fuse. The copies come from lib/std (tools/import_k10_symbols.py); ERC's
+# lib_symbol_mismatch then compares the schematic against this project library, where they match.
+ADOPT = {
+    "Connector": {"Conn_01x02_Pin": ["Connector*:*_1x??-1MP_*"],
+                  "Conn_01x03_Pin": ["Connector*:*_1x??-1MP_*"],
+                  "Conn_01x04_Pin": ["Connector*:*_1x??-1MP_*"],
+                  "Conn_01x14_Pin": ["Connector*:*_1x??-1MP_*"]},
+    "Device": {"Polyfuse": ["Fuse*"]},
+}
+
+
+def adopted_symbols(root):
+    sys.path.insert(0, os.path.join(root, "tools"))
+    from import_k10_symbols import blocks
+    from sexp import parse
+    out = []
+    for lib, names in ADOPT.items():
+        blk = blocks(open(os.path.join(root, "lib", "std", f"{lib}.kicad_sym")).read())
+        for name, extra in names.items():
+            sym = parse(blk[name])
+            for node in sym:
+                if isinstance(node, list) and node and node[0] == "property" and str(node[1]) == "ki_fp_filters":
+                    pats = str(node[2]).split()
+                    node[2] = QStr(" ".join(pats + [e for e in extra if e not in pats]))
+            out.append(sym)
+    return out
+
+
 def build(out_path, balls_json):
     lib = ["kicad_symbol_lib", ["version", "20241209"], ["generator", QStr("steering_wheel_symgen")],
            ["generator_version", QStr("9.0")]]
@@ -303,6 +334,21 @@ def build(out_path, balls_json):
         footprint="Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm",
         datasheet="https://www.ti.com/lit/ds/symlink/bq24074.pdf",
         descr="1.5 A single-cell Li-ion charger with dynamic power-path management, VQFN-16"))
+    syms.append(ic_symbol(
+        "BQ24073RGT", [{"left": [P("13", "IN", "power_in"), None, P("4", "~{CE}", "input"),
+                                 P("6", "EN1", "input"), P("5", "EN2", "input"), None,
+                                 P("16", "ISET", "passive"), P("12", "ILIM", "passive"),
+                                 P("14", "TMR", "passive"), P("15", "TD", "input")],
+                        "right": [[P("10", "OUT", "power_out"), P("11", "OUT", "power_out")], None,
+                                  [P("2", "BAT", "power_out"), P("3", "BAT", "power_out")], None,
+                                  P("1", "TS", "input"), None,
+                                  P("7", "~{PGOOD}", "open_collector"),
+                                  P("9", "~{CHG}", "open_collector")],
+                        "bottom": [[P("8", "VSS", "power_in"), P("17", "VSS", "power_in")]]}],
+        footprint="Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm",
+        datasheet="https://www.ti.com/lit/ds/symlink/bq24073.pdf",
+        descr="1.5 A single-cell Li-ion charger with dynamic power-path management, 4.4 V OUT, "
+              "VQFN-16 (BQ24074 pin-compatible sibling: pin 15 is TD instead of ITERM)"))
     syms.append(ic_symbol(
         "MAX17048G+T10", [{"left": [P("3", "VDD", "power_in"), P("2", "CELL", "input"), None,
                                     P("6", "QSTRT", "input"), P("1", "CTG", "passive")],
@@ -405,6 +451,7 @@ def build(out_path, balls_json):
     syms.append(switch_spdt())
     for rail in ["VBAT", "VSYS", "VSYS_SW", "VCORE", "LCD_VCC"]:
         syms.append(power_symbol(rail))
+    syms.extend(adopted_symbols(os.path.dirname(os.path.dirname(os.path.abspath(out_path)))))
     lib.extend(syms)
     with open(out_path, "w") as fh:
         fh.write(dumps(lib) + "\n")

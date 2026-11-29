@@ -1212,4 +1212,15 @@
 		(uuid "55a173f8-cee7-526d-8774-9054b31cbb89")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/3d/NXP_TFBGA145_8x8mm_P0.5mm.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

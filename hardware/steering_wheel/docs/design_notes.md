@@ -15,6 +15,13 @@ Open `steering_wheel.kicad_pro` in KiCad 10. The files are written in KiCad 9 fo
 
 The board (`steering_wheel.kicad_pcb`) is generated from the same netlist by `tools/layout_steering.py`. Since rev 0.2 it is **placed on the mechanical outline (`docs/PCB_Volante_2026.DXF`) but not routed yet** (section 6). If you edit the schematic afterwards, use *Update PCB from Schematic* in KiCad, or re-run the placement.
 
+**Rev 0.3 (2026-10-16):** in-stock substitutes for eight parts (charger BQ24073, PSRAM
+-3SQR, 8205A, diplexer -8026A1, Sunlord inductors, Huiyuan 40 MHz, Epson 32 kHz), the twelve
+control connectors moved 12 mm inboard under the LCD, the RW612 periphery (RF front end,
+crystals, core-buck parts, bulk caps) re-placed at the FRDM-RW612 V2 positions with the
+50 ohm microstrip generated from the pad positions, and the board re-routed from scratch
+through the pipeline. Details in section 11; the routing numbers are in section 6.
+
 **Rev 0.2 (2026-09-30):** the on-board EC11 encoders, the two PTS645 buttons and the BTN_EXT header are replaced by JST PH connectors for off-board controls: 2 encoders (4-pin), 8 active buttons (4-pin, on a TCA9555 I/O expander) and 2 passive buttons (2-pin). The LCD socket J501 is now a 14-pin JST PH cable connector. The board outline, mounting holes and placement follow the DXF. The schematic review is in section 10.
 
 ## 1. Block diagram
@@ -22,7 +29,7 @@ The board (`steering_wheel.kicad_pcb`) is generated from the same netlist by `to
 ```
 USB-C ──► USBLC6 ESD ──► VBUS ──► BQ24074 (charger + power path) ──► VSYS (4.4 V on USB / VBAT on battery)
   │ D+/D-                          │  BAT                                  │
-  └──────────► RW612 USB           └─► 1S Li-ion 4000 mAh (J103)          SW101 ─► Q102 P-FET
+  └──────────► RW612 USB           └─► 1S Li-ion 4000 mAh (J103)          J506 btn ─► Q102 P-FET
                                         DW01A + FS8205A protection          │
                                         MAX17048 gauge ── PM I2C ─► RW612   VSYS_SW
                                                                              ├─► TPS63001 ─► +3V3 (RW612, flash, PSRAM, pull-ups)
@@ -40,21 +47,23 @@ RW612ET (TFBGA145) ── FlexSPI A: W25Q512JV 64 MB flash │ FlexSPI B: APS640
 | Topic | Choice |
 |---|---|
 | MCU | RW612ETA2I, the same TFBGA145 package as the FRDM-RW612. Ball map extracted from `docs/FRDM-RW612-SCH.pdf` (all 145 balls), and the supply/RF/strap circuit copied from the FRDM. |
-| Display | LCDwiki MSP4031 (ST7796S + FT6336U) on the FRDM LCD pins (LCDIC). SD-card pins (SD_CS, MISO) are not connected. Connected by **cable**: J501 is a 14-pin JST PH header (B14B-PH-K-S) wired 1:1 to the module's 14-pin header. |
+| Display | LCDwiki MSP4031 (ST7796S + FT6336U) on the FRDM LCD pins (LCDIC). SD-card pins (SD_CS, MISO) are not connected. Connected by **cable**: J501 is a 14-pin **JST GH** header (BM14B-GHS-TBT) wired 1:1 to the module's 14-pin header. |
 | Charger | BQ24074 with power path, so the system runs from USB while the battery charges and charge termination stays clean. |
 | Charge status | MAX17048 (state of charge in %, voltage, charge rate, alert interrupt) plus the BQ24074 ~CHG / ~PGOOD pins to GPIOs. |
 | Battery | 1S 3.7 V 4000 mAh. Charging at 1.0 A takes about 4.5 h. The safety timer is set to about 9 h. |
 | NeoPixels | 9x WS2812B: up to 0.55 A at full white, fed from the 5 V boost. |
-| Encoders | 2x Alps EC11 with push switch, **off-board** on JST PH 4-pin (A, B, SW, GND). Pull-ups and Alps RC filters stay on the board, same GPIOs as before. |
-| Buttons | 8 **active** buttons on JST PH 4-pin (VCC, in, out, GND): *in* = MCU → button (e.g. its LED), *out* = button → MCU. All 16 lines go to one TCA9555 on the PM I2C bus, with its ~INT on GPIO63. VCC is +3.3 V through a 0.2 A resettable fuse (F501). 2 **passive** buttons (switch to GND) on JST PH 2-pin, on GPIO11/25 as before. |
-| Control connectors | JST PH 2.0 mm vertical through-hole (B4B-/B2B-/B14B-PH-K-S). The controls sit in the side wings and the LCD cable in the strip above the display, all outside the LCD, so cables can be plugged with the display fitted. |
+| Encoders | 2x Alps EC11 with push switch, **off-board** on JST GH 4-pin (A, B, SW, GND). Pull-ups and Alps RC filters stay on the board, same GPIOs as before. |
+| Buttons | 8 **active** buttons on JST GH 4-pin (VCC, in, out, GND): *in* = MCU → button (e.g. its LED), *out* = button → MCU. All 16 lines go to one TCA9555 on the PM I2C bus, with its ~INT on GPIO63. VCC is +3.3 V through a 0.2 A resettable fuse (F501). 2 **passive** buttons (switch to GND) on JST GH 2-pin, on GPIO62/25 (BTN1 was on GPIO11 until the 4-layer r6 pin swap). |
+| Power on/off | **No board-mounted switch** (rev 0.2b). A momentary button on J506 pulls Q102's gate low to start the board; firmware then holds it on through Q103. See *Soft power latch* in section 3. |
+| Control connectors | **JST GH 1.25 mm vertical SMD** (BM02B-/BM03B-/BM04B-/BM14B-GHS-TBT), with a positive latch. The controls sit in the side wings and the LCD cable in the strip above the display, all outside the LCD, so cables can be plugged with the display fitted. |
+| Battery connector | **JST PH 2.0 mm, not GH** (S2B-PH-SM4-TB). GH is rated 1 A per contact and the peak battery draw is about **1.76 A**; see *Connector families* in section 6. |
 | Antenna | **U.FL only** (default while you decide). Pi-match pads C413/C415/L403 are unpopulated for tuning. |
 | KiCad | 10 (files written in KiCad 9 format). |
 
 These changes were made during the build and were not in the plan:
 
 - **Separate "PM" I2C bus** on FC0 (GPIO0 = SDA, GPIO5 = SCL) for the fuel gauge and the expansion header. The touch controller is powered by the LCD's 5 V rail. If it shared the gauge's bus, an unpowered LCD would clamp that bus. Now the battery can be read with the display off.
-- **1 kΩ in series with RW612 USB_VBUS.** With USB plugged in and the power switch OFF, the RW612 is unpowered while VBUS is live, and the resistor limits the current into that pin.
+- **1 kΩ in series with RW612 USB_VBUS.** With USB plugged in and the board OFF, the RW612 is unpowered while VBUS is live, and the resistor limits the current into that pin.
 
 ## 3. Power
 
@@ -62,25 +71,73 @@ These changes were made during the build and were not in the plan:
 |---|---|---|
 | VBUS 5 V | USB-C, 5.1 k Rd on CC1/CC2 (default USB power / Type-C current) | charger input, limited to 1.42 A |
 | VSYS | BQ24074 OUT: 4.4 V regulated with USB, VBAT without | everything |
-| VSYS_SW | VSYS through Q102 (AO3401A) when SW101 is ON | regulators |
+| VSYS_SW | VSYS through Q102 (AO3401A) when the soft latch holds it on | regulators |
 | +3V3 | TPS63001 buck-boost (1.2 A buck / 0.8 A boost at Vin > 2.4 V) | RW612 ~0.35–0.45 A peak (Wi-Fi TX), flash/PSRAM ~50 mA, misc ~20 mA, active buttons ≤ 0.2 A (F501 hold) |
 | +5V | TPS61023 boost, ~1.5 A capable, true disconnect when disabled | NeoPixels ≤0.55 A + LCD ~0.1–0.15 A |
 | +1V8 / VCORE | RW612 internal bucks with L201/L202 (1 µH) | internal |
 
 Charger settings: ISET R104 887 Ω → 1.0 A (590 Ω → 1.5 A, runs hotter). ILIM R105 1.13 kΩ → 1.42 A. TMR R106 68 kΩ → about 9.1 h fast-charge timer (pre-charge about 0.9 h). ITERM is left open (internal default). TS uses a 10 kΩ bias (R107). To use a pack NTC, remove R107 and fit J102.
 
-With the switch OFF, the battery still charges from USB and the fuel gauge keeps running (about 25 µA). The other drains are DW01A (about 3 µA), Q102 leakage and, until it is fixed, the charge-LED path into the unpowered MCU (section 10, should-fix 1).
+**Soft power latch (rev 0.2b).** The PCM12 slide switch is gone -- the wheel body has no
+cutout for it -- and the on/off function is now:
+
+| Part | Role |
+|---|---|
+| R119 100 k, VSYS to PWR_SW_G | gate pull-up: nothing pulling down = Q102 off = everything off |
+| J506 pin 1, momentary to GND | **turn-on.** Shorts PWR_SW_G to GND, Q102 conducts, VSYS_SW comes up |
+| Q103 2N7002, D = PWR_SW_G, G = PWR_HOLD (GPIO59) | **hold.** Firmware drives PWR_HOLD high to keep the rail up after the button is released |
+| R124 100 k, PWR_HOLD to GND | keeps Q103 off while the RW612 is unpowered or its GPIO is high-Z |
+| Q104 2N7002, G = PWR_SW_G, D = PWR_BTN (GPIO60) | **button sense.** PWR_BTN reads high while the button is pressed, so firmware can do press-and-hold-to-power-off |
+| R125 100 k, PWR_BTN to +3V3 | pull-up for that sense |
+| C114 100 nF, PWR_SW_G to VSYS | **gate-node filter and soft start.** Needed because the button is on a wing connector, so PWR_SW_G runs ~62 mm under the LCD past the boost switch node; without it, coupled charge on a 100 k node is hundreds of mV against Q102's -0.4..-1.0 V threshold. Keep it physically at Q102 |
+
+Sequence: press and hold J506 -> VSYS_SW rises -> +3V3 -> RW612 boots -> firmware asserts
+PWR_HOLD -> release. Firmware powers down by deasserting PWR_HOLD. **The button must be
+momentary, not latching**: a latching switch would hold PWR_SW_G low and defeat the
+firmware power-off.
+
+The press has to be held until firmware asserts PWR_HOLD (RW612 boot from flash), so expect
+a deliberate ~1 s press rather than a tap.
+
+Two behaviours worth knowing before writing the firmware:
+
+- **Pressing the button while running does not power off.** It holds PWR_SW_G low, which
+  keeps Q102 on no matter what PWR_HOLD does; it only shows up as PWR_BTN going high. So
+  press-and-hold-to-power-off works like a phone: firmware sees the hold, deasserts
+  PWR_HOLD, and the rail actually drops when the user *releases*.
+- **C114 makes the two directions asymmetric.** Pressing the button discharges it through
+  the switch and cable (a few ohms), so turn-on is still immediate -- a tap is enough to
+  start the board. Turn-off is the slow direction: the 100 k has to recharge it, ~10 ms, so
+  the rail ramps down instead of snapping, and contact bounce on release is filtered out.
+
+Q104's gate is on PWR_SW_G, which sits at VSYS (<= 4.4 V) when the button is open -- well
+inside the +/-20 V gate rating, and it draws only leakage, so unlike a resistive divider it
+does not disturb the gate bias. That mattered: a 100 k/100 k divider on that node would have
+pulled the gate to ~0.67 x VSYS and turned Q102 partly on.
+
+**There is no hardware force-off.** The button can only turn the board *on*; if firmware
+hangs with PWR_HOLD asserted, the rail stays up until the battery is unplugged. The old
+slide switch guaranteed a hard off and this does not. Mitigate in firmware with a watchdog,
+and implement press-and-hold-to-power-off on PWR_BTN. If a guaranteed hard off matters more
+than the clean faceplate, a dedicated push-button power controller (or putting a latching
+switch in series with the battery lead, off the PCB) is the way to get it back.
+
+With the board OFF, the battery still charges from USB and the fuel gauge keeps running (about 25 µA). The other drains are DW01A (about 3 µA), Q102 leakage and, until it is fixed, the charge-LED path into the unpowered MCU (section 10, should-fix 1).
 
 ## 4. Firmware hooks
+
+**4-layer r6 pin swap (2026-11-25):** EXP_GPIO20 20 -> 54, EXP_GPIO21 21 -> 53, ENC1_SW 4 -> 43, BTN1_N 11 -> 62, MCU_CHG_STAT_N 55 -> 45, so that each signal's FRDM escape leaves the RW612 block on its west side, next to where the net goes (the old balls all escaped east). GPIO 4, 11, 20, 21 and 55 are now unconnected. **Firmware must use the new numbers.**
 
 | Signal | GPIO | Meaning |
 |---|---|---|
 | BOOST_EN | 58 | High = 5 V on (LCD + NeoPixels). A 100 k pull-down keeps it off at reset. **Keep it high while driving LCD/touch pins.** |
-| MCU_CHG_STAT_N | 55 | BQ24074 ~CHG. Low = charging. |
+| MCU_CHG_STAT_N | 45 | BQ24074 ~CHG. Low = charging. (Was GPIO55 before the 4-layer r6 pin swap.) |
 | MCU_CHG_PG_N | 56 | BQ24074 ~PGOOD. Low = USB power present. |
 | FG_ALRT_N | 57 | MAX17048 ~ALRT (low SOC, 1 % SOC change, voltage alerts). Open drain with 10 k pull-up. |
 | PM I2C | 0 (SDA) / 5 (SCL) | FC0 I2C. MAX17048 at 0x36: VCELL reg 0x02 (78.125 µV/LSB), SOC reg 0x04 (1/256 %), CRATE reg 0x16 (0.208 %/h), CONFIG reg 0x0C. TCA9555 at 0x20. |
 | BTN_INT_N | 63 | TCA9555 ~INT, open drain with 10 k pull-up (R529). Goes low when any *out* input changes; reading input port 1 clears it. |
+| PWR_HOLD | 59 | **Drive high early in boot** or the board powers off when the user releases the power button. Drive low to power down. A 100 k pull-down holds it off while the MCU is unpowered. |
+| PWR_BTN | 60 | High = power button pressed. Use it for press-and-hold-to-power-off; it is the only way to power down without the display UI. |
 
 **Active buttons (TCA9555, 0x20).** Button *k* (1–8, connector J506+*k*): *in* = P0.(k−1), an output; *out* = P1.(k−1), an input. Registers: input ports 0x00/0x01, output ports 0x02/0x03, polarity 0x04/0x05, configuration 0x06/0x07 (1 = input). At power-up all 16 pins are inputs with 100 k pull-ups, so write 0x02 (levels) and then 0x06 = 0x00 early in boot to make port 0 outputs. An unconnected *out* reads high.
 
@@ -95,9 +152,10 @@ Full pin map, with the FRDM-RW612 equivalents so the SDK board files can be reus
 | Touch SDA / SCL (FC2) | 16 / 17 | identical (FC2 I2C) |
 | Touch INT / RST | 18 / 19 | PMOD INT / ME_RST |
 | NeoPixel data (FC1 SPI MOSI) | 9 | FC1 SPI MOSI. GPIO6/7/8 belong to FC1 SPI and are left unconnected. |
-| Encoder 1 (J503) A / B / SW | 2 / 3 / 4 | – |
+| Encoder 1 (J503) A / B / SW | 2 / 3 / 43 | SW was GPIO4 before the 4-layer r6 pin swap. |
 | Encoder 2 (J504) A / B / SW | 50 / 51 / 52 | – |
-| Passive BTN1 (J505) / BTN2 (J506) | 11 / 25 | 11 = FRDM SW2 (wake-up). 25 = FRDM's optional AON wake pin. |
+| Passive BTN1 (J505) | 62 | Was 11 (= FRDM SW2, wake-up) before the 4-layer r6 pin swap; it is not used as a deep-sleep wake source. |
+| Power button (J506) | hardware to Q102, sensed on 60 | J506 was passive BTN2; **GPIO25 is now free**. |
 | Active buttons 1–8 (J507–J514) | via TCA9555, ~INT on 63 | – |
 | User LED (active low) | 12 | FRDM green LED |
 | Console UART TX / RX (FC3) | 26 / 24 | identical (MCU-Link VCOM) |
@@ -105,14 +163,15 @@ Full pin map, with the FRDM-RW612 equivalents so the SDK board files can be reus
 | Flash CS, IO0–3, CLK | 28, 30–33, 34 | identical |
 | PSRAM CLK, CS, IO0–3 | 35, 36, 38–41 | identical |
 | 32.768 kHz crystal | 22 / 23 | identical |
-| Expansion header J515 | PM I2C + 20, 21 | – |
+| Expansion header J515 | PM I2C + 54 (EXP_GPIO20, pin 5), 53 (EXP_GPIO21, pin 6) | Were GPIO20 / 21 before the 4-layer r6 pin swap; the net names were kept. |
 
-**Control connectors** (JST PH, pin 1 marked on the silkscreen):
+**Control connectors** (JST GH 1.25 mm, pin 1 marked on the silkscreen):
 
 | Ref | Function | Pin 1 | Pin 2 | Pin 3 | Pin 4 |
 |---|---|---|---|---|---|
 | J503, J504 | Encoder 1, 2 | A | B | SW | GND (common C and switch return) |
-| J505, J506 | Passive button 1, 2 | switch | GND | | |
+| J505 | Passive button 1 | switch | GND | | |
+| J506 | **Power button** (momentary, not latching) | switch to GND | GND | | |
 | J507–J514 | Active button 1–8 | VCC (+3.3 V fused) | in (MCU → button, 100 Ω) | out (button → MCU, 1 k + 10 nF) | GND |
 
 Straps are the same as the FRDM. RF_CNTL2 has a 4.7 k pull-down, so the debug port is SWD. RF_CNTL0 is left to its internal default (40 MHz crystal). CONFIG_HOST_BOOT[3:0] = 1111 boots from flash. Hold **ISP** (EXT_REQ → 0) while pressing **RESET** for ISP boot over UART/USB.
@@ -134,6 +193,8 @@ Rev 0.1:
 - KiCad 10 ERC (run on your machine): 0 errors. The 4 warnings came from two library mismatches (USB-C, Crystal_GND24) and the renamed PTS645 footprint. All are fixed: the stock symbols are now copied from KiCad 10's own library (`lib/std/`), and the button footprint is `SW_SPST_PTS645Sx43SMTR92`.
 
 ## 6. Layout, 8-layer variant (rev 0.2)
+
+> Rev 0.3 (2026-10-16) re-placed and re-routed the board; the current numbers are in section 11.4. This section describes the rev 0.2 layout and the method, which is unchanged.
 
 **Outline.** Edge.Cuts and the four holes come from `docs/PCB_Volante_2026.DXF` (SolidWorks export, read by `tools/dxf_outline.py`):
 - Arcs and lines are copied exactly. The splines are flattened to 5 µm segments.
@@ -197,49 +258,167 @@ the 8-layer conversion: the F.Cu/In1.Cu geometry is the same on the 4-layer boar
 layer-count change; decide it once for both boards. The link is short and the RW612's USB
 is USB 2.0, so full-speed traffic is unaffected; it matters for high-speed.
 
+**Mechanical envelope, from the assembly STL (rev 0.2b).** `../mech/stl` (extracted from
+"Volante STL.zip") holds the full wheel assembly. `tools/mech_check.py` maps it into board
+coordinates and checks the placement; `tools/kicad/mark_mech.py` draws the zones on
+User.Comments so they are visible while routing. The transform is
+
+    x_board = x_stl - 997.43      y_board = 1120.07 - y_stl      h = z_stl - 1061.47
+
+where *h* is height above the PCB top. **The STL y axis runs opposite to KiCad's.** That was
+settled against the four 3.0 mm mounting holes: flipped, all four land with 12 mesh vertices
+each at r = 1.38..1.55 mm; unflipped, none of them land. The LCD and the polycarbonate window
+are nearly symmetric in y and cannot tell the two apart, so do not use them for this.
+
+What the assembly allows above the board:
+
+| | height above PCB top | extent |
+|---|---|---|
+| Gasket (`Empaque`) -- the **global ceiling** | **14.50 mm** | covers the whole board |
+| LCD module underside | 15.20 mm | x 15.5..123.5, y 11.4..72.3 |
+| Encoder bracket (`soporte encoder`) | **5.30 mm** | x -1.9..4.1 and 134.8..140.8, y 10.8..45.8 |
+| Encoder bracket nuts | 5.40 mm | same x, y 13.1..19.5 and 37.1..43.5 |
+| **Encoder bracket screws** | **2.85 mm** | x -1.5..3.8 and 135.1..140.5, same two y bands |
+| LED strip module | 16.80 mm | x 22..117, y -0.3..8.7 (above the ceiling, not a constraint) |
+| LiPo pack | -8.50..-2.30 mm | **under** the board, x 22.5..116.5, y 1.4..61.4 |
+
+So there is 14.5 mm of clear height over almost the whole board -- a mated vertical GH fits
+anywhere -- and the real constraints are the four bracket-screw zones at 2.85 mm and the two
+bracket strips at 5.30 mm, all within 4.1 mm of the left and right edges.
+
+**This found a real interference in rev 0.2a**: J508 and J512 overlapped a bracket screw by
+~2.5 x 5.4 mm, and J507 / J511 sat under the bracket strips, with a GH header 4.25 mm tall
+against 2.85 mm of clearance. That is what moved the connector columns inboard (below).
+
+Two things the assembly does **not** answer, both worth checking by hand:
+- the four PCB mounting holes (H1-H4) have **no fastener in this assembly** -- the screws
+  that are modelled are the faceplate and bracket ones, further out. Either the board is
+  held by the gasket/plate sandwich or the assembly is missing those screws.
+- `cuerpo volante` and `placa volante` are hollow mouldings, so their bounding boxes span
+  the whole board and say nothing useful; `mech_check.py` deliberately uses them only for
+  the ceiling and prints what it skipped.
+
+**Connector families (rev 0.2a).** Every signal connector is **JST GH 1.25 mm vertical
+SMD**; only the battery stayed **JST PH 2.0 mm**.
+
+GH was chosen for the signal connectors because it latches and is finer-pitch, not because
+it is uniformly smaller -- by courtyard area GH is **21 % larger** than PH on the 2-pin part
+and 4 % larger on the 4-pin, and only wins at high pin counts (**15 % smaller** on the
+14-pin LCD connector). The GH body is 6.60 mm deep against PH's 5.50 mm, which dominates
+until the pitch has enough pins to pay for itself. GH's copper footprint is also wider
+(5.60 mm against 1.75 mm on the 2-pin), and clearance to neighbours is set by the copper,
+so the wings were respaced for it.
+
+**The battery connector is deliberately still PH.** Peak discharge is about **1.76 A**
+(0.71 A for +3V3 plus 1.05 A drawn by the +5V boost at 3.7 V). GH is rated **1 A** per
+contact, so it is out. PH at 2 A is itself only 88 % of rating -- if there is room at the
+next revision, **XH (3 A)** or doubled-up contacts would be the honest choice. This is
+recorded as a note on J103 in `steering_wheel.py`.
+
+Switching families also moved every wing connector, because **`BM04B-GHS-TBT` puts the body
+centre at the footprint origin while `B4B-PH-K` puts pad 1 there**. Reusing the old
+coordinates silently shifted all twelve parts and produced 12 DRC errors; `wing_slots()` in
+`tools/layout_steering.py` is now written in terms of the footprint origin and the GH
+courtyard (x +/-3.30, y +/-4.73 at rot 90).
+
 **Floorplan** (board coordinates: origin at the top-left of the outline's bounding box, y down; mirror axis x = 69.45):
 - **LCD module** (108 × 60.88 mm, on User.Drawings) is centred on the axis at y = 12.8–73.7. That leaves a ~10 mm strip above it, and its bottom edge sits 0.5 mm inside the lowest point of the bottom edge. The module connects by cable to J501, so it no longer has to sit on the board; the outline marks where it was assumed to be. Only low parts go underneath: the tallest are J103 (4.75 mm), the USB-C (3.2 mm) and the 2 mm inductors. **The DXF doesn't show the display window, so check this position against the faceplate.**
 - **Side wings, outside the LCD:** all 12 control connectors, in two columns of three per side, pin 1 at the bottom.
   - Left: ABTN1–3 (outer column), ABTN4, ENC1, BTN1 (inner column).
-  - Right: ABTN5–7, ABTN8, ENC2, BTN2.
+  - Right: ABTN5–7, ABTN8, ENC2, **POWER** (J506, was BTN2).
+  - **Rev 0.2b moved both columns 5.40 mm inboard** (`LEFT` 1.30 -> 6.70 in `wing_slots()`):
+    column A now spans x 6.70..13.30 and column B x 13.70..20.30, mirrored to 125.60..132.20
+    and 118.60..125.20. That clears the encoder brackets by **2.60 mm** on both sides. Column
+    B reaches 4.85 mm under the LCD outline, which is free (15.2 mm of headroom), at the cost
+    of having to lift the faceplate to plug those cables.
   - The expansion header J515 is at the top of the left wing.
   - The NeoPixel connector J502 and its 220 µF cap C504 are at the top of the right wing. The level shifter U501 is just inside the LCD corner.
 - **Strip above the LCD:**
-  - Left: the LCD cable connector J501 (14-pin JST PH), on the side where the module has its header.
+  - Left: the LCD cable connector J501 (14-pin JST GH), on the side where the module has its header.
   - Centre: the U.FL on the top bump.
   - Right: SWD J201, RESET, ISP, UART J202 and the user LED.
   - The debug connectors stay reachable with the display fitted.
 - **RW612, RF front end, flash, PSRAM, crystals, core-buck parts:** the hand-tuned block of rev 0.1, moved as one rigid group (`CORE` offset in `layout_steering.py`). The RF corridor and all its pre-routes are unchanged.
 - **Power section:** the rev 0.1 floorplan and its hand-routed switcher loops, moved as one rigid group (`PWR` offset) so the USB-C sits in the bottom-centre bump.
   - The battery connector J103 now faces the bottom-left ear, clear of Q101 and the screw.
-  - The power switch SW101 sits on the bottom edge, rotated about 9° to follow it, with the actuator flush with the edge.
+  - **No power switch on the board** (rev 0.2b): SW101 is gone, which frees the bottom-edge strip around x 36–43 that its actuator needed. On/off is the momentary button on J506 plus the Q103/Q104 latch, placed against Q102's gate.
   - The optional NTC header J102 is next to J103.
 - **TCA9555 (U502) and fuse F501:** under the LCD, right of centre.
 
-**Status: placed, not routed.** This copy of the design carries the schematic and the
-placement only. The locked copper that belongs to the floorplan is included (power loops,
-USB breakout, battery trunks, RW612 buck and crystal links): 108 tracks and 17 vias, all
-locked. The RF microstrip, the BGA fan-out/escape and the plane vias are added by the
-pre-route step, and **384 connections are left to route**.
+**Status (rev 0.2b): placed and partly pre-routed, for hand routing.** The autorouted
+rev 0.2a board is kept at `build/y_snap2.kicad_pcb` if you want it back.
 
-A fully routed 8-layer board of this same design exists in
-`~/projects/irt/steering_wheel/pcb_8layer` (0 DRC errors, 0 parity errors), and the
-4-layer original in `~/projects/irt/steering_wheel/pcb`. Copy the routing pipeline from
-there (`build/run_all.sh`, `build/finalize.sh`, `build/env.sh`) if you want to route this
-one rather than start from the finished board.
+What is already copper on this board, because it should not be left to a router:
+the 50 Ω RF corridor, the power loops and switcher returns, the USB breakout, the battery
+trunks, the RW612 core-supply links, the BGA fan-out and escape, and the plane fan-out
+vias. Everything else is ratsnest. `build/finish_placement.sh` builds exactly this, and its
+header lists the finishing steps to run once the hand routing is done.
 
-**Verified here** (KiCad 10.0.6, zones filled):
+To strip any of the pre-routed copper and start that part clean, use
+`tools/kicad/rip_nets.py`.
+
+**Nets to route by hand with care** (everything else is ordinary):
+
+| Net | Why, and what to do |
+|---|---|
+| **PWR_SW_G** | The one net on this board where routing can stop it working. It is a 100 k high-impedance MOSFET gate that now runs ~62 mm from Q102 out to J506 on the right wing. Keep it **away from BST_SW, BB_L1/BB_L2 and NEOPIXEL_DATA**, do not run it parallel to them for more than a few mm, and keep C114 hard against Q102 — C114 is what makes this safe, but only if the capacitance is at the gate rather than at the far end. Routing it on **In5** is the easy way to get this right: In5 is the only signal layer with GND on both sides (In4 above, In6 below), so it is screened from the switchers on F.Cu. |
+| PWR_HOLD, PWR_BTN | Slow logic, no constraints — but PWR_HOLD decides whether the board stays on, so do not leave it unrouted and then wonder why the board dies on button release. |
+| CTP_SDA / CTP_SCL, PM_SDA / PM_SCL | I2C: keep them together, away from the switchers. |
+| NEOPIXEL_DATA | A fast edge going off-board. Keep it short to U501 and away from PWR_SW_G and the I2C pairs. |
+| LCD_SCK / MOSI | The only moderately fast bus. Keep them over an unbroken plane — F.Cu over In1, or In5 between In4 and In6. In2 is fine too, but its lower reference is the +3V3 plane (In3) rather than GND, so the return path goes through the decoupling. |
+| USB_DP / USB_DM | Already broken out at J101. They compute ~128 Ω differential, not 90 Ω (see *Open item* above), so keep the run short and matched and do not make it worse. |
+
+The four routing layers are F.Cu, In2.Cu, In5.Cu and B.Cu, each sandwiched against a ground
+plane; In1/In4/In6 are GND and In3 is +3V3, and nothing should be routed on them. The plane
+fan-out vias are already placed, so every pad that needs a plane connection has one.
+
+**Pre-route** (locked copper that belongs to the floorplan: power loops, USB breakout,
+battery trunks, RW612 buck and crystal links, the RF microstrip, BGA fan-out/escape and
+plane vias):
+
+| | 4-layer | 8-layer |
+|---|---|---|
+| BGA fan-out | 77 vias, 84 dogbones | **77 vias, 84 dogbones** -- the larger 0.35/0.2 padstack still fits every dogbone site |
+| Escape | 57 vias, 11 on In2 | **57 vias, 7 on In2 + 7 on In5, none left to the autorouter** |
+| Plane vias | 193 | **187** |
+| Connections left open | 251 | **247** |
+
+**Routed board:**
+
+| | |
+|---|---|
+| Tracks | 1963 (F.Cu 1335, B.Cu 447, In2 87, In5 94), 4953 mm in all |
+| Vias | 737 (92 BGA fan-out, 439 signal, 191 stitching, 15 power) |
+| Via sizes | 0.35/0.2 (BGA fan-out), 0.4/0.2 (signal), 0.45/0.2 (stitching), 0.6/0.3 (power) |
+| Smallest drill | **0.2 mm -> 8.01:1** worst aspect ratio |
+| Copper on the plane layers | **none** |
+| RF | 35 tracks, all on F.Cu over the In1 GND plane, 0.34 mm line with 0.2/0.18 mm necks |
+
+**Verified here** (KiCad 10.0.6, zones filled, board in its project directory so DRC uses
+`steering_wheel.kicad_pro` and not KiCad's defaults):
 - **ERC: 0 violations.**
-- **DRC with `--schematic-parity`: 0 errors, 0 parity errors, 384 unconnected** -- the 384
-  are the connections still to be routed, which is what a placement-only board should show.
-- 9 warnings: 4 stub tracks and 1 via that are floorplan pre-routes waiting for the fan-out
-  step, 3 USB-C silkscreen lines clipped by the curved bottom bump, and 1 "footprint differs
-  from the library" note on the U.FL.
+- **DRC with `--schematic-parity`: 0 errors, 0 parity errors, 0 unconnected items.**
+- The Q101 `D12` item that every previous build reported is **now closed**: the finishing
+  router joined pads 1 and 8, which is what KiCad was asking for. The underlying concern
+  about the FS8205A pin map is unaffected and still stands -- see section 7, item 8.
+- 103 parity warnings, all `Missing symbol field 'Note'` -- the same ones the 4-layer board
+  has, and they are warnings, not errors.
+- 34 DRC warnings: 20 dangling tracks and 10 dangling vias (stub copper that cannot be
+  removed without breaking a connection -- each candidate was tried and put back if the
+  unconnected count rose), 3 USB-C silkscreen lines clipped by the curved bottom bump,
+  1 "footprint differs from the library" note on the U.FL. The dangling count is in line
+  with the previous build's 21 + 7.
+- One real DRC error was found and fixed during this pass: two SWDIO vias 0.069 mm apart
+  (hole-to-hole minimum is 0.25 mm). The autorouter had hopped B.Cu -> F.Cu -> B.Cu across a
+  0.27 mm gap for no reason; both vias and the F.Cu stub were replaced by a single B.Cu
+  segment. Removing either via alone would have broken the net, which is why it needed
+  looking at rather than deleting.
 - Silkscreen: 180 of 237 references printed; none sits inside another part's outline. The
   57 hidden ones are small parts around the BGA and in tight clusters, and stay on F.Fab.
 
-Previews in `docs/`: `pcb_layers.pdf` (10 pages: 8 copper + 2 silk), `pcb_top.png`,
-`pcb_bottom.png`, `pcb_inner.png`, `pcb_3d.png` -- all of the **placed** board.
+Previews in `docs/`, all regenerated from the final board by `tools/previews.py`:
+`pcb_layers.pdf` (10 pages: 8 copper + 2 silk), `pcb_top.png`,
+`pcb_bottom.png`, `pcb_inner.png` (In2 + In5), `pcb_3d.png`.
 
 After opening the board in KiCad 10, press **B** to refill the zones.
 
@@ -250,16 +429,27 @@ After opening the board in KiCad 10, press **B** to refill the zones.
    - SKY13323-378LF (6-pin MLPD 1×1 mm, 0.35 mm pitch assumed).
    - **TDK DPX165950DT pad numbering** (1 GND, 2 COM, 3 GND, 4 HB, 5 GND, 6 LB) and pads (0.30×0.60 mm, 0.55 mm pitch).
 2. **LCD cable.** J501 pin *n* goes to module pin *n* (1 VCC, 2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 LED, 9 MISO, 10 SCL, 11 CTP_RST, 12 SDA, 13 INT, 14 SD_CS).
-   - Board end: JST PHR-14 housing.
+   - Board end: **JST GHR-14V-S housing with SSHL-002T-P0.2 crimps** (GH, 1.25 mm) --
+     the board connector is now `BM14B-GHS-TBT`, not the PH `B14B-PH-K-S`.
    - Module end: the module has 2.54 mm male pins, so use a 2.54 mm female housing, or solder the wires.
+   - GH crimps take 28-32 AWG. That is finer wire than PH's 24-30 AWG, so order the right
+     crimps and check your crimp tool covers 1.25 mm GH terminals.
    - The 14 wires share one GND. Keep the cable short (about 15 cm or less) and start with a moderate SPI clock (about 20 MHz), raising it once the display is stable.
 3. **Mechanics against the wheel** (the DXF has only the outline and holes):
    - the LCD position (centred, y = 12.8–73.7) against the faceplate window;
-   - USB-C at the bottom-centre bump, power switch on the bottom edge left of it, U.FL at the top-centre bump;
-   - the wing connectors, and the mated JST PH height (about 8 mm above the board);
+   - USB-C at the bottom-centre bump and U.FL at the top-centre bump (the power switch that used to sit on the bottom edge is gone);
+   - somewhere on the body for the **momentary power button** that J506 now feeds, and a route for its 2-wire GH cable;
+   - the wing connectors, and the mated **JST GH** height. GH is the lower family (the
+     BM-GHS-TBT header body is about 4.25 mm tall against about 6.1 mm for B-PH-K), but
+     **measure the mated height from the GHR housing drawing** rather than trusting a
+     figure here -- if the enclosure was drawn around the ~8 mm mated PH stack, the
+     clearance above the wings has changed;
    - the 3.0 mm holes: an M3 screw normally wants 3.2–3.4 mm.
 4. MAX17048 TDFN exposed-pad size vs the `TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm` footprint.
 5. **Battery polarity**: J103 pin 1 = BAT+. JST-PH LiPo packs are not consistent, so check yours.
+   J103 is the one connector still on **PH 2.0 mm** (`S2B-PH-SM4-TB`), so an off-the-shelf
+   PH-terminated pack still mates. Its 2 A rating is only 88 % of the 1.76 A peak draw --
+   consider XH or doubled contacts next revision.
 6. **Fab options (8-layer):** order as **8 layers, 1.6 mm, stackup `JLC08161H-7628`** (1 oz outer / 0.5 oz inner, ENIG). The smallest drill is **0.2 mm** (BGA fan-out, 0.35 mm pad), an 8:1 aspect ratio, so the 0.15 mm small-via option is **no longer needed**. There is no via-in-pad and all vias are tented. Confirm with JLC: that they will build `JLC08161H-7628` as specified (their public impedance table only lists 4- and 6-layer stackups, though their API carries the 8-layer templates and their capability page offers impedance control for 8 layers at +/-10 %), and ask for impedance control on the RF lines if you want it. Get the 8-layer price before committing -- it is the main cost difference against the 4-layer variant.
 8. **Q101 (FS8205A) pads 1 and 8.** The symbol has a `D12` pin (the common drain) that the
    schematic leaves unconnected, and the footprint puts it on pads 1 and 8. KiCad gives
@@ -272,6 +462,21 @@ After opening the board in KiCad 10, press **B** to refill the zones.
    map wants fixing in `steering_wheel.py` + `tools/fpgen.py`. Nothing on the board can fix
    it, so it was left alone here.
 9. DPX165950DT-8085D1 and RW612 are not stocked at LCSC. Source them from DigiKey/Mouser/NXP, or ask JLC for a global-sourcing quote.
+10. **Power button (J506).** It must be a **momentary** switch, not latching -- a latching
+    one holds PWR_SW_G low and defeats the firmware power-off. Two GH contacts: switch to
+    GND. Mount it wherever the body has room; it is no longer on the PCB.
+11. **Q103 / Q104 (2N7002, LCSC C8545).** C8545 is a JLCPCB *Basic* part, but one stock page
+    showed 0 on hand -- check live stock. Its Vgs(th) is specified at 2.5 V max, which leaves
+    only ~0.8 V of overdrive from a 3.3 V GPIO; that is fine here because the load is a 100 k
+    pull-up (~44 µA), but **BSS138** (Vgs(th) 0.8-1.5 V) is the drop-in if you want margin.
+    Q104 and R125 can be depopulated if you do not want press-and-hold-to-power-off.
+12. **No hardware force-off** (see section 3). Decide whether firmware watchdog +
+    press-and-hold is enough, or whether you want a latching switch in the battery lead.
+13. **Mechanical, against `../mech/stl`:** run `python tools/mech_check.py
+    steering_wheel.kicad_pcb --zones`. It passes as of rev 0.2b. Still check by hand:
+    the four PCB mounting holes have no fastener in the assembly model; and the LED strip
+    module (board x 22..117, y -0.3..8.7, 16.8 mm up) is fed from J502 -- confirm the cable
+    reaches now that J502 moved inboard to x 122.2.
 
 ## 8. BOM
 
@@ -302,14 +507,10 @@ See `bom.csv` (98 lines, 237 parts, 9 of them DNP). IC and connector lines have 
 ### Regenerating the board
 
 ```
-pip install ortools shapely scipy pymupdf scikit-image ezdxf   # in a venv
-python tools/layout_steering.py place     # placement only -> build/placed.kicad_pcb
+pip install ortools shapely scipy pymupdf scikit-image ezdxf   # in the .venv
+build/run_all.sh r8 45 2        # TAG, Freerouting minutes, threads
+build/finalize.sh build/r8_final.kicad_pcb
 ```
-
-This copy ships the placement step only. The autorouting pipeline (`build/run_all.sh`,
-`build/finalize.sh`, `build/env.sh`, `build/strip_vias.py`) lives with the routed project
-in `~/projects/irt/steering_wheel/pcb_8layer/build/`; copy those four files here if you
-want to route from this folder.
 
 `build/env.sh` holds the paths the run scripts use (venv Python, KiCad 10's
 `/usr/bin/python3` for everything that imports `pcbnew`, the JRE and the Freerouting jar).
@@ -323,9 +524,7 @@ For the placement only (about 2 min), which writes `build/placed.kicad_pcb`:
 python tools/layout_steering.py place
 ```
 
-Placement is in code, so to move a part, edit `tools/layout_steering.py` and re-run. Or edit the board directly in KiCad, but then don't regenerate over your changes.
-
-If you add the routing pipeline to this folder: the BGA escape solve takes about 20 minutes the first time and is cached in `build/escape_cache.json`, whose key covers the via spec and the escape layer list so a 4-layer cache can never be reused by mistake, and Freerouting then runs for 45-90 minutes.
+The BGA escape solve takes about 20 minutes the first time and is cached in `build/escape_cache.json`. Its cache key covers the via spec and the escape layer list, so a 4-layer cache can never be reused by mistake. Freerouting runs for 45 minutes by default. Placement is in code, so to move a part, edit `tools/layout_steering.py` and re-run. Or edit the board directly in KiCad, but then don't regenerate over your changes.
 
 ## 10. Schematic review (rev 0.2, 2026-09-30)
 
@@ -368,3 +567,123 @@ What was run: SKiDL ERC, `check_sch.py`, KiCad 9 ERC on all sheets, and KiCad's 
 - **Encoder and button inputs:** pull-ups and RC filters as in the Alps application note.
 - **Debug and boot:** SWD and UART exposed; RESET RC; ISP and RF_CNTL2 straps as on the FRDM.
 - **RW612 balls:** the 22 unconnected balls are spare GPIOs (with GPIO6–8 kept free for FC1 SPI), USB_ID, RF_CNTL3 and the boot straps with internal defaults.
+
+## 11. Rev 0.3 (2026-10-16): substitutes, inboard connectors, FRDM-copied RW612 block
+
+### 11.1 Why
+
+The board file saved from KiCad on 2026-10-14 was a partial hand edit: 61 open
+connections and **129 tracks on the plane layers** (63 on In1, 37 on In3, 29 on In6), i.e.
+the GND and +3V3 planes were cut by routed traces. It was discarded and the board was
+regenerated from the pipeline with the changes below.
+
+### 11.2 Part availability (LCSC / JLCPCB live stock, 2026-10-15)
+
+| Ref | Was | Stock | Now | Stock | Notes |
+|---|---|---|---|---|---|
+| U102 | BQ24074RGTR C54313 | 0 | **BQ24073RGTR C15220** | 30 750 | same VQFN-16 pinout, same **4.4 V** OUT regulation and ISET/ILIM/TMR; OVP 6.6 V instead of 10.5 V (USB-C 5 V input); pin 15 is **TD** instead of ITERM and is tied to GND (termination on). BQ24075 was rejected: 5.5 V OUT. |
+| U302 | APS6404L-3SQN-SN C3028887 | 0 | **APS6404L-3SQR-SN C5333729** | 4 238 | same SOP-8 pinout, 133 MHz grade |
+| Q101 | FS8205A C16052 | 0 | **8205A (HXY) C5148694** | 73 580 | TSSOP-8, 20 V 6 A; datasheet pin map G 4,5 / D 1,8 / S 2,3,6,7 = the project symbol. Pads 1+8 (common drain) now carry the local net PROT_D12, which closes the old "D12 unconnected" item for good. |
+| FL401 | DPX165950DT-8085D1 | none anywhere | **DPX165950DT-8026A1 C695163** | 6 930 | same package and **same terminal map** (1/3/5 GND, 2 COM, 4 HB, 6 LB), 2400-2496 / 4900-5950 MHz. **-8126A1 has LB/HB swapped: do not substitute it.** |
+| L101 | Wurth 74438335022 (MAPI-3015) | 0 | **Sunlord SWPA3015S2R2MT C43389** | 92 101 | 3.0 x 3.0 x 1.5 mm, 2.2 uH, 2 A. Footprint `L_Changjiang_FNR3015S` (same size family, pads 0.8 x 2.7 at +/-1.15): verify against the Sunlord drawing |
+| L102 | Wurth 74438357010 (MAPI-4020) | 0 | **Sunlord SWPA4020S1R0MT C142484** | 3 009 | 4.0 x 4.0 x 2.0 mm, 1 uH, 4.8 A sat. Footprint `L_Changjiang_FNR4020S`: verify |
+| Y201 | TXC 8Q40070007 (1.6 x 1.2 mm!) | not stocked | **Huiyuan HY40MSMD2016DA1R30 C7275074** | 5 973 | the old part never matched the 2016 footprint. 40 MHz, 2016 4-pad, CL 9 pF (FRDM 8 pF), no external load caps |
+| Y202 | Wurth 830009678 | 0 | **Epson Q13FC13500004 C32346** | 360 716 | 3215-2P, 12.5 pF (JLC Basic) |
+
+Codes added for parts that were in stock but had none: L201/L202 C7038984 (2 562), L401
+C162604, L402 C98045, SW201/SW202 C2886898 (967), RF C0G caps (0.3p C161289, 1.6p C161284,
+5.6p C380634, 10p C161370, 100p C76917). Watch: BM04B-GHS-TBT C161692 at **1 085** (ten per
+board), W25Q512JVFIQ at 956 (kept: the FRDM SDK flash config depends on it). **U201
+RW612ET/A2I is not at LCSC**: Mouser lists RW612ET/A2IY (reel, ~2 500, ~$22); consign it or
+use JLC global sourcing. The MPN was corrected from "RW612ETA2I".
+
+### 11.3 Placement
+
+- **Control connectors 12 mm inboard.** `LEFT` in `wing_slots()` 6.70 -> 18.70: column A at
+  x 18.70-25.30, column B 25.70-32.30, mirrored at 113.60-120.20 / 106.60-113.20. All sit
+  under the LCD module (15.25 mm of headroom, header 4.25 mm) and 14.6 mm clear of the
+  encoder brackets. J515 (x 20.0), J502 (110.2), C504 (111.9), U501 (103.1) moved with
+  them; U502/F501 to x 97 to clear the right-hand column B; D301 to x 119.
+- **RW612 block at the FRDM-RW612 V2 positions** (`CORE_REL` in `layout_steering.py`, from
+  the FRDM XY file, frame turned a quarter turn so the RF chain leaves north): 5G pi filter,
+  2.4 GHz and BLE filters, SKY13323 with its control caps, DC block, diplexer, the VPA caps
+  between the RF lines, 40 MHz crystal, AVDD18 filter, both buck inductors and the three
+  22 uF bulk caps, the 32 kHz crystal. The chain is stretched by ~0.5 mm per part because
+  KiCad's stock courtyards are larger than the FRDM's; shunt caps lie across the line and
+  series parts along it, exactly as on the FRDM. The antenna section after the diplexer is
+  adapted (the FRDM has a second antenna switch and a PCB antenna there): series C414, the
+  three DNP shunt pads on the line, then the U.FL on the top bump. The FRDM's four
+  bottom-side 0201 decaps under the BGA are not copied (single-side assembly).
+- **RF microstrip generated from the pads** (`rf_route`): 0.34 mm on F.Cu over the In1 GND
+  plane (51.7 ohm on JLC08161H-7628), straight + 45-degree segments, necks 0.2 mm at the
+  balls, 0.18 mm at the switch, 0.3 mm at the diplexer. The crystal and core-buck links are
+  generated the same way. Mechanical check (true height map of the wheel body on a 0.5 mm
+  grid, every courtyard against it): no part within 1 mm of the assembly.
+
+### 11.4 Routing and verification
+
+**Pre-route** (`build/prerouted.kicad_pcb`): fan-out OPTIMAL (78 vias, 85 dogbones, 16 ties),
+escape FEASIBLE with 58 vias (6 on In2, 7 on In5, nothing left to the autorouter), 199 plane
+vias, RF microstrip generated from the pads. Placement DRC 0 errors; pre-route DRC 0 errors
+and 252 unconnected (the autorouter's job). Height-map check (`tools/kicad/hmap_check.py`,
+every courtyard against the true body surface on a 0.5 mm grid): tightest part J515 with
+6.75 mm to spare, no part within 1 mm of the assembly.
+
+**Router round 1 was thrown away, and the cause is worth recording.** The board copy that
+the DSN is exported from must have its `.kicad_pro` beside it: `build/route_rev03.sh`
+copied only the `.kicad_pcb`, so KiCad exported the DSN with its default design settings
+(0.2 mm track, **0.2 mm clearance**, no net classes) instead of the project's 0.127 / 0.1 mm
+and six classes. With twice the clearance the three 60-minute attempts stalled at 190-283
+unrouted (the rev 0.2 run reached 96), and two of the three JVMs then hung past the 6-minute
+watchdog slack and were killed without writing a session. The DSN rule block is now checked
+(`(width 127) (clearance 100)` and six `(class` entries) before launching, the project file
+travels with every board copy, the watchdog slack is 15 min and the three job timeouts are
+staggered by a minute so the JVMs do not finish in the same second.
+
+**Round 2** (`build/route_r4.sh`, DSN `build/r4.dsn`, attempts `build/fr_r4a..c`): three
+Freerouting 2.1.0 attempts, 75/76/77 min, 2 threads each, default via cost.
+
+Only r4a wrote a session file (16 passes, 300 -> 134 unrouted by Freerouting's count); r4b
+and r4c hung after their job timeout and were killed by the 15-minute watchdog without a
+session, exactly as in round 1. The finishing chain (`build/finish_rev03.sh r4a`) closed
+every open connection: finishing router 241 routes in 4 passes with 2 rip-ups (victims
+LCD_RST_N and EXP_GPIO20, re-routed), 201 stitching vias, 63 pad-snap moves, 222 dangling
+tracks and 13 vias pruned. The chain had first been dry-run on a 1-minute smoke session
+(370 opens -> 8, 0 errors) so every script was proven before the real session arrived.
+
+**Result: `steering_wheel.kicad_pcb` (copy `build/rev03_final.kicad_pcb`).**
+
+| | rev 0.3 |
+|---|---|
+| Tracks | 1991 (F.Cu 1321, B.Cu 498, In2 107, In5 65), 4458 mm |
+| Tracks on the plane layers In1/In3/In4/In6 | **0** |
+| Vias | 809: 498 x 0.40/0.20, 96 x 0.35/0.20 (BGA), 201 x 0.45/0.20 (stitching), 14 x 0.60/0.30 (power) |
+| ERC | **0 violations** |
+| DRC with `--schematic-parity`, zones filled, project dir | **0 errors, 0 unconnected**; independent `open_connections.py`: 0 |
+| DRC warnings | 50: 30 dangling tracks + 15 dangling vias (locked RF/BGA necks and stubs whose removal raises the unconnected count -- same class as the 34 in rev 0.2), 3 J101 silk lines clipped by the bottom bump, 2 library-mismatch notes (J401, U102 edited footprints). Parity: 2 (SW201/SW202 Datasheet shown as `~` on the board and `''` in the schematic -- a KiCad display quirk) |
+| Mechanical | `mech_check.py`: no interference; `hmap_check.py`: tightest part J515 with 6.75 mm to spare |
+
+**Signal-integrity audit** (`tools/kicad/si_audit.py steering_wheel.kicad_pcb`):
+- RF: all 12 nets on F.Cu only, 0 vias, 1.4-7.2 mm each, over the solid In1 GND plane.
+- PWR_SW_G (100 k gate node): 65.3 mm on F.Cu/B.Cu, 6 vias; nearest same-layer copper of
+  BST_SW 3.0 mm, BB_L1/BB_L2 > 10 mm, NEOPIXEL nets > 30 mm. It did not land on In5 as
+  preferred, but it is nowhere near a switching node.
+- USB: D+ 47.9 mm / D- 50.0 mm, 2 and 4 vias, 2.1 mm mismatch (~14 ps, inside the HS skew
+  budget). The pair is not routed as a coupled pair -- the pre-existing open item: hand-route
+  it as a 90 ohm pair on F.Cu over In1 before a production run.
+- I2C: PM_SDA/PM_SCL 157/163 mm (long bus to the wings, 100 kHz, fine); CTP 43/56 mm; LCD
+  SCK/MOSI 43/41 mm on F.Cu/B.Cu, both against a ground plane.
+- RW612 decoupling (rail pad -> nearest same-net ball): +3V3 15 caps median 2.8 mm (max
+  6.1), +1V8 16 caps median 4.6 mm (max 7.0), VCORE 10 caps median 5.8 mm (max 7.2), AVDD18
+  2 caps 3.7/4.9 mm; every cap has a GND via within 1.5 mm except one on +1V8. These are
+  the FRDM positions stretched ~0.5 mm per part for KiCad courtyards.
+
+**2026-10-17 clean-up after the hand re-route.** The board as re-routed in the KiCad GUI
+passes DRC with every check enabled (none ignored): 0 violations, 0 unconnected, 0 parity
+items, ERC 0. See HANDOFF_8layer_status.md 12.1 for what each former warning was and the
+scripts (`tools/kicad/fix_warnings.py`, `tools/kicad/sync_fields.py`, adopted symbols in
+`tools/symgen.py`, project USB-C footprint) that keep it that way through a regeneration.
+
+Previews: `docs/pcb_top.png`, `docs/pcb_bottom.png`, `docs/pcb_inner.png`, `docs/pcb_3d.png`,
+`docs/pcb_layers.pdf`.
+

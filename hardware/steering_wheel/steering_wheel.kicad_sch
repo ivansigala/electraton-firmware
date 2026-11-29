@@ -1,28 +1,59 @@
 (kicad_sch
-	(version 20260306)
+	(version 20250114)
 	(generator "eeschema")
-	(generator_version "10.0")
+	(generator_version "9.0")
 	(uuid "5c9d19d2-2089-5e49-b06d-6a87b96bf973")
 	(paper "A3")
 	(title_block
 		(title "IRT steering wheel controller (RW612)")
-		(date "2026-09-30")
+		(date "2026-11-25")
 		(rev "0.1")
 		(company "IRT")
 		(comment 1 "Top level: block diagram and notes")
 		(comment 2 "Generated from steering_wheel.py (SKiDL) - edit the script, not this sheet")
 	)
 	(lib_symbols)
-	(text "RW612 I/O, QSPI flash, PSRAM"
+	(sheet
+		(at 30.48 50.8)
+		(size 60.96 12.7)
 		(exclude_from_sim no)
-		(at 194.31 57.785 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
 		)
-		(uuid "15aec258-86d8-5265-8338-b030470715fe")
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "28a0375a-b8b1-54db-b5e7-f5beb829c597")
+		(property "Sheetname" "power"
+			(at 30.48 50.0884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 30.48 64.0996 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "steering_wheel"
+				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
+					(page "2")
+				)
+			)
+		)
 	)
 	(text "Power: USB-C, charger, battery, regulators"
 		(exclude_from_sim no)
@@ -35,6 +66,48 @@
 		)
 		(uuid "2142c5bb-6cc2-548e-b80d-6de51e82100f")
 	)
+	(sheet
+		(at 111.76 50.8)
+		(size 60.96 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "d93b9aef-7dfc-5d7c-982c-e5e9d24c20e9")
+		(property "Sheetname" "mcu_core"
+			(at 111.76 50.0884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu_core.kicad_sch"
+			(at 111.76 64.0996 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "steering_wheel"
+				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
+					(page "3")
+				)
+			)
+		)
+	)
 	(text "RW612 core: supplies, clocks, reset, debug"
 		(exclude_from_sim no)
 		(at 113.03 57.785 0)
@@ -45,6 +118,154 @@
 			(justify left bottom)
 		)
 		(uuid "4adaa8d0-a768-593f-a288-cfee51825196")
+	)
+	(sheet
+		(at 193.04 50.8)
+		(size 60.96 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "99cf76d5-76fe-5dea-a680-65f6616d9734")
+		(property "Sheetname" "mcu_io"
+			(at 193.04 50.0884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu_io.kicad_sch"
+			(at 193.04 64.0996 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "steering_wheel"
+				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "RW612 I/O, QSPI flash, PSRAM"
+		(exclude_from_sim no)
+		(at 194.31 57.785 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "15aec258-86d8-5265-8338-b030470715fe")
+	)
+	(sheet
+		(at 30.48 86.36)
+		(size 60.96 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "7b03636b-aa4a-55fa-b371-091e63ee8ac3")
+		(property "Sheetname" "rf"
+			(at 30.48 85.6484 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "rf.kicad_sch"
+			(at 30.48 99.6596 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "steering_wheel"
+				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "RF front end (Wi-Fi 2.4/5 GHz + BLE) and U.FL"
+		(exclude_from_sim no)
+		(at 31.75 93.345 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "87d40d8c-8218-5e3c-baae-7ef7286a2609")
+	)
+	(sheet
+		(at 111.76 86.36)
+		(size 60.96 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "8b6ca602-78cf-5e37-a8ee-c9db81adc8a8")
+		(property "Sheetname" "hmi"
+			(at 111.76 85.6484 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "hmi.kicad_sch"
+			(at 111.76 99.6596 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "steering_wheel"
+				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
+					(page "6")
+				)
+			)
+		)
 	)
 	(text "HMI: LCD + touch, NeoPixel, encoder and button connectors"
 		(exclude_from_sim no)
@@ -80,247 +301,6 @@
 			(justify left bottom)
 		)
 		(uuid "8749b336-0ff0-5971-b06f-abf832f342bc")
-	)
-	(text "RF front end (Wi-Fi 2.4/5 GHz + BLE) and U.FL"
-		(exclude_from_sim no)
-		(at 31.75 93.345 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "87d40d8c-8218-5e3c-baae-7ef7286a2609")
-	)
-	(sheet
-		(at 30.48 50.8)
-		(size 60.96 12.7)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "28a0375a-b8b1-54db-b5e7-f5beb829c597")
-		(property "Sheetname" "power"
-			(at 30.48 50.0884 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "power.kicad_sch"
-			(at 30.48 64.0996 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "steering_wheel"
-				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
-					(page "2")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 30.48 86.36)
-		(size 60.96 12.7)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "7b03636b-aa4a-55fa-b371-091e63ee8ac3")
-		(property "Sheetname" "rf"
-			(at 30.48 85.6484 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "rf.kicad_sch"
-			(at 30.48 99.6596 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "steering_wheel"
-				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
-					(page "5")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 111.76 86.36)
-		(size 60.96 12.7)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "8b6ca602-78cf-5e37-a8ee-c9db81adc8a8")
-		(property "Sheetname" "hmi"
-			(at 111.76 85.6484 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "hmi.kicad_sch"
-			(at 111.76 99.6596 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "steering_wheel"
-				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
-					(page "6")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 193.04 50.8)
-		(size 60.96 12.7)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "99cf76d5-76fe-5dea-a680-65f6616d9734")
-		(property "Sheetname" "mcu_io"
-			(at 193.04 50.0884 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "mcu_io.kicad_sch"
-			(at 193.04 64.0996 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "steering_wheel"
-				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
-					(page "4")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 111.76 50.8)
-		(size 60.96 12.7)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "d93b9aef-7dfc-5d7c-982c-e5e9d24c20e9")
-		(property "Sheetname" "mcu_core"
-			(at 111.76 50.0884 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "mcu_core.kicad_sch"
-			(at 111.76 64.0996 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "steering_wheel"
-				(path "/5c9d19d2-2089-5e49-b06d-6a87b96bf973"
-					(page "3")
-				)
-			)
-		)
 	)
 	(sheet_instances
 		(path "/"

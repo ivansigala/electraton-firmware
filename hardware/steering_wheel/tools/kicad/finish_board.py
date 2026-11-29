@@ -4,6 +4,13 @@ save, and write a DRC report.
 
     python finish_board.py build/routed.kicad_pcb build/stitch.json steering_wheel.kicad_pcb build/drc.rpt
 
+--no-prune skips the dangling-copper removal below. Prefer it, and run
+tools/kicad/prune_dangling.py on the result instead: the loop here removes KiCad's whole
+dangling list per pass without refilling the zones in between and without re-checking the
+unconnected count, so it can take out copper that was holding a net together (measured: 264
+tracks / 30 vias removed, 13 pads left unconnected). prune_dangling.py tries one item at a
+time and puts back anything whose removal breaks a connection.
+
 stitch.json: {"vias": [{x, y, d, drill}], "complete_nets": [names]} (or a plain via list)."""
 import json
 import os
@@ -40,7 +47,8 @@ def drop(item):
 
 
 removed = 0
-for _ in range(20):
+PRUNE = "--no-prune" not in sys.argv
+for _ in range(20 if PRUNE else 0):
     b.BuildConnectivity()
     conn = b.GetConnectivity()
     kill = []
@@ -60,7 +68,7 @@ for _ in range(20):
 b.BuildConnectivity()
 conn = b.GetConnectivity()
 vkill = []
-for t in b.GetTracks():
+for t in (b.GetTracks() if PRUNE else []):
     if t.Type() != pcbnew.PCB_VIA_T or t.GetNetname() not in complete:
         continue
     if t.GetNetname() in ("GND", "+3V3"):
@@ -69,7 +77,8 @@ for t in b.GetTracks():
         vkill.append(t)
 for t in vkill:
     drop(t)
-print("removed dangling:", removed, "tracks,", len(vkill), "vias")
+print("removed dangling:", removed, "tracks,", len(vkill), "vias"
+      + ("" if PRUNE else "  (--no-prune: skipped)"))
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.Save(out)
 # No WriteDRCReport here: on KiCad 10 it segfaults in a headless script (a hard crash, so

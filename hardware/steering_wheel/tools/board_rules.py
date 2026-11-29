@@ -1,8 +1,8 @@
 """Board design rules + net classes for the steering wheel board, written into the
-KiCad project file (.kicad_pro). Numbers target JLCPCB 8-layer (JLC08161H-7628, 1.6 mm)
-with margin: 0.1 mm min clearance, 0.1 mm min track, 0.35/0.2 mm vias (BGA fan-out only).
-The BGA drill is 0.2 mm, not 0.15 mm: through 1.6 mm that would be a 10.7:1 aspect ratio,
-over JLCPCB's 10:1 limit. 0.2 mm gives 8:1.
+KiCad project file (.kicad_pro). Numbers target JLCPCB 4-layer (JLC04161H-7628, 1.6 mm):
+0.1 mm min clearance and min track (the block copied from the FRDM-RW612 uses 0.102 mm
+tracks at 0.1 mm), vias 0.4/0.2 mm (0.2 mm drill = 8:1 on 1.6 mm), hole to copper 0.2 mm
+(JLC's via-hole-to-track limit; with a 0.4 mm pad and 0.1 mm clearance that is met exactly).
 
     python tools/board_rules.py steering_wheel.kicad_pro
 """
@@ -16,7 +16,9 @@ NETCLASSES = {
                                      "/power/BST_SW", "/power/BB_L1", "/power/BB_L2", "/hmi/VCC_BTN"]),
     "CorePower": (0.1, 0.15, 0.4, 0.2, ["+1V8", "VCORE", "/mcu_core/BUCK18_SW", "/mcu_core/BUCK11_SW",
                                         "/mcu_core/AVDD18_J15"]),
-    "USB": (0.1, 0.2, 0.4, 0.2, ["USB_D_P", "USB_D_N"]),
+    # 4-layer: the FRDM-RW612's pair on its power layer, copied onto In2: 0.168 mm lines, 0.114 mm gap
+    # (NXP's chart: 90 ohm against L2 and the bottom-layer copper)
+    "USB": (0.1, 0.168, 0.4, 0.2, ["USB_D_P", "USB_D_N"]),
     "RF": (0.12, 0.34, 0.4, 0.2, ["/rf/RF5G_SOC", "/rf/RF5G_FLT", "/rf/RF2G_SOC", "/rf/RF2G_FLT",
                                    "/rf/BLE_SOC", "/rf/BLE_FLT", "/rf/RFSW_OUT1", "/rf/RFSW_OUT2",
                                    "/rf/RFSW_IN", "/rf/DPX_LB", "/rf/ANT_COM", "/rf/ANT_FEED"]),
@@ -30,7 +32,7 @@ RULES = {
     "min_connection": 0.0,
     "min_copper_edge_clearance": 0.3,
     "min_groove_width": 0.0,
-    "min_hole_clearance": 0.15,
+    "min_hole_clearance": 0.2,
     "min_hole_to_hole": 0.25,
     "min_microvia_diameter": 0.2,
     "min_microvia_drill": 0.1,
@@ -49,8 +51,8 @@ RULES = {
 
 def netclass(name, clearance, track, via_d, via_drill, priority):
     return {
-        "bus_width": 12, "clearance": clearance, "diff_pair_gap": 0.15, "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2, "line_style": 0, "microvia_diameter": 0.25, "microvia_drill": 0.1,
+        "bus_width": 12, "clearance": clearance, "diff_pair_gap": 0.114 if name == "USB" else 0.15, "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.168 if name == "USB" else 0.2, "line_style": 0, "microvia_diameter": 0.25, "microvia_drill": 0.1,
         "name": name, "pcb_color": "rgba(0, 0, 0, 0.000)", "priority": priority,
         "schematic_color": "rgba(0, 0, 0, 0.000)", "track_width": track, "via_diameter": via_d,
         "via_drill": via_drill, "wire_width": 6,

@@ -10,8 +10,9 @@ B.Cu signals. All parts on the top side.
 
 Floorplan (board-relative mm, y down):
   * LCD module (108 x 60.88) centred on the mirror axis, parts underneath (<= 8 mm).
-  * RF front end, RW612, flash and PSRAM: the hand-tuned block of the previous 160 x 90
-    layout, moved as a rigid group (CORE offset) so U.FL J401 sits at the top-centre edge.
+  * RW612 at the top centre with the U.FL J401 on the top bump. The RF front end, the
+    crystals, the core-buck inductors and the bulk caps are at the FRDM-RW612 V2 positions
+    relative to the BGA (FRDM_REL, rev 0.3); flash and PSRAM next to it.
   * Power: the previous floorplan moved as a rigid group (PWR offset) so USB-C J101 sits in
     the bump at the bottom centre; battery J103 and power switch SW101 moved to the edge.
   * Encoder / button JST connectors in the side wings, outside the LCD, so cables can be
@@ -78,12 +79,19 @@ RF_NETS = {"/rf/RF5G_SOC", "/rf/RF5G_FLT", "/rf/RF2G_SOC", "/rf/RF2G_FLT", "/rf/
 RF_W = 0.34          # 50 ohm microstrip on 0.2104 mm 7628 prepreg over In1 GND
                      # (JLC08161H-7628 keeps the same F.Cu -> In1.Cu prepreg as the
                      #  4-layer JLC04161H-7628, so this width carries over: ~51.7 ohm)
-ESCAPE_ARGS = dict(time_limit=1200, margin=3)
+# The escape solve is the one expensive stage (CP-SAT, 8 workers, ~2.4 GB). It returns the
+# best solution found when the limit expires -- the 1200 s default reports FEASIBLE, not
+# OPTIMAL, so it is already a best-effort answer rather than a proof. Nothing is written
+# until it finishes, so on a machine that may lose power mid-solve, override the limit:
+#     ESCAPE_TIME_LIMIT=420 python tools/layout_steering.py
+# The limit is part of the cache key, so a later longer run re-solves instead of reusing a
+# shorter run's answer.
+ESCAPE_ARGS = dict(time_limit=int(os.environ.get("ESCAPE_TIME_LIMIT", 1200)), margin=3)
 ESCAPE_LOCKED = False     # True: hand every escape to the autorouter as fixed wiring
 # True: fix the inner-layer (In2/In5) escapes and leave only the B.Cu ones movable. This is
 # what the 4-layer board did -- it had to, since Freerouting did not route In2 at all -- and
 # it stops the autorouter unpicking the exactly-solved escape inside the ball field.
-ESCAPE_LOCK_INNER = True
+ESCAPE_LOCK_INNER = False   # measured: fixing the inner escapes made Freerouting worse (attempt e)
 
 
 def A(x, y):
@@ -418,8 +426,10 @@ def route_power(L):
     T(L, "VSYS_SW", 0.5, [(38.52, 69.0), (38.52, 67.85)])
     T(L, "VSYS_SW", 0.5, [(38.53, 66.6), (38.53, 67.85), (42.82, 67.85), (42.82, 67.4)])
     T(L, "VSYS_SW", 0.28, [(41.47, 66.6), (41.47, 67.85)])                       # EN = VIN
-    T(L, "/power/BB_L1", 0.3, [(38.3, 66.0), (36.9, 66.0)])
-    T(L, "/power/BB_L2", 0.3, [(38.3, 65.0), (36.9, 65.0)])
+    # L101 is on the FNR3015S pattern (rev 0.3): pads 0.8 x 2.7 at y 65.5 +/- 1.15, so the
+    # links end on the pad centres instead of the old MAPI-3015 pad edge
+    T(L, "/power/BB_L1", 0.3, [(38.3, 66.0), (36.05, 66.0), (35.4, 66.65)])
+    T(L, "/power/BB_L2", 0.3, [(38.3, 65.0), (36.05, 65.0), (35.4, 64.35)])
     T(L, "+3V3", 0.28, [(38.53, 64.4), (38.53, 62.8)])
     T(L, "+3V3", 0.2, [(41.47, 64.4), (41.3, 64.2), (41.3, 62.8)])                # FB
     T(L, "+3V3", 0.5, [(39.0, 62.55), (40.5, 62.55)])
@@ -442,11 +452,19 @@ def route_power(L):
     T(L, "VSYS_SW", 0.6, [(49.2, 67.375), (50.6, 67.375)])                       # C111.1
     # ---- RW612 internal bucks: switch node straight to the inductors, caps on the output
     #      (part of the core block, not the power block)
-    with shift(CORE):
-        T(L, "/mcu_core/BUCK18_SW", 0.3, [(76.5, 27.5), (76.5, 28.4), (74.62, 30.28), (74.62, 31.2)])
-        T(L, "/mcu_core/BUCK11_SW", 0.3, [(77.5, 27.5), (77.5, 28.5), (76.9, 29.1), (76.9, 31.2)])
-        T(L, "+1V8", 0.4, [(73.18, 32.4), (73.18, 33.4)])
-        T(L, "VCORE", 0.4, [(78.02, 32.6), (78.02, 33.7)])
+    # (positions from the FRDM copy, so the links are built from the pads)
+    for net, ball, lref, cref, w in (("/mcu_core/BUCK18_SW", "A11", "L201", None, 0.3),
+                                     ("/mcu_core/BUCK11_SW", "A9", "L202", None, 0.3),
+                                     ("+1V8", None, "L201", "C216", 0.4),
+                                     ("VCORE", None, "L202", "C234", 0.4)):
+        lf = L.fp(lref)
+        lp = lf.pad_xy(next(p for p in lf.pads if lf.pad_net.get(p.num) == net))
+        if ball:
+            link(L, net, w, L.ball(ball), lp, obstacle=True, exit=ball_exit(L, ball))
+        else:
+            cf = L.fp(cref)
+            cp = cf.pad_xy(next(p for p in cf.pads if cf.pad_net.get(p.num) == net))
+            link(L, net, w, lp, cp, obstacle=True)
 
 
 def route_bga_periphery(L):
@@ -454,10 +472,11 @@ def route_bga_periphery(L):
     tends to box in: the 40 MHz crystal, the AVDD18 ball, the core-rail balls of the outer
     ring (tied to their neighbours or stubbed out), and the ISENSE bias resistor.
     Old-layout coordinates: call inside shift(CORE)."""
-    # 40 MHz crystal (Y201 rotated so XTAL_IN faces H15)
-    T(L, "/mcu_core/XTAL40_IN", 0.15, [(74.5, 24.0), (72.2, 24.0)])
-    T(L, "/mcu_core/XTAL40_OUT", 0.15, [(74.5, 24.5), (73.3, 24.5), (72.75, 25.05), (72.75, 25.65),
-                                        (70.6, 25.65), (70.6, 25.0)])
+    # 40 MHz crystal at the FRDM position: short links from the XTAL balls to its pads
+    for net, ball in (("/mcu_core/XTAL40_IN", "H15"), ("/mcu_core/XTAL40_OUT", "G15")):
+        y = L.fp("Y201")
+        yp = next(p for p in y.pads if y.pad_net.get(p.num) == net)
+        link(L, net, 0.15, L.ball(ball), y.pad_xy(yp), obstacle=True, exit=ball_exit(L, ball))
     # +1V8 K15-L15-M15-N15 column tie (keeps K15 from walling in J15), F15 onto F14
     T(L, "+1V8", 0.2, [(74.5, 23.0), (74.5, 21.5)])
     T(L, "+1V8", 0.2, [(74.5, 25.0), (75.0, 25.0)])
@@ -466,28 +485,57 @@ def route_bga_periphery(L):
     # VCORE outer balls: stub clear of the ball field
     T(L, "VCORE", 0.2, [(74.5, 26.0), (73.0, 26.0)])
     T(L, "VCORE", 0.2, [(81.5, 24.0), (82.7, 24.0)])        # H1 (G1 is depopulated)
-    # ISENSE bias resistor at the ISENSE escape via (bottom-left corner of the escape region)
-    L.P("R202", 73.8, 29.0, 180)
-    T(L, "/mcu_core/ISENSE", 0.15, [(74.31, 29.0), (75.0, 29.0)])
+    # (R202, the ISENSE bias resistor, is placed by place_core_frdm; the autorouter links it)
 
 
 BALL_RE = re.compile(r"\b([A-HJ-NPR](?:1[0-5]|[1-9]))\b")
 
 
 def wing_slots():
-    """JST PH connector slots in the side wings, outside the LCD: two columns of three per
-    side, pin 1 at the bottom (rotation 90). Returns {name: (x, y)} board-relative."""
-    # B4B-PH-K courtyard at rot 90: x -2.2 .. +3.3, y -8.45 .. +2.45 around pin 1
-    col_l = {"A": 1.8 + 2.2, "B": 8.0 + 2.2}               # courtyards x 1.8-7.3 / 8.0-13.5
-    rows = [25.5, 37.6, 49.7]                              # courtyard tops, 10.9 tall + 1.2 gap
+    """JST GH connector slots in the side wings, outside the LCD: two columns of three per
+    side, rotation 90. Returns {name: (x, y)} board-relative, as the FOOTPRINT ORIGIN.
+
+    Note the origin convention. B4B-PH-K put pad 1 on the footprint origin, so the old slot
+    table could talk about "pin 1" and mean the same point. BM04B-GHS-TBT puts the origin at
+    the body centre, with pad 1 at local (-1.88, 1.95), so the two differ by ~2.7 mm and the
+    table has to be written against the origin.
+
+    BM04B-GHS-TBT at rot 90, relative to the origin (the footprint is symmetric about it):
+        courtyard  x +/-3.30 (6.60 wide)   y +/-4.73 (9.46 tall)
+        copper     x +/-2.80 (5.60 wide)
+    Against the B4B-PH-K it replaces, the body is 1.10 mm deeper, so the column pair needs
+    2.2 mm more width. The SMD tabs also make the copper 5.60 mm wide against PH's 1.75 mm
+    of through-hole pins, which is what set the copper-to-edge limit.
+
+    LEFT is set by the MECHANICS, not by the board edge (rev 0.2b). From the steering-wheel
+    assembly (mech/stl, see tools/mech_check.py for the zones in board coordinates):
+
+        encoder bracket        x -1.9 .. 4.1    from  5.3 mm above the PCB top
+        its 4 mounting screws  x -1.5 .. 3.8    from  2.8 mm above the PCB top
+
+    A GH header is ~4.25 mm tall and a mated housing taller still, so a column at the old
+    LEFT = 1.30 fouled both: J508 and J512 overlapped a screw by ~2.5 x 5.4 mm, and J507 /
+    J511 sat under the bracket itself. LEFT = 6.70 clears the bracket by 2.60 mm, mirrored
+    on the right (column A ends at x 132.20, the right bracket starts at 134.80). Column B
+    then reaches x 20.30, i.e. 4.85 mm under the LCD outline at x 15.45 -- which is free,
+    because the LCD module sits 15.2 mm above the board and the gasket above it 14.5 mm.
+    The trade is that the faceplate has to come off to plug these cables.
+    """
+    # rev 0.3: LEFT 6.70 -> 18.70. The user wants the controls closer to the centre, not out
+    # in the ears. Column A now spans x 18.70..25.30 and column B 25.70..32.30 (mirrored to
+    # 113.60..120.20 and 106.60..113.20), all under the LCD (15.25 mm of headroom against a
+    # 4.25 mm header) and 14.6 mm clear of the encoder brackets. The faceplate has to come off
+    # to plug any of them (it already did for column B).
+    CW, GAP, LEFT = 6.60, 0.40, 18.70      # courtyard width, inter-column gap, outer edge
+    HX, HY = CW / 2, 9.46 / 2              # half extents of the courtyard at rot 90
+    col_l = {"A": LEFT + HX, "B": LEFT + CW + GAP + HX}
+    tops = [25.5, 37.6, 49.7]              # courtyard tops, 9.46 tall + 2.64 gap
     out = {}
     for c, x in col_l.items():
-        for i, top in enumerate(rows):
-            y = top + 8.45                                 # pin 1
+        for i, top in enumerate(tops):
+            y = top + HY
             out[f"L{c}{i + 1}"] = (x, y)
-            # mirror the courtyard (not the origin) about the axis
-            x0 = x - 2.2
-            out[f"R{c}{i + 1}"] = (2 * AXIS - (x0 + 5.5) + 2.2, y)
+            out[f"R{c}{i + 1}"] = (2 * AXIS - x, y)   # symmetric about its own origin
     return out
 
 
@@ -548,58 +596,47 @@ def build(given=None):
     # ---------------------------------------------------------------- fixed placements
     P = L.P
     with shift(CORE):
-        # RW612 + RF front end (top centre)
+        # RW612 at the top centre; the U.FL on the top bump (mechanical, not from the FRDM)
         P("U201", 78, 24, 180)
         P("J401", 78.2, 3.3, 90)
-        P("C414", 78.2, 6.9, 90)
-        P("C413", 79.35, 7.4, 0); P("C415", 79.35, 6.25, 0); P("L403", 77.05, 6.25, 180)
-        P("FL401", 78.2, 9.0, 180)
-        P("C412", 78.75, 11.3, 90)
-        P("U401", 78.75, 13.0, 90)
-        P("C410", 77.0, 12.4, 180); P("C411", 80.5, 12.4, 0)   # signal pad towards U401
-        # 5 GHz pi filter on x = 75
-        P("C402", 73.85, 15.6, 180); P("L401", 75.0, 16.9, 90); P("C401", 73.85, 18.3, 180)
-        # 2.4 GHz on x = 77.5
-        P("C406", 77.5, 15.3, 90); P("C405", 76.35, 16.4, 180); P("C404", 77.5, 17.5, 90)
-        P("C403", 76.35, 18.6, 180)
-        # BLE on x = 80
-        P("C409", 80.0, 15.3, 90); P("C408", 81.15, 16.4, 0); P("L402", 80.0, 17.5, 90)
-        P("C407", 81.15, 18.6, 0)
-        # memory
+        # memory (not on the FRDM's RW612 periphery: it sits across the board there)
         P("U301", 96.0, 24.0, 0)
         P("U302", 88.5, 33.5, 0)
-        # clocks next to the balls
-        P("Y201", 71.3, 24.3, 180)     # XTAL_IN pad next to H15, XTAL_OUT around the bottom
-        P("Y202", 81.2, 31.1, 0)
-        P("L201", 73.9, 31.7, 180)     # SW pad towards ball A11
-        P("L202", 77.3, 31.9, 0)
-        # core buck output caps right at their inductors
-        P("C216", 73.18, 34.4, 270)
-        P("C234", 78.02, 34.7, 270)
+    # RF front end, crystals, buck inductors and bulk caps at the FRDM-RW612 V2 positions
+    place_core_frdm(L)
 
     # LCD cable connector (JST PH 14-pin, 1:1 to the module header): strip above the LCD,
     # left of the RF block, on the side where the module has its header
-    P("J501", 24.5, 5.4, 0)
+    # BM14B-GHS-TBT is origin-centred, where B14B-PH-K had pad 1 on the origin, so the
+    # body sits ~11 mm further left for the same number. 33.0 puts its left edge at
+    # 22.02, clear of mounting hole H4 (courtyard to x 21.20) and its screw-head keep-out.
+    # GH is 8.9 mm narrower than PH, so the right edge still comes in at 43.98.
+    P("J501", 33.0, 5.4, 0)
     # NeoPixel output: top of the right wing, bulk cap next to the connector, buffer
     # under the LCD corner
-    P("J502", 127.6, 20.6, 0)
-    P("C504", 129.3, 13.9, 0)
-    P("U501", 120.5, 21.5, 0)
+    # NeoPixel feed, moved inboard by the same 5.40 mm as the wing columns (rev 0.2b).
+    # The LED strip itself is a separate module at board x 22..117, y -0.3..8.7 (16.8 mm
+    # above the PCB, under the polycarbonate), so inboard is also a shorter cable run.
+    # rev 0.3: 12 mm further inboard, with the wing columns (see wing_slots)
+    P("J502", 110.2, 21.2, 0)   # was 122.2 (rev 0.2b), 127.6 (0.2a)
+    P("C504", 111.9, 13.9, 0)   # was 123.9
+    P("U501", 103.1, 21.5, 0)   # was 115.1, moved with J502
     # strip above the LCD, right of the RF block: debug and boot
     P("J201", 80.5, 7.0, 0)          # SWD
     P("SW201", 91.0, 6.5, 0)         # RESET
     P("SW202", 101.0, 6.5, 0)        # ISP
     P("J202", 108.5, 6.5, 90)        # UART
-    P("D301", 113.0, 10.6, 0)        # user LED, visible with the LCD fitted
+    P("D301", 119.0, 10.6, 0)        # user LED, visible with the LCD fitted (rev 0.3: right of C504)
     # expansion header: top of the left wing, above the connector columns
-    P("J515", 11.0, 9.7, 0)
+    P("J515", 20.0, 9.7, 0)      # rev 0.3: was 11.0, inboard with the wing columns (clear of J501)
     # wings: encoder and button connectors
     slots = wing_slots()
     for ref, slot in WING.items():
         P(ref, *slots[slot], 90)
     # active-button expander + fused 3.3 V feed: under the LCD, right of centre
-    P("U502", 104.0, 44.0, 0)
-    P("F501", 104.0, 52.0, 0)
+    # rev 0.3: moved left (104 -> 97) to make room for the inboard right-hand column B
+    P("U502", 97.0, 44.0, 0)
+    P("F501", 97.0, 52.0, 0)
 
     # power section: the old floorplan as one rigid block (see place_power / route_power)
     with shift(PWR):
@@ -608,13 +645,10 @@ def build(given=None):
     P("J103", *J103_AT, 0)
     # optional pack-NTC header (DNP) in the left ear next to the battery connector
     P("J102", 28.3, 75.0, 90)
-    # power switch at the bottom edge, rotated to the edge, actuator flush with it
-    xs = 39.45
-    m = (edge_bottom(xs + 3.0) - edge_bottom(xs - 3.0)) / 6.0
-    th = math.atan2(-m, 1.0)
-    tip = 3.4                      # courtyard edge on the actuator side (local +y)
-    ex, ey = xs, edge_bottom(xs)
-    P("SW101", ex - tip * math.sin(th), ey - tip * math.cos(th), math.degrees(th))
+    # SW101 (PCM12 slide switch) is gone in rev 0.2b -- the body has no cutout for it, so
+    # on/off is a momentary button on J506 plus the Q103/Q104 soft latch. That frees the
+    # bottom-edge strip around x 36..43 that the switch and its actuator used to need.
+    # Q103, Q104 and their pull-ups are auto-placed next to Q102's gate node.
     with shift(PWR):
         route_power(L)
     with shift(CORE):
@@ -625,6 +659,19 @@ def build(given=None):
                    (*in_core(73.0, 19.3), *in_core(83.0, 28.7))]       # BGA pads + 0.8 mm
 
     L._boxes = L.placed_boxes()
+
+    # The soft-power latch belongs hard against Q102's gate. Left to the general
+    # auto-placer it lands mid-board, because Q103/Q104 straddle two ends of the design:
+    # PWR_SW_G in the power section and PWR_HOLD/PWR_BTN at the RW612, and the placer
+    # averages the two. PWR_SW_G is a 100 k high-impedance gate node, so a long run of it
+    # under the LCD and past the switching nodes is exactly what not to do -- coupling
+    # there can bias Q102 partly on. Seeding the four parts here keeps that node local and
+    # leaves only the two slow logic signals to travel.
+    _q102 = L.fp("Q102")
+    _gate = _q102.pad_xy(next(p for p in _q102.pads if p.num == "1"))
+    _seed = (_gate[0], _gate[1] - 3.6)        # the free band just above the gate pull-up
+    for _ref in ("Q103", "Q104", "R124", "R125", "C114"):
+        L.auto_place(_ref, _seed, rots=(0, 90, 180, 270), margin=0.12)
 
     # ---------------------------------------------------------------- auto placement of passives
     ball_xy = {}
@@ -747,57 +794,275 @@ def poly(L, net, w, pts, layer="F.Cu"):
     return out
 
 
+# ---------------------------------------------------------------------------- FRDM copy
+# RW612 periphery copied from the FRDM-RW612 V2 layout (NXP design files: XY.xlsx + BOM).
+# The FRDM's offsets from the RW612 centre (x east, y up, PADS frame) were turned a quarter
+# turn, because here the RF chain leaves NORTHWARDS to the U.FL on the top bump instead of
+# eastwards:  ours = (-frdm_y, -frdm_x).  The table below is in that board frame (mm from the
+# U201 centre, y down); the FRDM ref and its original offset are in the comment.
+#
+# Spacing: KiCad's stock courtyards (0201: 1.49 x 0.79, 0402: 1.91 x 1.01, SKY13323 1.69 x
+# 1.89) are larger than the FRDM's, so the chain keeps the FRDM's x positions and order but is
+# stretched along the line by ~0.5 mm per part, enough for a courtyard-clean DRC.
+# Only top-side parts are copied (the FRDM's four bottom-side 0201 decaps and 0201 ISENSE
+# resistor under the BGA are not: single-side assembly). The antenna section is adapted:
+# the FRDM has a second antenna switch (U16) and a PCB antenna there; this board has the
+# series match C414, three DNP shunt pads and the U.FL.
+CORE_REL = {   # ours: (x, y)                FRDM ref, FRDM (dx, dy)   function
+    "C401": (-4.82, -5.50),    # C51  (5.50, 4.82)    0.3p shunt, 5G SOC side
+    "L401": (-4.59, -6.70),    # L4   (6.44, 4.59)    1.6nH series
+    "C402": (-4.82, -7.90),    # C52  (7.37, 4.82)    0.3p shunt, 5G filter side
+    "C403": (-0.70, -5.40),    # C67  (5.40, 0.43)    NL shunt, 2.4G SOC side (GND pad clear of the R9 stub)
+    "C404": (-0.20, -6.60),    # C69  (6.32, 0.20)    10p series
+    "C405": (-0.42, -7.80),    # C70  (7.22, 0.42)    NL shunt
+    "C406": (0.03, -9.00),     # C74  (7.95, -0.03)   10p series -> switch OUT1
+    "C407": (3.44, -5.39),     # C85  (5.39, -3.44)   1.6p shunt, BLE SOC side
+    "L402": (3.21, -6.59),     # L7   (6.32, -3.21)   3.3nH series
+    "C408": (3.44, -7.79),     # C86  (7.22, -3.44)   1.6p shunt
+    "C409": (2.98, -8.99),     # C87  (7.95, -2.98)   10p series -> switch OUT2
+    "U401": (1.57, -10.75),    # U7   (9.23, -1.57)   SKY13323, OUT pins south, IN north
+    "C410": (-0.05, -10.95),   # C75  (9.50, -0.19)   100p on VCTL1 (RF_CTL0), west of U401
+    "C411": (3.20, -10.95),    # C88  (9.49, -2.90)   100p on VCTL2 (RF_CTL1), east of U401
+    "C412": (1.57, -12.50),    # C65  (10.77, -1.57)  10p series, switch -> diplexer LB
+    "FL401": (-2.00, -13.60),  # DP1  (12.52, 4.10)   diplexer; HB/LB pads south, COM north
+    "C413": (-2.32, -15.30),   # C134 (16.92, 2.39)   DNP shunt on ANT_COM, pad 1 on the x -2.0 leg, body west
+    "C414": (-2.00, -16.50),   # C56  (17.15, 1.49)   5.6p series match
+    "L403": (-1.30, -16.68),   # L5   (16.92, -1.04)  DNP shunt on ANT_FEED, pad 1 on the y -17.0 leg, body south
+    "C415": (-0.40, -17.32),   # C135 (16.92, 0.56)   DNP shunt on ANT_FEED, pad 1 on the y -17.0 leg, body north
+    "Y201": (-7.52, 1.37),     # Y2   (-1.37, 7.52)   40 MHz, pads 1/3 towards H15/G15
+    "R201": (-7.63, -2.45),    # R90  (1.71, 7.63)    2.0 ohm AVDD18 filter (spaced 1.15 for 0402 courtyards)
+    "C232": (-7.63, -1.30),    # C36  (0.78, 7.63)    2.2u on AVDD18_J15
+    "C233": (-7.63, -3.50),    # --                   100n on AVDD18_J15
+    "L201": (-4.59, 6.84),     # L3   (-6.84, 4.59)   1.0uH buck (BUCK18)
+    "L202": (-0.16, 6.78),     # L6   (-6.78, 0.16)   1.0uH buck (BUCK11)
+    "C216": (-5.45, 9.85),     # C41  (-9.67, 5.45)   22u, +1V8 output
+    "C234": (0.25, 9.80),      # C72  (-8.89, -0.25)  22u, VCORE output
+    "C201": (-2.93, 9.10),     # C58  (-8.89, 2.93)   22u, VBAT/+3V3
+    "C204": (-1.85, -7.37),    # C63  (7.37, 1.85)    10u VPA (R15 side), between 5G and 2.4G lines
+    "C206": (1.64, -6.29),     # C81  (6.29, -1.64)   10u VPA (R8 side), between 2.4G and BLE lines
+    "C205": (-5.88, -4.42),    # C50  (4.42, 5.88)    100p VPA (R15 side)
+    "C207": (1.00, -5.35),     # C73  (5.44, -0.84)   100p VPA (R8 side) (+0.16/+0.09: courtyards)
+    "Y202": (4.31, 10.69),     # Y3   (-10.69, -4.31) 32.768 kHz
+    "R202": (-6.90, 5.20),     # R106 (bottom side on the FRDM) 6.04k ISENSE, top side here
+}
+# orientation: fixed for the asymmetric parts, a pair of candidates for the 2-pad parts
+# (shunts ACROSS the line, series parts ALONG it, as on the FRDM); orient_by_nets picks
+# the member of the pair whose signal pad is nearest its partner pad
+ROT_FIXED = {"U401": 90, "FL401": 180, "Y201": 270, "R201": 0, "C232": 180, "C233": 180,
+             "C413": 180, "L403": 270, "C415": 90, "C403": 180, "C405": 180, "R202": 0}
+# which way a track leaves each RF part's signal pad: along the chain (y) for the parts that
+# sit on the north-running line, sideways (x) for the two shunts on the horizontal antenna
+# leg and for C412 (its diplexer pad is west of it)
+RF_EXIT = {"C412": "x", "L403": "x", "C415": "x"}
+# (ref, pad) -> via offset from that GND pad, mm (board frame, y down)
+# (C401/C402: the auto-placed +1V8 decaps sit west of them, so their vias go into the gap
+#  between the two shunt columns at x -5.40)
+RF_GND_VIAS = {("C401", "2"): (-0.26, -0.8), ("C402", "2"): (-0.26, 0.8), ("C403", "2"): (-0.55, 0.0),
+               ("L403", "2"): (0.0, 0.55), ("U401", "2"): (0.0, 0.75)}
+ROT_ACROSS = {"C401", "C402", "C407", "C408", "C410", "C411", "C205", "C207", "C206",
+              "C201"}                            # candidates (0, 180): horizontal
+ROT_ALONG = {"L401", "C404", "C406", "L402", "C409", "C412", "C414", "C204",
+             "L201", "L202", "C216", "C234"}     # candidates (90, 270): vertical
+RF_CHAIN_PARTS = ["U201", "C401", "L401", "C402", "C403", "C404", "C405", "C406", "C407", "L402",
+                  "C408", "C409", "U401", "C412", "FL401", "C413", "C414", "C415", "L403", "J401"]
+
+
+def place_core_frdm(L):
+    with shift(CORE):
+        for ref, (x, y) in CORE_REL.items():
+            rot = ROT_FIXED.get(ref, 90 if ref in ROT_ALONG else 0)
+            L.P(ref, 78.0 + x, 24.0 + y, rot)
+    cand = {}
+    for ref in CORE_REL:
+        if ref in ROT_FIXED:
+            continue
+        cand[ref] = (90, 270) if ref in ROT_ALONG else (0, 180)
+    orient_by_nets(L, cand)
+
+
+def orient_by_nets(L, cand, passes=2, hysteresis=0.05):
+    """Turn each part (cand: ref -> allowed rotations) so that its signal pads are nearest
+    the pads they connect to. The first candidate is kept unless another is better by more
+    than `hysteresis` mm."""
+    refs = list(cand)
+    group = set(CORE_REL) | {"U201", "J401"}
+
+    def cost_of(fp, ref):
+        cost = 0.0
+        for p in fp.pads:
+            n = fp.pad_net.get(p.num)
+            if not n or n in ("GND", "+3V3"):
+                continue
+            px, py = fp.pad_xy(p)
+            d = None
+            for r2, p2 in L.nets.get(n, []):
+                if r2 == ref or r2 not in group:
+                    continue
+                f2 = L.fp(r2)
+                if not f2.placed:
+                    continue
+                qx, qy = f2.pad_xy(f2.pads_by_num(p2)[0])
+                dd = math.hypot(px - qx, py - qy)
+                d = dd if d is None else min(d, dd)
+            if d is not None:
+                cost += d
+        return cost
+
+    for _ in range(passes):
+        for ref in refs:
+            fp = L.fp(ref)
+            x, y, rot0 = fp.x, fp.y, fp.rot
+            costs = {}
+            for rot in cand[ref]:
+                fp.place(x, y, rot)
+                costs[rot] = cost_of(fp, ref)
+            if rot0 not in costs:
+                rot0 = cand[ref][0]
+            best = min(costs, key=costs.get)
+            rot = best if costs[best] < costs[rot0] - hysteresis else rot0
+            fp.place(x, y, rot)
+
+
+def jog(a, b, exit=None, e0=0.6):
+    """Polyline from a to b: straight along the longer axis, then one 45-degree segment.
+    With exit="x"/"y" the first segment leaves a along that axis (at least e0 mm when it is
+    the shorter one), e.g. perpendicular to a BGA edge; the rest is diagonal + straight."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    if abs(dx) < 0.02 or abs(dy) < 0.02:
+        return [a, b]
+    if exit == "y" and abs(dy) < abs(dx):
+        e = min(e0, abs(dy) - 0.05)
+        m1 = (a[0], a[1] + math.copysign(e, dy))
+        d = abs(dy) - e
+        m2 = (m1[0] + math.copysign(d, dx), b[1])
+        return [a, m1, m2, b]
+    if exit == "x" and abs(dx) < abs(dy):
+        e = min(e0, abs(dx) - 0.05)
+        m1 = (a[0] + math.copysign(e, dx), a[1])
+        d = abs(dx) - e
+        m2 = (b[0], m1[1] + math.copysign(d, dy))
+        return [a, m1, m2, b]
+    if abs(dy) >= abs(dx):
+        m = (a[0], a[1] + math.copysign(abs(dy) - abs(dx), dy))
+    else:
+        m = (a[0] + math.copysign(abs(dx) - abs(dy), dx), a[1])
+    return [a, m, b]
+
+
+def ball_exit(L, name):
+    """Axis along which a ball on the edge of the array should leave it."""
+    x, y = L.ball(name)
+    u = L.fp("U201")
+    return "x" if abs(abs(x - u.x) - 3.5) < 0.01 else "y"
+
+
+def _split(pts, d):
+    """(first d mm of the polyline, the rest)."""
+    out, rest = [pts[0]], None
+    for p, q in zip(pts, pts[1:]):
+        seg = math.hypot(q[0] - p[0], q[1] - p[1])
+        if d >= seg - 1e-9:
+            out.append(q)
+            d -= seg
+            continue
+        t = d / seg
+        m = (p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]))
+        out.append(m)
+        rest = [m, q] + list(pts[pts.index(q) + 1:])
+        return out, rest
+    return out, None
+
+
+def link(L, net, w, a, b, layer="F.Cu", neck_a=None, neck_b=None, obstacle=False, exit=None,
+         exit_b=None):
+    """Locked F.Cu polyline between two absolute points, optionally necked down at either
+    end (width, length). `exit`/`exit_b`: axis along which the track leaves a / arrives at b
+    (the a-side rule wins when both are given). Returns the track dicts."""
+    if exit is None and exit_b is not None:
+        pts = list(reversed(jog(b, a, exit_b)))
+    else:
+        pts = jog(a, b, exit)
+    parts = []
+    if neck_a:
+        first, rest = _split(pts, neck_a[1])
+        parts.append((first, neck_a[0]))
+        pts = rest
+    if pts and neck_b:
+        rev = list(reversed(pts))
+        first, rest = _split(rev, neck_b[1])
+        if rest:
+            pts = list(reversed(rest))
+            parts.append((pts, w))
+        else:
+            pts = None
+        parts.append((list(reversed(first)), neck_b[0]))
+    elif pts:
+        parts.append((pts, w))
+    out = []
+    for poly_, ww in parts:
+        for p, q in zip(poly_, poly_[1:]):
+            if math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6:
+                continue
+            t = L.b.track(layer, p, q, ww, net, locked=True)
+            out.append(t)
+            if obstacle and layer == "F.Cu":
+                L.add_obstacle(t["x1"], t["y1"], t["x2"], t["y2"], ww + 0.1)
+    return out
+
+
 def rf_route(L):
-    """50 ohm microstrip (0.34 mm over In1 GND) from the RW612 RF balls through the
-    matching networks, the RF switch and the diplexer to the U.FL."""
-    W, NB, NS = RF_W, 0.2, 0.18       # line, BGA neck, SKY13323 neck
-    # 5 GHz: R14 -> C401 (shunt) / L401 -> C402 (shunt) -> diplexer HB (FL401.4)
-    poly(L, "/rf/RF5G_SOC", NB, [(75.0, 20.5), (75.0, 20.1)])
-    poly(L, "/rf/RF5G_SOC", W, [(75.0, 20.1), (75.0, 17.22)])
-    poly(L, "/rf/RF5G_SOC", W, [(74.17, 18.3), (75.0, 18.3)])
-    poly(L, "/rf/RF5G_FLT", W, [(75.0, 16.58), (75.0, 12.75), (77.65, 10.1)])
-    poly(L, "/rf/RF5G_FLT", W, [(74.17, 15.6), (75.0, 15.6)])
-    poly(L, "/rf/RF5G_FLT", 0.3, [(77.65, 10.1), (77.65, 9.55)])
-    # 2.4 GHz Wi-Fi: R9 -> C403 (DNP shunt) / C404 -> C405 (DNP shunt) / C406 -> SW OUT1
-    poly(L, "/rf/RF2G_SOC", NB, [(77.5, 20.5), (77.5, 20.1)])
-    poly(L, "/rf/RF2G_SOC", W, [(77.5, 20.1), (77.5, 17.82)])
-    poly(L, "/rf/RF2G_SOC", W, [(76.67, 18.6), (77.5, 18.6)])
-    poly(L, "/rf/RF2G_FLT", W, [(77.5, 17.18), (77.5, 15.62)])
-    poly(L, "/rf/RF2G_FLT", W, [(76.67, 16.4), (77.5, 16.4)])
-    poly(L, "/rf/RFSW_OUT1", W, [(77.5, 14.98), (77.5, 14.55), (78.0, 14.05)])
-    poly(L, "/rf/RFSW_OUT1", NS, [(78.0, 14.05), (78.4, 13.65), (78.4, 13.45)])
-    # BLE / 802.15.4: R4 -> C407 (shunt) / L402 -> C408 (shunt) / C409 -> SW OUT2
-    poly(L, "/rf/BLE_SOC", NB, [(80.0, 20.5), (80.0, 20.1)])
-    poly(L, "/rf/BLE_SOC", W, [(80.0, 20.1), (80.0, 17.82)])
-    poly(L, "/rf/BLE_SOC", W, [(80.83, 18.6), (80.0, 18.6)])
-    poly(L, "/rf/BLE_FLT", W, [(80.0, 17.18), (80.0, 15.62)])
-    poly(L, "/rf/BLE_FLT", W, [(80.83, 16.4), (80.0, 16.4)])
-    poly(L, "/rf/RFSW_OUT2", W, [(80.0, 14.98), (80.0, 14.55), (79.5, 14.05)])
-    poly(L, "/rf/RFSW_OUT2", NS, [(79.5, 14.05), (79.1, 13.65), (79.1, 13.45)])
-    # switch common -> DC block -> diplexer LB
-    poly(L, "/rf/RFSW_IN", NS, [(78.75, 12.55), (78.75, 12.15)])
-    poly(L, "/rf/RFSW_IN", W, [(78.75, 12.15), (78.75, 11.62)])
-    poly(L, "/rf/DPX_LB", W, [(78.75, 10.98), (78.75, 10.1)])
-    poly(L, "/rf/DPX_LB", 0.3, [(78.75, 10.1), (78.75, 9.55)])
-    # diplexer common -> C414 (series, C413/C415/L403 DNP shunts) -> U.FL
-    poly(L, "/rf/ANT_COM", 0.3, [(78.2, 8.45), (78.2, 8.0)])
-    poly(L, "/rf/ANT_COM", W, [(78.2, 8.0), (78.2, 7.22)])
-    poly(L, "/rf/ANT_COM", W, [(79.03, 7.4), (78.2, 7.4)])
-    poly(L, "/rf/ANT_FEED", W, [(78.2, 6.58), (78.2, 4.82)])
-    poly(L, "/rf/ANT_FEED", W, [(79.03, 6.25), (78.2, 6.25)])
-    poly(L, "/rf/ANT_FEED", W, [(77.37, 6.25), (78.2, 6.25)])
-    # RF switch control: bypass cap -> switch pin on top, via next to the cap
-    poly(L, "/rf/RF_CTL0", 0.15, [(77.32, 12.4), (78.4, 12.55)])
-    poly(L, "/rf/RF_CTL1", 0.15, [(80.18, 12.4), (79.1, 12.55)])
-    for net, (x, y) in (("/rf/RF_CTL0", (77.32, 12.4)), ("/rf/RF_CTL1", (80.18, 12.4))):
-        poly(L, net, 0.15, [(x, y), (x, y + 0.6)])
-        L.b.via(*A(*S(x, y + 0.6)), 0.4, 0.2, net, locked=True)
+    """50 ohm microstrip (RF_W over the In1 GND plane) through the RF chain, built from the
+    pad positions: for every RF net the pads are ordered from the BGA outwards (south to
+    north) and joined pairwise with straight + 45-degree segments. Necks: 0.2 mm at the
+    BGA balls, 0.18 mm at the SKY13323 pins, 0.3 mm at the diplexer pads."""
+    NECK = {"U201": (0.2, 0.45), "U401": (0.18, 0.4), "FL401": (0.3, 0.5)}
+    # the DNP shunt pads are chain members too: the line runs through their signal pad
+    for net in sorted(RF_NETS):
+        pads = []
+        for ref in RF_CHAIN_PARTS:
+            fp = L.fp(ref)
+            for p in fp.pads:
+                if fp.pad_net.get(p.num) == net:
+                    pads.append((fp.pad_xy(p), ref, p.num))
+        pads.sort(key=lambda t: (-t[0][1], t[0][0]))      # south -> north
+        def ex(ref, pad):
+            return ball_exit(L, pad) if ref == "U201" else RF_EXIT.get(ref, "y")
+        for (a, ra, pa), (b, rb, pb) in zip(pads, pads[1:]):
+            link(L, net, RF_W, a, b, neck_a=NECK.get(ra), neck_b=NECK.get(rb),
+                 exit=ex(ra, pa), exit_b=ex(rb, pb))
+    # GND returns of the RF shunt caps and the switch, inside the no-pour corridor: the
+    # plane fan-out finds no site for them between the lines, so the via goes on the
+    # outer side of the GND pad, 0.55 mm out, with a short stub (plane_fanout then reuses it)
+    for (ref, num), (dx, dy) in RF_GND_VIAS.items():
+        fp = L.fp(ref)
+        p = fp.pads_by_num(num)[0]
+        px, py = fp.pad_xy(p)
+        vx, vy = px + dx, py + dy
+        L.b.track("F.Cu", (px, py), (vx, vy), 0.2 if ref != "U401" else 0.15, "GND", locked=True)
+        L.b.via(vx, vy, 0.35, 0.2, "GND", locked=True)
+    # the SKY13323 exposed pad (0.3 x 0.7) is 0.15 mm from its GND pin 2: join them
+    u = L.fp("U401")
+    L.b.track("F.Cu", u.pad_xy(u.pads_by_num("7")[0]), u.pad_xy(u.pads_by_num("2")[0]), 0.15, "GND",
+              locked=True)
+    # RF switch control: 100p bypass cap -> switch pin on top, via next to the cap for the
+    # autorouter (the balls N3/P5 are inner-ring and reach it through their fan-out)
+    for cref, net in (("C410", "/rf/RF_CTL0"), ("C411", "/rf/RF_CTL1")):
+        c = L.fp(cref)
+        u = L.fp("U401")
+        cp = next(p for p in c.pads if c.pad_net.get(p.num) == net)
+        up = next(p for p in u.pads if u.pad_net.get(p.num) == net)
+        a, b = c.pad_xy(cp), u.pad_xy(up)
+        link(L, net, 0.15, a, b)
+        # via 0.55 mm from the cap pad, away from the switch
+        vx = a[0] + (0.55 if a[0] < b[0] - 0.1 else -0.55 if a[0] > b[0] + 0.1 else 0.0)
+        vy = a[1] + (0.0 if vx != a[0] else (0.55 if a[1] > b[1] else -0.55))
+        L.b.track("F.Cu", a, (vx, vy), 0.15, net, locked=True)
+        L.b.via(vx, vy, 0.4, 0.2, net, locked=True)
 
 
 def prerouting(L, log=print):
     b = L.b
-    with shift(CORE):
-        rf_route(L)
+    rf_route(L)
     cop = fanout.Copper(b, b.outline)
     os.makedirs(BUILD, exist_ok=True)
     _, _, used, pos = fanout.bga_fanout(b, cop, "U201", skip_nets=RF_NETS, log=log, via=BGA_VIA,

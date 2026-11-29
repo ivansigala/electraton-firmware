@@ -6,10 +6,9 @@ fp-info-cache
 # Committing it would add an embedded-repo gitlink that no clone can resolve.
 .history/
 
-# generated output; keep the two files the design actually depends on
+# generated output; keep the netlist the board checks depend on
 build/*
 !build/kicad_netlist.net
-!build/placed.kicad_pcb
 
 __pycache__/
 *.py[cod]

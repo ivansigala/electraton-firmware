@@ -523,7 +523,7 @@ def symbol_instance(P, sx, sy, path, project, nick, cell):
             ds = str(c[2])
         if c[1] == "Description":
             descr = str(c[2])
-    props.append(prop("Datasheet", ds, sx, sy, hide=True))
+    props.append(prop("Datasheet", ds or "~", sx, sy, hide=True))   # KiCad stores an empty datasheet as "~" on the board; match it for parity
     props.append(prop("Description", descr, sx, sy, hide=True))
     for k, v in (getattr(part, "sw_props", None) or {}).items():
         props.append(prop(k, v, sx, sy, hide=True))

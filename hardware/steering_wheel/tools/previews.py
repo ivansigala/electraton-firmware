@@ -48,7 +48,7 @@ def main(board, outdir, cli="kicad-cli", host_prefix=None):
     # the board. Pass a file and fall back to the directory form for KiCad 9.
     mp = os.path.join(tmp, "multipage")
     os.makedirs(mp, exist_ok=True)
-    layers = ("F.Cu,F.Silkscreen,In1.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,In6.Cu,"
+    layers = ("F.Cu,F.Silkscreen,In1.Cu,In2.Cu,"
               "B.Cu,B.Silkscreen")
     target = os.path.join(mp, "pcb_layers.pdf")
     args = ["pcb", "export", "pdf", "--mode-multipage", "--include-border-title",
@@ -62,7 +62,7 @@ def main(board, outdir, cli="kicad-cli", host_prefix=None):
     views = {
         "pcb_top": (["F.Cu", "F.Silkscreen", "Edge.Cuts"], False),
         "pcb_bottom": (["B.Cu", "B.Silkscreen", "Edge.Cuts"], True),
-        "pcb_inner": (["In2.Cu", "In5.Cu", "Edge.Cuts"], False),
+        "pcb_inner": (["In1.Cu", "In2.Cu", "Edge.Cuts"], False),
     }
     for name, (layers, mirror) in views.items():
         pdf = os.path.join(tmp, name + ".pdf")

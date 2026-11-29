@@ -1,88 +1,69 @@
-# Steering wheel controller (RW612) — schematic + placement
+# Steering Wheel Controller Board (RW612, 4 Layers)
 
-Hardware for the Electratón 26 steering wheel: an NXP RW612 (Wi-Fi 6 / BLE) controller
-driving a 4" LCD, NeoPixels, two encoders and ten buttons, running from a 1S Li-ion pack
-with USB-C charging.
+The circuit board inside the steering wheel of the car: an NXP RW612 Wi-Fi/Bluetooth microcontroller that drives a 4" display, reads the driver's encoders and buttons, and runs from its own battery.
 
-**This folder holds the schematic and the board placement. The board is not routed.**
+![Top side](docs/pcb_top.png)
+
+![Bottom side](docs/pcb_bottom.png)
+
+The schematic as a PDF is in [`docs/schematic.pdf`](docs/schematic.pdf).
+
+## What Is on the Board
+
+| Block | Parts |
+|-------|-------|
+| Microcontroller | NXP RW612 (TFBGA145) with 64 MB flash and 8 MB PSRAM on FlexSPI |
+| Radio | 2.4 GHz / 5 GHz front end with switch and diplexer to one U.FL antenna connector, 50 ohm microstrip |
+| Display | Connector for a 4.0" ST7796S LCD with FT6336U touch, connector for nine WS2812B LEDs |
+| Controls | Two rotary encoders, two passive buttons and eight active buttons (through a TCA9555 I/O expander), all off-board on JST GH connectors |
+| Power | USB-C, BQ24073 charger with power path, one-cell Li-ion with protection and a MAX17048 fuel gauge, 3.3 V buck-boost and 5 V boost, soft power latch |
+
+`docs/design_notes.md` describes the circuit, the decisions behind it and the earlier revisions.
+
+## Stackup
+
+JLCPCB `JLC04161H-7628`, 1.6 mm, four copper layers:
+
+| Layer | Use |
+|-------|-----|
+| F.Cu | Signals and RF |
+| In1 | Ground plane |
+| In2 | +3.3 V plane, with +1.8 V and core-voltage islands under the RW612 |
+| B.Cu | Signals |
+
+The area around the RW612 (decoupling, crystals, core supply, RF front end) follows the layout of NXP's FRDM-RW612 reference board, which is also a four-layer board.
+
+## Design as Code
+
+- **Schematic:** `steering_wheel.py` (SKiDL) is the source. The `.kicad_sch` sheets, the netlist and `bom.csv` are generated from it.
+- **Libraries:** `tools/symgen.py` and `tools/fpgen.py` generate the project's own symbols and footprints. `lib/std/` and `lib/kicad10_fp/` are trimmed copies of KiCad's stock libraries, so the project opens without depending on the installed ones.
+- **Layout:** `tools/` holds the scripts used along the way: placement on the mechanical outline, BGA fan-out and escape, a router that closes what the autorouter leaves open, the move from eight to four layers, and the checks listed below. The final routing mixes scripted and hand-routed copper, so the scripts document how the board was made; they do not rebuild it from scratch.
+
+## Checks
+
+Run on this board file with KiCad 10:
+
+| Check | Result |
+|-------|--------|
+| Design rules with schematic parity (`kicad-cli pcb drc --schematic-parity --severity-all`) | 0 violations, 0 unconnected, 0 parity issues |
+| Electrical rules (`kicad-cli sch erc --severity-all`) | 0 |
+
+`tools/prefab_check.py` runs the whole set before an order: design rules, connectivity, fabrication limits, paste and mask, Gerber content and signal-integrity rules such as no tracks on the plane layers.
+
+## Ordering
+
+`fab/` holds the Gerbers and the assembly files (BOM and placement) for JLCPCB, with notes in `fab/README.md`. The assembly house places everything except the RW612, which is placed by hand; `fab/economic_alternative/` is a cheaper split with more hand-placed parts.
+
+## Files
 
 ```
-source <your venv>/bin/activate
-pip install skidl ortools shapely scipy pymupdf scikit-image ezdxf
-
-python steering_wheel.py                  # netlist + KiCad sheets + bom.csv
-python tools/check_sch.py                 # re-reads the sheets, checks every pin
-python tools/layout_steering.py place     # placement -> build/placed.kicad_pcb
+.
+├── steering_wheel.kicad_pro, .kicad_pcb    # KiCad 10 project and board
+├── steering_wheel.kicad_sch + 5 sheets     # power, mcu_core, mcu_io, rf, hmi (generated)
+├── steering_wheel.py                       # Schematic source (SKiDL)
+├── bom.csv, steering_wheel.net             # Generated bill of materials and netlist
+├── lib/                                    # Symbols, footprints and 3D models
+├── tools/                                  # Generation, routing and checking scripts
+├── fab/                                    # Order files
+└── docs/                                   # Design notes, renders, schematic PDF, mechanical outline
 ```
-
-Open `steering_wheel.kicad_pro` in KiCad 10 and press **B** to refill the zones.
-
-> The schematic is **generated** by `steering_wheel.py` (SKiDL). Edit that script and
-> re-run it — anything changed directly in Eeschema is lost on the next run. Same for the
-> placement: it is code in `tools/layout_steering.py`.
-
-> The sheets here are saved in KiCad 10 format. `tools/kicad_sch_export.py` stamps
-> regenerated sheets as KiCad 9 (`version 20250114`, lines 461 and 693), so after re-running
-> `steering_wheel.py` KiCad 10 will offer to upgrade them again — harmless, or change those
-> two lines to `20260306` / `"10.0"` to stop it.
-
-## State
-
-| | |
-|---|---|
-| Schematic | rev 0.2 — 5 sheets, 237 parts, 152 nets, **ERC 0 violations** |
-| Board | **placed, not routed** — 8 layers, JLCPCB `JLC08161H-7628`, 1.6 mm, 138.9 × 83.8 mm |
-| Placement copper | 108 tracks / 17 vias, all locked (power loops, USB breakout, battery trunks, RW612 buck and crystal links) |
-| DRC (zones filled, `--schematic-parity`) | **0 errors, 0 parity errors, 384 unconnected** |
-
-The 384 unconnected are the connections still to be routed — exactly what a placement-only
-board should report.
-
-## Layer stack
-
-| # | Layer | Use |
-|---|---|---|
-| 1 | F.Cu | parts (all on top), signals, 50 Ω RF microstrip, GND pour |
-| 2 | In1.Cu | **GND plane** — RF and USB reference |
-| 3 | In2.Cu | signal |
-| 4 | In3.Cu | **+3V3 plane** |
-| 5 | In4.Cu | **GND plane** |
-| 6 | In5.Cu | signal |
-| 7 | In6.Cu | **GND plane** |
-| 8 | B.Cu | signals, VSYS_SW trunk, GND pour |
-
-Four routing layers, each against a ground plane. Vias are 0.4/0.2 mm, BGA fan-out
-0.35/0.2 mm (8.01:1 aspect ratio — no small-via option needed).
-
-## Routing it
-
-The routing pipeline is not in this folder. A **fully routed** 8-layer version of this same
-design (0 DRC errors, 0 parity errors) lives in `~/projects/irt/steering_wheel/pcb_8layer`,
-and the 4-layer original in `~/projects/irt/steering_wheel/pcb`. To route from here, copy
-`build/env.sh`, `build/run_all.sh`, `build/finalize.sh` and `build/strip_vias.py` from
-`pcb_8layer/build/` and fix the paths in `env.sh`.
-
-## Layout
-
-| Path | What |
-|---|---|
-| `steering_wheel.py` | the design (SKiDL) — **the source of truth** |
-| `*.kicad_sch`, `steering_wheel.kicad_pro`, `*-lib-table` | generated KiCad project |
-| `steering_wheel.kicad_pcb` | the placed board (copy of `build/placed.kicad_pcb`) |
-| `steering_wheel.net`, `bom.csv` | generated netlist and BOM (98 lines, 237 parts, 9 DNP) |
-| `lib/` | project symbols and footprints, the stock KiCad symbols used, RW612 ball map |
-| `tools/` | schematic export, placement, pre-routing and KiCad-Python helpers |
-| `docs/design_notes.md` | **full design documentation** — power tree, pin map, firmware hooks, layout, schematic review, what to check before ordering |
-| `docs/PCB_Volante_2026.DXF` | mechanical outline and mounting holes (placement reads this) |
-| `docs/pcb_*.png`, `docs/pcb_layers.pdf` | previews of the placed board |
-| `build/kicad_netlist.net` | KiCad's own netlist; the board takes no-connect net names from it so DRC parity matches |
-
-## Before ordering
-
-See `docs/design_notes.md` section 7. Two items need a decision:
-
-1. **Q101 (FS8205A) pads 1 and 8** are both the `D12` common-drain pin, which the schematic
-   leaves unconnected, so DRC always reports one unconnected item. The usual SOP-8 pinout
-   has no drain pin (1,2,3 = S1, 6,7,8 = S2), so the symbol/footprint pin map may be wrong.
-2. **The USB pair is ~128 Ω differential, not 90 Ω** on this stackup. ~0.40 mm traces at a
-   0.15 mm gap would reach 90 Ω.

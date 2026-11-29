@@ -32,7 +32,7 @@ $PY $B/strip_vias.py $B/board.dsn 350:200
 # watchdog, because 2.1.0 occasionally fails to finish the job after the timeout
 timeout $((FR_MIN * 60 + 360)) "$JAVA" -Xmx4g -jar "$FR_JAR" -de $B/board.dsn -do $B/board.ses \
      --gui.enabled=false --router.job_timeout=$(printf '%02d:%02d:00' $((FR_MIN / 60)) $((FR_MIN % 60))) \
-     --router.optimizer.max_passes=0 --router.max_threads=$FR_THREADS --profile.allow_telemetry=false \
+     --router.max_threads=$FR_THREADS --profile.allow_telemetry=false \
      --usage_and_diagnostic_data.disable_analytics=true
 "$KICAD_PY" tools/kicad/import_ses.py $B/prerouted.kicad_pcb $B/board.ses $B/routed.kicad_pcb
 "$KICAD_PY" tools/kicad/fix_vias.py $B/routed.kicad_pcb $B/routed.kicad_pcb

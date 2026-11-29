@@ -245,4 +245,15 @@
 		(uuid "c319ede1-231e-5af6-b103-37f74a458c87")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/3d/Skyworks_MLPD-6-1EP_1x1mm.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

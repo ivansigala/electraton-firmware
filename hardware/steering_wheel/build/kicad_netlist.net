@@ -2,8 +2,8 @@
 	(version "E")
 	(design
 		(source "steering_wheel.kicad_sch")
-		(date "2026-09-30T21:21:43")
-		(tool "Eeschema 10.0.6-10.0.6~ubuntu24.04.1")
+		(date "2026-11-25T19:40:29")
+		(tool "Eeschema 10.0.7-10.0.7~ubuntu24.04.1")
 		(sheet
 			(number "1")
 			(name "/")
@@ -12,7 +12,7 @@
 				(title "IRT steering wheel controller (RW612)")
 				(company "IRT")
 				(rev "0.1")
-				(date "2026-09-30")
+				(date "2026-11-25")
 				(source "steering_wheel.kicad_sch")
 				(comment
 					(number "1")
@@ -60,7 +60,7 @@
 				(title "Power: USB-C, charger, battery, regulators")
 				(company "IRT")
 				(rev "0.1")
-				(date "2026-09-30")
+				(date "2026-11-25")
 				(source "power.kicad_sch")
 				(comment
 					(number "1")
@@ -108,7 +108,7 @@
 				(title "RW612 core: supplies, clocks, reset, debug")
 				(company "IRT")
 				(rev "0.1")
-				(date "2026-09-30")
+				(date "2026-11-25")
 				(source "mcu_core.kicad_sch")
 				(comment
 					(number "1")
@@ -156,7 +156,7 @@
 				(title "RW612 I/O, QSPI flash, PSRAM")
 				(company "IRT")
 				(rev "0.1")
-				(date "2026-09-30")
+				(date "2026-11-25")
 				(source "mcu_io.kicad_sch")
 				(comment
 					(number "1")
@@ -204,7 +204,7 @@
 				(title "RF front end (Wi-Fi 2.4/5 GHz + BLE) and U.FL")
 				(company "IRT")
 				(rev "0.1")
-				(date "2026-09-30")
+				(date "2026-11-25")
 				(source "rf.kicad_sch")
 				(comment
 					(number "1")
@@ -252,7 +252,7 @@
 				(title "HMI: LCD + touch, NeoPixel, encoder and button connectors")
 				(company "IRT")
 				(rev "0.1")
-				(date "2026-09-30")
+				(date "2026-11-25")
 				(source "hmi.kicad_sch")
 				(comment
 					(number "1")
@@ -997,6 +997,66 @@
 			)
 		)
 		(comp
+			(ref "C114")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(description "Unpolarized capacitor")
+			(fields
+				(field
+					(name "Note") "gate node filter + soft start; keep it at Q102")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Unpolarized capacitor")
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Note")
+				(value "gate node filter + soft start; keep it at Q102")
+			)
+			(property
+				(name "Sheetname")
+				(value "power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/power/")
+				(tstamps "/28a0375a-b8b1-54db-b5e7-f5beb829c597/")
+			)
+			(tstamps "1a714e34-23a9-59ce-9e24-43d34cb731fe")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "D101")
 			(value "green")
 			(footprint "LED_SMD:LED_0603_1608Metric")
@@ -1131,7 +1191,7 @@
 		(comp
 			(ref "J101")
 			(value "USB-C")
-			(footprint "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
+			(footprint "steering_wheel:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
 			(datasheet "https://www.usb.org/sites/default/files/documents/usb_type-c.zip")
 			(description "USB 2.0-only 16P Type-C Receptacle connector")
 			(fields
@@ -1142,7 +1202,7 @@
 				(field
 					(name "LCSC") "C165948")
 				(field
-					(name "Footprint") "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
+					(name "Footprint") "steering_wheel:USB_C_Receptacle_HRO_TYPE-C-31-M-12")
 				(field
 					(name "Datasheet") "https://www.usb.org/sites/default/files/documents/usb_type-c.zip")
 				(field
@@ -1262,7 +1322,7 @@
 					(name "Description") "Generic connector, single row, 01x02, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x02_Pin")
 				(description "Generic connector, single row, 01x02, script generated")
 			)
@@ -1287,7 +1347,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/power/")
@@ -1321,7 +1381,7 @@
 				(field
 					(name "LCSC") "C295747")
 				(field
-					(name "Note") "pin 1 = BAT+, pin 2 = BAT-; check pack polarity!")
+					(name "Note") "pin 1 = BAT+, pin 2 = BAT-; check pack polarity! NOT converted to GH: peak discharge is ~1.76 A (0.71 A for +3V3 + 1.05 A for the +5V boost at 3.7 V), and GH is rated 1 A/contact. PH at 2 A is itself only marginal -- consider XH (3 A) or doubling up contacts.")
 				(field
 					(name "Footprint") "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal")
 				(field
@@ -1331,7 +1391,7 @@
 					(name "Description") "Generic connector, single row, 01x02, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x02_Pin")
 				(description "Generic connector, single row, 01x02, script generated")
 			)
@@ -1349,7 +1409,7 @@
 			)
 			(property
 				(name "Note")
-				(value "pin 1 = BAT+, pin 2 = BAT-; check pack polarity!")
+				(value "pin 1 = BAT+, pin 2 = BAT-; check pack polarity! NOT converted to GH: peak discharge is ~1.76 A (0.71 A for +3V3 + 1.05 A for the +5V boost at 3.7 V), and GH is rated 1 A/contact. PH at 2 A is itself only marginal -- consider XH (3 A) or doubling up contacts.")
 			)
 			(property
 				(name "Sheetname")
@@ -1365,7 +1425,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/power/")
@@ -1389,15 +1449,19 @@
 		(comp
 			(ref "L101")
 			(value "2.2u")
-			(footprint "Inductor_SMD:L_Wuerth_MAPI-3015")
+			(footprint "Inductor_SMD:L_Changjiang_FNR3015S")
 			(description "Inductor")
 			(fields
 				(field
-					(name "MPN") "74438335022")
+					(name "MPN") "SWPA3015S2R2MT")
 				(field
-					(name "Manufacturer") "Wurth")
+					(name "Manufacturer") "Sunlord")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-3015")
+					(name "LCSC") "C43389")
+				(field
+					(name "Note") "3.0x3.0x1.5 mm, 2 A; FNR3015S land pattern, verify")
+				(field
+					(name "Footprint") "Inductor_SMD:L_Changjiang_FNR3015S")
 				(field
 					(name "Datasheet")
 				)
@@ -1411,11 +1475,19 @@
 			)
 			(property
 				(name "MPN")
-				(value "74438335022")
+				(value "SWPA3015S2R2MT")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Wurth")
+				(value "Sunlord")
+			)
+			(property
+				(name "LCSC")
+				(value "C43389")
+			)
+			(property
+				(name "Note")
+				(value "3.0x3.0x1.5 mm, 2 A; FNR3015S land pattern, verify")
 			)
 			(property
 				(name "Sheetname")
@@ -1455,15 +1527,19 @@
 		(comp
 			(ref "L102")
 			(value "1u")
-			(footprint "Inductor_SMD:L_Wuerth_MAPI-4020")
+			(footprint "Inductor_SMD:L_Changjiang_FNR4020S")
 			(description "Inductor")
 			(fields
 				(field
-					(name "MPN") "74438357010")
+					(name "MPN") "SWPA4020S1R0MT")
 				(field
-					(name "Manufacturer") "Wurth")
+					(name "Manufacturer") "Sunlord")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-4020")
+					(name "LCSC") "C142484")
+				(field
+					(name "Note") "4.0x4.0x2.0 mm; FNR4020S land pattern, verify")
+				(field
+					(name "Footprint") "Inductor_SMD:L_Changjiang_FNR4020S")
 				(field
 					(name "Datasheet")
 				)
@@ -1477,11 +1553,19 @@
 			)
 			(property
 				(name "MPN")
-				(value "74438357010")
+				(value "SWPA4020S1R0MT")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Wurth")
+				(value "Sunlord")
+			)
+			(property
+				(name "LCSC")
+				(value "C142484")
+			)
+			(property
+				(name "Note")
+				(value "4.0x4.0x2.0 mm; FNR4020S land pattern, verify")
 			)
 			(property
 				(name "Sheetname")
@@ -1520,17 +1604,19 @@
 		)
 		(comp
 			(ref "Q101")
-			(value "FS8205A")
+			(value "8205A")
 			(footprint "Package_SO:TSSOP-8_4.4x3mm_P0.65mm")
 			(datasheet "https://www.lcsc.com/datasheet/lcsc_datasheet_1810101017_Fortune-Semicon-FS8205A_C32254.pdf")
 			(description "Dual N-channel MOSFET, common drain, 20 V 6 A, TSSOP-8 (battery protection switch)")
 			(fields
 				(field
-					(name "MPN") "FS8205A")
+					(name "MPN") "8205A")
 				(field
-					(name "Manufacturer") "Fortune Semiconductor")
+					(name "Manufacturer") "HXY MOSFET")
 				(field
-					(name "LCSC") "C16052")
+					(name "LCSC") "C5148694")
+				(field
+					(name "Note") "dual N-FET 20 V 6 A TSSOP-8, common drain on pads 1+8 (PROT_D12)")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-8_4.4x3mm_P0.65mm")
 				(field
@@ -1545,15 +1631,19 @@
 			)
 			(property
 				(name "MPN")
-				(value "FS8205A")
+				(value "8205A")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Fortune Semiconductor")
+				(value "HXY MOSFET")
 			)
 			(property
 				(name "LCSC")
-				(value "C16052")
+				(value "C5148694")
+			)
+			(property
+				(name "Note")
+				(value "dual N-FET 20 V 6 A TSSOP-8, common drain on pads 1+8 (PROT_D12)")
 			)
 			(property
 				(name "Sheetname")
@@ -1654,6 +1744,160 @@
 				(tstamps "/28a0375a-b8b1-54db-b5e7-f5beb829c597/")
 			)
 			(tstamps "35d71cbb-0e80-5ac5-9f6a-35cabda86b1f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q103")
+			(value "2N7002")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(description "N-MOSFET transistor, gate/source/drain")
+			(fields
+				(field
+					(name "MPN") "2N7002")
+				(field
+					(name "Manufacturer") "JSCJ")
+				(field
+					(name "LCSC") "C8545")
+				(field
+					(name "Note") "hold: firmware drives PWR_HOLD high to keep the rail up. LCSC C8545 is a JLCPCB Basic part; Vgs(th) 2.5 V max, so 3.3 V drive is only ~0.8 V of overdrive -- fine here because the load is the 100k pull-up (~44 uA), but swap for a BSS138 (Vgs(th) 0.8-1.5 V) if you want margin.")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "N-MOSFET transistor, gate/source/drain")
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "Q_NMOS_GSD")
+				(description "N-MOSFET transistor, gate/source/drain")
+			)
+			(property
+				(name "MPN")
+				(value "2N7002")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JSCJ")
+			)
+			(property
+				(name "LCSC")
+				(value "C8545")
+			)
+			(property
+				(name "Note")
+				(value "hold: firmware drives PWR_HOLD high to keep the rail up. LCSC C8545 is a JLCPCB Basic part; Vgs(th) 2.5 V max, so 3.3 V drive is only ~0.8 V of overdrive -- fine here because the load is the 100k pull-up (~44 uA), but swap for a BSS138 (Vgs(th) 0.8-1.5 V) if you want margin.")
+			)
+			(property
+				(name "Sheetname")
+				(value "power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/power/")
+				(tstamps "/28a0375a-b8b1-54db-b5e7-f5beb829c597/")
+			)
+			(tstamps "4548de2e-9459-5f48-83e0-89b2ac9ef4e7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q104")
+			(value "2N7002")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(description "N-MOSFET transistor, gate/source/drain")
+			(fields
+				(field
+					(name "MPN") "2N7002")
+				(field
+					(name "Manufacturer") "JSCJ")
+				(field
+					(name "LCSC") "C8545")
+				(field
+					(name "Note") "button sense: Vgs sits at VSYS (<=4.4 V) when the button is open, well inside the +/-20 V gate rating. Depopulate Q104 + its pull-up if you do not want press-to-power-off.")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "N-MOSFET transistor, gate/source/drain")
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "Q_NMOS_GSD")
+				(description "N-MOSFET transistor, gate/source/drain")
+			)
+			(property
+				(name "MPN")
+				(value "2N7002")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JSCJ")
+			)
+			(property
+				(name "LCSC")
+				(value "C8545")
+			)
+			(property
+				(name "Note")
+				(value "button sense: Vgs sits at VSYS (<=4.4 V) when the button is open, well inside the +/-20 V gate rating. Depopulate Q104 + its pull-up if you do not want press-to-power-off.")
+			)
+			(property
+				(name "Sheetname")
+				(value "power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/power/")
+				(tstamps "/28a0375a-b8b1-54db-b5e7-f5beb829c597/")
+			)
+			(tstamps "b79fef3d-a64b-57f3-9ae7-0bce55c9b129")
 			(units
 				(unit
 					(name "A")
@@ -2710,6 +2954,8 @@
 			(description "Resistor")
 			(fields
 				(field
+					(name "Note") "gate pull-up: nothing pulling PWR_SW_G down = Q102 off = VSYS_SW off")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -2721,6 +2967,10 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
+			)
+			(property
+				(name "Note")
+				(value "gate pull-up: nothing pulling PWR_SW_G down = Q102 off = VSYS_SW off")
 			)
 			(property
 				(name "Sheetname")
@@ -2980,47 +3230,29 @@
 			)
 		)
 		(comp
-			(ref "SW101")
-			(value "PWR")
-			(footprint "Button_Switch_SMD:SW_SPDT_PCM12")
-			(description "Switch, single pole double throw (pin 2 = common)")
+			(ref "R124")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor")
 			(fields
 				(field
-					(name "MPN") "PCM12SMTR")
+					(name "Note") "holds Q103 off while the RW612 is unpowered or its GPIO is high-Z")
 				(field
-					(name "Manufacturer") "C&K")
-				(field
-					(name "LCSC") "C221841")
-				(field
-					(name "Note") "ON = pins 1-2 closed")
-				(field
-					(name "Footprint") "Button_Switch_SMD:SW_SPDT_PCM12")
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Switch, single pole double throw (pin 2 = common)")
+					(name "Description") "Resistor")
 			)
 			(libsource
-				(lib "steering_wheel")
-				(part "SW_SPDT")
-				(description "Switch, single pole double throw (pin 2 = common)")
-			)
-			(property
-				(name "MPN")
-				(value "PCM12SMTR")
-			)
-			(property
-				(name "Manufacturer")
-				(value "C&K")
-			)
-			(property
-				(name "LCSC")
-				(value "C221841")
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
 			)
 			(property
 				(name "Note")
-				(value "ON = pins 1-2 closed")
+				(value "holds Q103 off while the RW612 is unpowered or its GPIO is high-Z")
 			)
 			(property
 				(name "Sheetname")
@@ -3030,23 +3262,88 @@
 				(name "Sheetfile")
 				(value "power.kicad_sch")
 			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
 			(sheetpath
 				(names "/power/")
 				(tstamps "/28a0375a-b8b1-54db-b5e7-f5beb829c597/")
 			)
-			(tstamps "aa968659-708d-5c7f-93f6-588d2bfebdc8")
+			(tstamps "b6fbba87-80f2-50a1-bf9d-64d29eb70316")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
+							(num "1")
+						)
+						(pin
 							(num "2")
 						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R125")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Note") "pull-up for the Q104 sense, active high = pressed")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Note")
+				(value "pull-up for the Q104 sense, active high = pressed")
+			)
+			(property
+				(name "Sheetname")
+				(value "power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/power/")
+				(tstamps "/28a0375a-b8b1-54db-b5e7-f5beb829c597/")
+			)
+			(tstamps "bb823976-2e97-5b84-bc29-ec66d7d49585")
+			(units
+				(unit
+					(name "A")
+					(pins
 						(pin
 							(num "1")
 						)
 						(pin
-							(num "3")
+							(num "2")
 						)
 					)
 				)
@@ -3487,32 +3784,34 @@
 		)
 		(comp
 			(ref "U102")
-			(value "BQ24074RGTR")
+			(value "BQ24073RGTR")
 			(footprint "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm")
-			(datasheet "https://www.ti.com/lit/ds/symlink/bq24074.pdf")
-			(description "1.5 A single-cell Li-ion charger with dynamic power-path management, VQFN-16")
+			(datasheet "https://www.ti.com/lit/ds/symlink/bq24073.pdf")
+			(description "1.5 A single-cell Li-ion charger with dynamic power-path management, 4.4 V OUT, VQFN-16 (BQ24074 pin-compatible sibling: pin 15 is TD instead of ITERM)")
 			(fields
 				(field
-					(name "MPN") "BQ24074RGTR")
+					(name "MPN") "BQ24073RGTR")
 				(field
 					(name "Manufacturer") "Texas Instruments")
 				(field
-					(name "LCSC") "C54313")
+					(name "LCSC") "C15220")
+				(field
+					(name "Note") "BQ24074 (4.4 V OUT) sibling with TD instead of ITERM; TD = GND = termination on")
 				(field
 					(name "Footprint") "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm")
 				(field
-					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/bq24074.pdf")
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/bq24073.pdf")
 				(field
-					(name "Description") "1.5 A single-cell Li-ion charger with dynamic power-path management, VQFN-16")
+					(name "Description") "1.5 A single-cell Li-ion charger with dynamic power-path management, 4.4 V OUT, VQFN-16 (BQ24074 pin-compatible sibling: pin 15 is TD instead of ITERM)")
 			)
 			(libsource
 				(lib "steering_wheel")
-				(part "BQ24074RGT")
-				(description "1.5 A single-cell Li-ion charger with dynamic power-path management, VQFN-16")
+				(part "BQ24073RGT")
+				(description "1.5 A single-cell Li-ion charger with dynamic power-path management, 4.4 V OUT, VQFN-16 (BQ24074 pin-compatible sibling: pin 15 is TD instead of ITERM)")
 			)
 			(property
 				(name "MPN")
-				(value "BQ24074RGTR")
+				(value "BQ24073RGTR")
 			)
 			(property
 				(name "Manufacturer")
@@ -3520,7 +3819,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C54313")
+				(value "C15220")
+			)
+			(property
+				(name "Note")
+				(value "BQ24074 (4.4 V OUT) sibling with TD instead of ITERM; TD = GND = termination on")
 			)
 			(property
 				(name "Sheetname")
@@ -3985,13 +4288,13 @@
 		(comp
 			(ref "C202")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VBAT B10")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4045,13 +4348,13 @@
 		(comp
 			(ref "C203")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VBAT A10")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4165,13 +4468,13 @@
 		(comp
 			(ref "C205")
 			(value "100p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VPA R15")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4285,13 +4588,13 @@
 		(comp
 			(ref "C207")
 			(value "100p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VPA R8")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4345,13 +4648,13 @@
 		(comp
 			(ref "C208")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "AVDD33_USB B8")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4405,13 +4708,13 @@
 		(comp
 			(ref "C209")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "K1 VIO_1")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4465,13 +4768,13 @@
 		(comp
 			(ref "C210")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "F1 VIO_2")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4525,13 +4828,13 @@
 		(comp
 			(ref "C211")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "A5 VIO_3")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4585,13 +4888,13 @@
 		(comp
 			(ref "C212")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "D1 VIO_4")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4645,13 +4948,13 @@
 		(comp
 			(ref "C213")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "A4 VIO_5")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4705,13 +5008,13 @@
 		(comp
 			(ref "C214")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "B15 VIO_6")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4765,13 +5068,13 @@
 		(comp
 			(ref "C215")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "R6 VIO_RF")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -4945,13 +5248,13 @@
 		(comp
 			(ref "C218")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "B12 VDD18")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5005,13 +5308,13 @@
 		(comp
 			(ref "C219")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "A7 AVDD18_USB")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5065,13 +5368,13 @@
 		(comp
 			(ref "C220")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "F14")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5125,13 +5428,13 @@
 		(comp
 			(ref "C221")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "F15")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5185,13 +5488,13 @@
 		(comp
 			(ref "C222")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "M15")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5245,13 +5548,13 @@
 		(comp
 			(ref "C223")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "N15")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5305,13 +5608,13 @@
 		(comp
 			(ref "C224")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "R10")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5365,13 +5668,13 @@
 		(comp
 			(ref "C225")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "R12")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5425,13 +5728,13 @@
 		(comp
 			(ref "C226")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "R11")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5485,13 +5788,13 @@
 		(comp
 			(ref "C227")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "R2")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5545,13 +5848,13 @@
 		(comp
 			(ref "C228")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "R1")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5605,13 +5908,13 @@
 		(comp
 			(ref "C229")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "P1")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5665,13 +5968,13 @@
 		(comp
 			(ref "C230")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "K15")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5725,13 +6028,13 @@
 		(comp
 			(ref "C231")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "L15")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -5839,11 +6142,11 @@
 		(comp
 			(ref "C233")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6007,13 +6310,13 @@
 		(comp
 			(ref "C236")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VCORE D15")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6067,13 +6370,13 @@
 		(comp
 			(ref "C237")
 			(value "330p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VCORE D15")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6127,13 +6430,13 @@
 		(comp
 			(ref "C238")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VCORE D4")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6187,13 +6490,13 @@
 		(comp
 			(ref "C239")
 			(value "330p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VCORE D4")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6247,13 +6550,13 @@
 		(comp
 			(ref "C240")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VCORE H1")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6307,13 +6610,13 @@
 		(comp
 			(ref "C241")
 			(value "330p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VCORE H1")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6367,13 +6670,13 @@
 		(comp
 			(ref "C242")
 			(value "100n")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VCORE K10")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6427,13 +6730,13 @@
 		(comp
 			(ref "C243")
 			(value "330p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
 					(name "Note") "VCORE K10")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -6753,7 +7056,7 @@
 					(name "Description") "Generic connector, single row, 01x03, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x03_Pin")
 				(description "Generic connector, single row, 01x03, script generated")
 			)
@@ -6775,7 +7078,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/mcu_core/")
@@ -6802,17 +7105,19 @@
 		(comp
 			(ref "L201")
 			(value "1u")
-			(footprint "Inductor_SMD:L_Wuerth_MAPI-2010")
+			(footprint "steering_wheel:L_Sunlord_WPN252012")
 			(description "Inductor")
 			(fields
 				(field
-					(name "MPN") "74438323010")
+					(name "MPN") "WPN252012H1R0MT")
 				(field
-					(name "Manufacturer") "Wurth")
+					(name "Manufacturer") "Sunlord")
+				(field
+					(name "LCSC") "C98348")
 				(field
 					(name "Note") "internal 1.8 V buck")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-2010")
+					(name "Footprint") "steering_wheel:L_Sunlord_WPN252012")
 				(field
 					(name "Datasheet")
 				)
@@ -6826,11 +7131,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "74438323010")
+				(value "WPN252012H1R0MT")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Wurth")
+				(value "Sunlord")
+			)
+			(property
+				(name "LCSC")
+				(value "C98348")
 			)
 			(property
 				(name "Note")
@@ -6874,17 +7183,19 @@
 		(comp
 			(ref "L202")
 			(value "1u")
-			(footprint "Inductor_SMD:L_Wuerth_MAPI-2010")
+			(footprint "steering_wheel:L_Sunlord_WPN252012")
 			(description "Inductor")
 			(fields
 				(field
-					(name "MPN") "74438323010")
+					(name "MPN") "WPN252012H1R0MT")
 				(field
-					(name "Manufacturer") "Wurth")
+					(name "Manufacturer") "Sunlord")
+				(field
+					(name "LCSC") "C98348")
 				(field
 					(name "Note") "internal 1.1 V core buck")
 				(field
-					(name "Footprint") "Inductor_SMD:L_Wuerth_MAPI-2010")
+					(name "Footprint") "steering_wheel:L_Sunlord_WPN252012")
 				(field
 					(name "Datasheet")
 				)
@@ -6898,11 +7209,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "74438323010")
+				(value "WPN252012H1R0MT")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Wurth")
+				(value "Sunlord")
+			)
+			(property
+				(name "LCSC")
+				(value "C98348")
 			)
 			(property
 				(name "Note")
@@ -7006,13 +7321,19 @@
 		(comp
 			(ref "R202")
 			(value "6.04k 1%")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(footprint "steering_wheel:R_0201_FRDM")
 			(description "Resistor")
 			(fields
 				(field
-					(name "Note") "RW612 bias reference")
+					(name "MPN") "0201WMF6041TEE")
 				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+					(name "Manufacturer") "UNI-ROYAL")
+				(field
+					(name "LCSC") "C270341")
+				(field
+					(name "Note") "RW612 bias reference; bottom side under U201 (FRDM R106)")
+				(field
+					(name "Footprint") "steering_wheel:R_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -7025,8 +7346,20 @@
 				(description "Resistor")
 			)
 			(property
+				(name "MPN")
+				(value "0201WMF6041TEE")
+			)
+			(property
+				(name "Manufacturer")
+				(value "UNI-ROYAL")
+			)
+			(property
+				(name "LCSC")
+				(value "C270341")
+			)
+			(property
 				(name "Note")
-				(value "RW612 bias reference")
+				(value "RW612 bias reference; bottom side under U201 (FRDM R106)")
 			)
 			(property
 				(name "Sheetname")
@@ -7184,9 +7517,11 @@
 			(description "Push button switch, normally open, two pins")
 			(fields
 				(field
-					(name "MPN") "TL3342F160QG")
+					(name "MPN") "SKQGABE010")
 				(field
-					(name "Manufacturer") "E-Switch")
+					(name "Manufacturer") "ALPS Alpine")
+				(field
+					(name "LCSC") "C115351")
 				(field
 					(name "Footprint") "Button_Switch_SMD:SW_SPST_TL3342")
 				(field
@@ -7202,11 +7537,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "TL3342F160QG")
+				(value "SKQGABE010")
 			)
 			(property
 				(name "Manufacturer")
-				(value "E-Switch")
+				(value "ALPS Alpine")
+			)
+			(property
+				(name "LCSC")
+				(value "C115351")
 			)
 			(property
 				(name "Sheetname")
@@ -7242,9 +7581,11 @@
 			(description "Push button switch, normally open, two pins")
 			(fields
 				(field
-					(name "MPN") "TL3342F160QG")
+					(name "MPN") "SKQGABE010")
 				(field
-					(name "Manufacturer") "E-Switch")
+					(name "Manufacturer") "ALPS Alpine")
+				(field
+					(name "LCSC") "C115351")
 				(field
 					(name "Note") "hold + reset = ISP boot (UART/USB)")
 				(field
@@ -7262,11 +7603,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "TL3342F160QG")
+				(value "SKQGABE010")
 			)
 			(property
 				(name "Manufacturer")
-				(value "E-Switch")
+				(value "ALPS Alpine")
+			)
+			(property
+				(name "LCSC")
+				(value "C115351")
 			)
 			(property
 				(name "Note")
@@ -7301,15 +7646,17 @@
 		)
 		(comp
 			(ref "U201")
-			(value "RW612ETA2I")
+			(value "RW612ET/A2I")
 			(footprint "steering_wheel:NXP_TFBGA145_8x8mm_P0.5mm")
 			(datasheet "https://www.nxp.com/products/RW612")
 			(description "NXP RW612 wireless MCU (Wi-Fi 6 + BLE 5.4 + 802.15.4), TFBGA145 8x8 mm, 0.5 mm pitch")
 			(fields
 				(field
-					(name "MPN") "RW612ETA2I")
+					(name "MPN") "RW612ET/A2IY")
 				(field
 					(name "Manufacturer") "NXP")
+				(field
+					(name "Note") "not stocked at LCSC: Mouser RW612ET/A2IY (reel) -- consign or global-source")
 				(field
 					(name "Footprint") "steering_wheel:NXP_TFBGA145_8x8mm_P0.5mm")
 				(field
@@ -7324,11 +7671,15 @@
 			)
 			(property
 				(name "MPN")
-				(value "RW612ETA2I")
+				(value "RW612ET/A2IY")
 			)
 			(property
 				(name "Manufacturer")
 				(value "NXP")
+			)
+			(property
+				(name "Note")
+				(value "not stocked at LCSC: Mouser RW612ET/A2IY (reel) -- consign or global-source")
 			)
 			(property
 				(name "Sheetname")
@@ -7813,11 +8164,13 @@
 			(description "Four pin crystal, GND on pins 2 and 4")
 			(fields
 				(field
-					(name "MPN") "8Q40070007")
+					(name "MPN") "HY40MSMD2016DA1R30")
 				(field
-					(name "Manufacturer") "TXC")
+					(name "Manufacturer") "Huiyuan")
 				(field
-					(name "Note") "same crystal as FRDM-RW612, no load caps")
+					(name "LCSC") "C7275074")
+				(field
+					(name "Note") "40 MHz 2016 4-pad, CL 9 pF (FRDM: 8 pF), no external load caps")
 				(field
 					(name "Footprint") "Crystal:Crystal_SMD_2016-4Pin_2.0x1.6mm")
 				(field
@@ -7833,15 +8186,19 @@
 			)
 			(property
 				(name "MPN")
-				(value "8Q40070007")
+				(value "HY40MSMD2016DA1R30")
 			)
 			(property
 				(name "Manufacturer")
-				(value "TXC")
+				(value "Huiyuan")
+			)
+			(property
+				(name "LCSC")
+				(value "C7275074")
 			)
 			(property
 				(name "Note")
-				(value "same crystal as FRDM-RW612, no load caps")
+				(value "40 MHz 2016 4-pad, CL 9 pF (FRDM: 8 pF), no external load caps")
 			)
 			(property
 				(name "Sheetname")
@@ -7891,11 +8248,13 @@
 			(description "Two pin crystal")
 			(fields
 				(field
-					(name "MPN") "830009678")
+					(name "MPN") "Q13FC13500004")
 				(field
-					(name "Manufacturer") "Wurth")
+					(name "Manufacturer") "Epson")
 				(field
-					(name "Note") "on GPIO22/23 like FRDM-RW612")
+					(name "LCSC") "C32346")
+				(field
+					(name "Note") "on GPIO22/23 like FRDM-RW612; 12.5 pF 3215 (JLC basic part, replaces Wurth 830009678)")
 				(field
 					(name "Footprint") "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm")
 				(field
@@ -7911,15 +8270,19 @@
 			)
 			(property
 				(name "MPN")
-				(value "830009678")
+				(value "Q13FC13500004")
 			)
 			(property
 				(name "Manufacturer")
-				(value "Wurth")
+				(value "Epson")
+			)
+			(property
+				(name "LCSC")
+				(value "C32346")
 			)
 			(property
 				(name "Note")
-				(value "on GPIO22/23 like FRDM-RW612")
+				(value "on GPIO22/23 like FRDM-RW612; 12.5 pF 3215 (JLC basic part, replaces Wurth 830009678)")
 			)
 			(property
 				(name "Sheetname")
@@ -8583,17 +8946,17 @@
 		)
 		(comp
 			(ref "U302")
-			(value "APS6404L-3SQN-SN")
+			(value "APS6404L-3SQR-SN")
 			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 			(datasheet "https://www.apmemory.com/")
 			(description "64 Mbit quad-SPI PSRAM, 3.3 V, SOP-8 (same part as FRDM-RW612)")
 			(fields
 				(field
-					(name "MPN") "APS6404L-3SQN-SN")
+					(name "MPN") "APS6404L-3SQR-SN")
 				(field
 					(name "Manufacturer") "AP Memory")
 				(field
-					(name "LCSC") "C3028887")
+					(name "LCSC") "C5333729")
 				(field
 					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 				(field
@@ -8608,7 +8971,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "APS6404L-3SQN-SN")
+				(value "APS6404L-3SQR-SN")
 			)
 			(property
 				(name "Manufacturer")
@@ -8616,7 +8979,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C3028887")
+				(value "C5333729")
 			)
 			(property
 				(name "Sheetname")
@@ -8666,13 +9029,19 @@
 		(comp
 			(ref "C401")
 			(value "0.3p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
+					(name "MPN") "GJM0335C1ER30WB01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C161289")
+				(field
 					(name "Note") "RF C0G, place per NXP layout")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -8683,6 +9052,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GJM0335C1ER30WB01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C161289")
 			)
 			(property
 				(name "Note")
@@ -8726,11 +9107,17 @@
 		(comp
 			(ref "C402")
 			(value "0.3p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "MPN") "GJM0335C1ER30WB01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C161289")
+				(field
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -8741,6 +9128,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GJM0335C1ER30WB01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C161289")
 			)
 			(property
 				(name "Sheetname")
@@ -8780,11 +9179,11 @@
 		(comp
 			(ref "C403")
 			(value "DNP")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -8837,11 +9236,17 @@
 		(comp
 			(ref "C404")
 			(value "10p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "MPN") "GRM0335C1E100JA01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C161370")
+				(field
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -8852,6 +9257,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GRM0335C1E100JA01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C161370")
 			)
 			(property
 				(name "Sheetname")
@@ -8891,11 +9308,11 @@
 		(comp
 			(ref "C405")
 			(value "DNP")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -8952,6 +9369,12 @@
 			(description "Unpolarized capacitor")
 			(fields
 				(field
+					(name "MPN") "GRM0335C1E100JA01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C161370")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
@@ -8963,6 +9386,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GRM0335C1E100JA01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C161370")
 			)
 			(property
 				(name "Sheetname")
@@ -9002,11 +9437,17 @@
 		(comp
 			(ref "C407")
 			(value "1.6p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "MPN") "GJM0335C1E1R6BB01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C161284")
+				(field
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -9017,6 +9458,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GJM0335C1E1R6BB01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C161284")
 			)
 			(property
 				(name "Sheetname")
@@ -9056,11 +9509,17 @@
 		(comp
 			(ref "C408")
 			(value "1.6p")
-			(footprint "Capacitor_SMD:C_0201_0603Metric")
+			(footprint "steering_wheel:C_0201_FRDM")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
+					(name "MPN") "GJM0335C1E1R6BB01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C161284")
+				(field
+					(name "Footprint") "steering_wheel:C_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -9071,6 +9530,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GJM0335C1E1R6BB01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C161284")
 			)
 			(property
 				(name "Sheetname")
@@ -9114,6 +9585,12 @@
 			(description "Unpolarized capacitor")
 			(fields
 				(field
+					(name "MPN") "GRM0335C1E100JA01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C161370")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
@@ -9125,6 +9602,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GRM0335C1E100JA01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C161370")
 			)
 			(property
 				(name "Sheetname")
@@ -9168,6 +9657,12 @@
 			(description "Unpolarized capacitor")
 			(fields
 				(field
+					(name "MPN") "GRM0335C1E101JA01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C76917")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
@@ -9179,6 +9674,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GRM0335C1E101JA01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C76917")
 			)
 			(property
 				(name "Sheetname")
@@ -9222,6 +9729,12 @@
 			(description "Unpolarized capacitor")
 			(fields
 				(field
+					(name "MPN") "GRM0335C1E101JA01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C76917")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
@@ -9233,6 +9746,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GRM0335C1E101JA01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C76917")
 			)
 			(property
 				(name "Sheetname")
@@ -9276,6 +9801,12 @@
 			(description "Unpolarized capacitor")
 			(fields
 				(field
+					(name "MPN") "GRM0335C1E100JA01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C161370")
+				(field
 					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
 				(field
 					(name "Datasheet")
@@ -9287,6 +9818,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GRM0335C1E100JA01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C161370")
 			)
 			(property
 				(name "Sheetname")
@@ -9393,6 +9936,12 @@
 			(description "Unpolarized capacitor")
 			(fields
 				(field
+					(name "MPN") "GJM0335C1E5R6CB01D")
+				(field
+					(name "Manufacturer") "Murata")
+				(field
+					(name "LCSC") "C380634")
+				(field
 					(name "Note") "antenna match (series)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0201_0603Metric")
@@ -9406,6 +9955,18 @@
 				(lib "Device")
 				(part "C")
 				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "GJM0335C1E5R6CB01D")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C380634")
 			)
 			(property
 				(name "Note")
@@ -9511,15 +10072,19 @@
 		)
 		(comp
 			(ref "FL401")
-			(value "DPX165950DT-8085D1")
+			(value "DPX165950DT-8026A1")
 			(footprint "steering_wheel:TDK_DPX165950DT_1608_6T")
 			(datasheet "https://product.tdk.com/en/search/rf/rf/diplexer/")
 			(description "TDK multilayer diplexer 2.4 GHz / 5 GHz, 1.6x0.8 mm (same as FRDM-RW612)")
 			(fields
 				(field
-					(name "MPN") "DPX165950DT-8085D1")
+					(name "MPN") "DPX165950DT-8026A1")
 				(field
 					(name "Manufacturer") "TDK")
+				(field
+					(name "LCSC") "C695163")
+				(field
+					(name "Note") "same terminal map as -8085D1 (2 COM, 4 HB, 6 LB); -8126A1 is swapped")
 				(field
 					(name "Footprint") "steering_wheel:TDK_DPX165950DT_1608_6T")
 				(field
@@ -9534,11 +10099,19 @@
 			)
 			(property
 				(name "MPN")
-				(value "DPX165950DT-8085D1")
+				(value "DPX165950DT-8026A1")
 			)
 			(property
 				(name "Manufacturer")
 				(value "TDK")
+			)
+			(property
+				(name "LCSC")
+				(value "C695163")
+			)
+			(property
+				(name "Note")
+				(value "same terminal map as -8085D1 (2 COM, 4 HB, 6 LB); -8126A1 is swapped")
 			)
 			(property
 				(name "Sheetname")
@@ -9660,7 +10233,7 @@
 		(comp
 			(ref "L401")
 			(value "1.6nH")
-			(footprint "Inductor_SMD:L_0201_0603Metric")
+			(footprint "steering_wheel:L_0201_FRDM")
 			(description "Inductor")
 			(fields
 				(field
@@ -9668,7 +10241,9 @@
 				(field
 					(name "Manufacturer") "Murata")
 				(field
-					(name "Footprint") "Inductor_SMD:L_0201_0603Metric")
+					(name "LCSC") "C162604")
+				(field
+					(name "Footprint") "steering_wheel:L_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -9687,6 +10262,10 @@
 			(property
 				(name "Manufacturer")
 				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C162604")
 			)
 			(property
 				(name "Sheetname")
@@ -9726,7 +10305,7 @@
 		(comp
 			(ref "L402")
 			(value "3.3nH")
-			(footprint "Inductor_SMD:L_0201_0603Metric")
+			(footprint "steering_wheel:L_0201_FRDM")
 			(description "Inductor")
 			(fields
 				(field
@@ -9734,7 +10313,9 @@
 				(field
 					(name "Manufacturer") "Murata")
 				(field
-					(name "Footprint") "Inductor_SMD:L_0201_0603Metric")
+					(name "LCSC") "C98045")
+				(field
+					(name "Footprint") "steering_wheel:L_0201_FRDM")
 				(field
 					(name "Datasheet")
 				)
@@ -9753,6 +10334,10 @@
 			(property
 				(name "Manufacturer")
 				(value "Murata")
+			)
+			(property
+				(name "LCSC")
+				(value "C98045")
 			)
 			(property
 				(name "Sheetname")
@@ -10647,12 +11232,12 @@
 		)
 		(comp
 			(ref "C513")
-			(value "100n")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(value "10u 10V")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -10701,12 +11286,12 @@
 		)
 		(comp
 			(ref "C514")
-			(value "10u 10V")
-			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(value "10n")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(description "Unpolarized capacitor")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -11132,60 +11717,6 @@
 			)
 		)
 		(comp
-			(ref "C522")
-			(value "10n")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
-			(description "Unpolarized capacitor")
-			(fields
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Unpolarized capacitor")
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "Sheetname")
-				(value "hmi")
-			)
-			(property
-				(name "Sheetfile")
-				(value "hmi.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/hmi/")
-				(tstamps "/8b6ca602-78cf-5e37-a8ee-c9db81adc8a8/")
-			)
-			(tstamps "40ebecf9-bd9c-53b6-979c-6f3f3bdd09ac")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "F501")
 			(value "0.2A")
 			(footprint "Fuse:Fuse_1206_3216Metric")
@@ -11208,7 +11739,7 @@
 					(name "Description") "Resettable fuse, polymeric positive temperature coefficient")
 			)
 			(libsource
-				(lib "Device")
+				(lib "steering_wheel")
 				(part "Polyfuse")
 				(description "Resettable fuse, polymeric positive temperature coefficient")
 			)
@@ -11242,7 +11773,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "*polyfuse* *PTC*")
+				(value "*polyfuse* *PTC* Fuse*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11266,19 +11797,19 @@
 		(comp
 			(ref "J501")
 			(value "LCD_MSP4031")
-			(footprint "Connector_JST:JST_PH_B14B-PH-K_1x14_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM14B-GHS-TBT_1x14-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x14, script generated")
 			(fields
 				(field
-					(name "MPN") "B14B-PH-K-S(LF)(SN)")
+					(name "MPN") "BM14B-GHS-TBT(LF)(SN)")
 				(field
 					(name "Manufacturer") "JST")
 				(field
-					(name "LCSC") "C158024")
+					(name "LCSC") "C265384")
 				(field
 					(name "Note") "1 VCC 2 GND 3 CS 4 RST 5 DC 6 MOSI 7 SCK 8 LED 9 MISO 10 SCL 11 CTP_RST 12 SDA 13 INT 14 SD_CS (1:1 cable to the MSP4031 header)")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B14B-PH-K_1x14_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM14B-GHS-TBT_1x14-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11286,13 +11817,13 @@
 					(name "Description") "Generic connector, single row, 01x14, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x14_Pin")
 				(description "Generic connector, single row, 01x14, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B14B-PH-K-S(LF)(SN)")
+				(value "BM14B-GHS-TBT(LF)(SN)")
 			)
 			(property
 				(name "Manufacturer")
@@ -11300,7 +11831,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C158024")
+				(value "C265384")
 			)
 			(property
 				(name "Note")
@@ -11320,7 +11851,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11380,17 +11911,19 @@
 		(comp
 			(ref "J502")
 			(value "NEOPIXEL")
-			(footprint "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM03B-GHS-TBT_1x03-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x03, script generated")
 			(fields
 				(field
-					(name "MPN") "B3B-XH-A")
+					(name "MPN") "BM03B-GHS-TBT(LF)(SN)")
 				(field
 					(name "Manufacturer") "JST")
 				(field
-					(name "Note") "1=+5V 2=DIN 3=GND")
+					(name "LCSC") "C161691")
 				(field
-					(name "Footprint") "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical")
+					(name "Note") "1=+5V 2=DIN 3=GND. GH is 1 A/contact; 9x WS2812B draw 0.55 A (55 % of rating). NOTE: that caps the strip at about 16 LEDs -- go back to XH (3 A) to grow it.")
+				(field
+					(name "Footprint") "Connector_JST:JST_GH_BM03B-GHS-TBT_1x03-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11398,21 +11931,25 @@
 					(name "Description") "Generic connector, single row, 01x03, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x03_Pin")
 				(description "Generic connector, single row, 01x03, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B3B-XH-A")
+				(value "BM03B-GHS-TBT(LF)(SN)")
 			)
 			(property
 				(name "Manufacturer")
 				(value "JST")
 			)
 			(property
+				(name "LCSC")
+				(value "C161691")
+			)
+			(property
 				(name "Note")
-				(value "1=+5V 2=DIN 3=GND")
+				(value "1=+5V 2=DIN 3=GND. GH is 1 A/contact; 9x WS2812B draw 0.55 A (55 % of rating). NOTE: that caps the strip at about 16 LEDs -- go back to XH (3 A) to grow it.")
 			)
 			(property
 				(name "Sheetname")
@@ -11428,7 +11965,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11455,19 +11992,19 @@
 		(comp
 			(ref "J503")
 			(value "ENC1")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=A 2=B 3=SW 4=GND (EC11 common C and switch return both to GND)")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11475,21 +12012,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -11509,7 +12046,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11539,19 +12076,19 @@
 		(comp
 			(ref "J504")
 			(value "ENC2")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=A 2=B 3=SW 4=GND (EC11 common C and switch return both to GND)")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11559,21 +12096,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -11593,7 +12130,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11623,19 +12160,19 @@
 		(comp
 			(ref "J505")
 			(value "BTN1")
-			(footprint "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x02, script generated")
 			(fields
 				(field
-					(name "MPN") "B2B-PH-K-S(LF)(SN)")
+					(name "MPN") "BM02B-GHS-TBT(LF)(SN)")
 				(field
 					(name "Manufacturer") "JST")
 				(field
-					(name "LCSC") "C131337")
+					(name "LCSC") "C161690")
 				(field
 					(name "Note") "1=switch 2=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11643,13 +12180,13 @@
 					(name "Description") "Generic connector, single row, 01x02, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x02_Pin")
 				(description "Generic connector, single row, 01x02, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B2B-PH-K-S(LF)(SN)")
+				(value "BM02B-GHS-TBT(LF)(SN)")
 			)
 			(property
 				(name "Manufacturer")
@@ -11657,7 +12194,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C131337")
+				(value "C161690")
 			)
 			(property
 				(name "Note")
@@ -11677,7 +12214,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11700,20 +12237,20 @@
 		)
 		(comp
 			(ref "J506")
-			(value "BTN2")
-			(footprint "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
+			(value "POWER")
+			(footprint "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x02, script generated")
 			(fields
 				(field
-					(name "MPN") "B2B-PH-K-S(LF)(SN)")
+					(name "MPN") "BM02B-GHS-TBT(LF)(SN)")
 				(field
 					(name "Manufacturer") "JST")
 				(field
-					(name "LCSC") "C131337")
+					(name "LCSC") "C161690")
 				(field
-					(name "Note") "1=switch 2=GND")
+					(name "Note") "1=momentary switch to GND (power on), 2=GND. Press to start; firmware then holds PWR_HOLD. NOT a latching switch -- a latching one would hold the rail up and defeat firmware power-off.")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11721,13 +12258,13 @@
 					(name "Description") "Generic connector, single row, 01x02, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x02_Pin")
 				(description "Generic connector, single row, 01x02, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B2B-PH-K-S(LF)(SN)")
+				(value "BM02B-GHS-TBT(LF)(SN)")
 			)
 			(property
 				(name "Manufacturer")
@@ -11735,11 +12272,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C131337")
+				(value "C161690")
 			)
 			(property
 				(name "Note")
-				(value "1=switch 2=GND")
+				(value "1=momentary switch to GND (power on), 2=GND. Press to start; firmware then holds PWR_HOLD. NOT a latching switch -- a latching one would hold the rail up and defeat firmware power-off.")
 			)
 			(property
 				(name "Sheetname")
@@ -11755,7 +12292,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11779,19 +12316,19 @@
 		(comp
 			(ref "J507")
 			(value "ABTN1")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=VCC 2=in 3=out 4=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11799,21 +12336,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -11833,7 +12370,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11863,19 +12400,19 @@
 		(comp
 			(ref "J508")
 			(value "ABTN2")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=VCC 2=in 3=out 4=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11883,21 +12420,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -11917,7 +12454,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -11947,19 +12484,19 @@
 		(comp
 			(ref "J509")
 			(value "ABTN3")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=VCC 2=in 3=out 4=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -11967,21 +12504,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -12001,7 +12538,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -12031,19 +12568,19 @@
 		(comp
 			(ref "J510")
 			(value "ABTN4")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=VCC 2=in 3=out 4=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -12051,21 +12588,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -12085,7 +12622,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -12115,19 +12652,19 @@
 		(comp
 			(ref "J511")
 			(value "ABTN5")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=VCC 2=in 3=out 4=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -12135,21 +12672,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -12169,7 +12706,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -12199,19 +12736,19 @@
 		(comp
 			(ref "J512")
 			(value "ABTN6")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=VCC 2=in 3=out 4=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -12219,21 +12756,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -12253,7 +12790,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -12283,19 +12820,19 @@
 		(comp
 			(ref "J513")
 			(value "ABTN7")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=VCC 2=in 3=out 4=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -12303,21 +12840,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -12337,7 +12874,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -12367,19 +12904,19 @@
 		(comp
 			(ref "J514")
 			(value "ABTN8")
-			(footprint "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+			(footprint "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 			(description "Generic connector, single row, 01x04, script generated")
 			(fields
 				(field
-					(name "MPN") "B4B-PH-K-S(LF)(SN)")
+					(name "MPN") "WAFER-GH1.25-4PLB")
 				(field
-					(name "Manufacturer") "JST")
+					(name "Manufacturer") "XUNPU")
 				(field
-					(name "LCSC") "C131334")
+					(name "LCSC") "C3029370")
 				(field
 					(name "Note") "1=VCC 2=in 3=out 4=GND")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_GH_BM04B-GHS-TBT_1x04-1MP_P1.25mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -12387,21 +12924,21 @@
 					(name "Description") "Generic connector, single row, 01x04, script generated")
 			)
 			(libsource
-				(lib "Connector")
+				(lib "steering_wheel")
 				(part "Conn_01x04_Pin")
 				(description "Generic connector, single row, 01x04, script generated")
 			)
 			(property
 				(name "MPN")
-				(value "B4B-PH-K-S(LF)(SN)")
+				(value "WAFER-GH1.25-4PLB")
 			)
 			(property
 				(name "Manufacturer")
-				(value "JST")
+				(value "XUNPU")
 			)
 			(property
 				(name "LCSC")
-				(value "C131334")
+				(value "C3029370")
 			)
 			(property
 				(name "Note")
@@ -12421,7 +12958,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Connector*:*_1x??_*")
+				(value "Connector*:*_1x??_* Connector*:*_1x??-1MP_*")
 			)
 			(sheetpath
 				(names "/hmi/")
@@ -12455,7 +12992,7 @@
 			(description "Generic connector, single row, 01x06, script generated")
 			(fields
 				(field
-					(name "Note") "1=3V3 2=GND 3=PM_SDA 4=PM_SCL 5=GPIO20 6=GPIO21")
+					(name "Note") "1=3V3 2=GND 3=PM_SDA 4=PM_SCL 5=GPIO54 (EXP_GPIO20) 6=GPIO53 (EXP_GPIO21)")
 				(field
 					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical")
 				(field
@@ -12471,7 +13008,7 @@
 			)
 			(property
 				(name "Note")
-				(value "1=3V3 2=GND 3=PM_SDA 4=PM_SCL 5=GPIO20 6=GPIO21")
+				(value "1=3V3 2=GND 3=PM_SDA 4=PM_SCL 5=GPIO54 (EXP_GPIO20) 6=GPIO53 (EXP_GPIO21)")
 			)
 			(property
 				(name "Sheetname")
@@ -13958,6 +14495,8 @@
 			(description "Resistor")
 			(fields
 				(field
+					(name "Note") "~INT is open drain")
+				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
 					(name "Datasheet")
@@ -13969,6 +14508,10 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
+			)
+			(property
+				(name "Note")
+				(value "~INT is open drain")
 			)
 			(property
 				(name "Sheetname")
@@ -14007,10 +14550,12 @@
 		)
 		(comp
 			(ref "R528")
-			(value "1k")
+			(value "100")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor")
 			(fields
+				(field
+					(name "Note") "limits current into a shorted cable")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -14023,6 +14568,10 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
+			)
+			(property
+				(name "Note")
+				(value "limits current into a shorted cable")
 			)
 			(property
 				(name "Sheetname")
@@ -14061,12 +14610,10 @@
 		)
 		(comp
 			(ref "R529")
-			(value "10k")
+			(value "1k")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "Resistor")
 			(fields
-				(field
-					(name "Note") "~INT is open drain")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
@@ -14079,10 +14626,6 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
-			)
-			(property
-				(name "Note")
-				(value "~INT is open drain")
 			)
 			(property
 				(name "Sheetname")
@@ -14918,120 +15461,6 @@
 			)
 		)
 		(comp
-			(ref "R544")
-			(value "100")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
-			(description "Resistor")
-			(fields
-				(field
-					(name "Note") "limits current into a shorted cable")
-				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Resistor")
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Note")
-				(value "limits current into a shorted cable")
-			)
-			(property
-				(name "Sheetname")
-				(value "hmi")
-			)
-			(property
-				(name "Sheetfile")
-				(value "hmi.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/hmi/")
-				(tstamps "/8b6ca602-78cf-5e37-a8ee-c9db81adc8a8/")
-			)
-			(tstamps "0c5a871e-c885-589c-85a6-87918f591aea")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R545")
-			(value "1k")
-			(footprint "Resistor_SMD:R_0402_1005Metric")
-			(description "Resistor")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Resistor")
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "hmi")
-			)
-			(property
-				(name "Sheetfile")
-				(value "hmi.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/hmi/")
-				(tstamps "/8b6ca602-78cf-5e37-a8ee-c9db81adc8a8/")
-			)
-			(tstamps "bd34b85d-a689-5aff-bd2d-7869bb440685")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "U501")
 			(value "SN74AHCT1G125DBVR")
 			(footprint "Package_TO_SOT_SMD:SOT-23-5")
@@ -15248,123 +15677,6 @@
 	(libparts
 		(libpart
 			(lib "Connector")
-			(part "Conn_01x02_Pin")
-			(description "Generic connector, single row, 01x02, script generated")
-			(footprints
-				(fp "Connector*:*_1x??_*")
-			)
-			(fields
-				(field
-					(name "Reference") "J")
-				(field
-					(name "Value") "Conn_01x02_Pin")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Generic connector, single row, 01x02, script generated")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "Pin_1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "Pin_2")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector")
-			(part "Conn_01x03_Pin")
-			(description "Generic connector, single row, 01x03, script generated")
-			(footprints
-				(fp "Connector*:*_1x??_*")
-			)
-			(fields
-				(field
-					(name "Reference") "J")
-				(field
-					(name "Value") "Conn_01x03_Pin")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Generic connector, single row, 01x03, script generated")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "Pin_1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "Pin_2")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "Pin_3")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector")
-			(part "Conn_01x04_Pin")
-			(description "Generic connector, single row, 01x04, script generated")
-			(footprints
-				(fp "Connector*:*_1x??_*")
-			)
-			(fields
-				(field
-					(name "Reference") "J")
-				(field
-					(name "Value") "Conn_01x04_Pin")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Generic connector, single row, 01x04, script generated")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "Pin_1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "Pin_2")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "Pin_3")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "Pin_4")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector")
 			(part "Conn_01x06_Pin")
 			(description "Generic connector, single row, 01x06, script generated")
 			(footprints
@@ -15413,100 +15725,6 @@
 				(pin
 					(num "6")
 					(name "Pin_6")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector")
-			(part "Conn_01x14_Pin")
-			(description "Generic connector, single row, 01x14, script generated")
-			(footprints
-				(fp "Connector*:*_1x??_*")
-			)
-			(fields
-				(field
-					(name "Reference") "J")
-				(field
-					(name "Value") "Conn_01x14_Pin")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Generic connector, single row, 01x14, script generated")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "Pin_1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "Pin_2")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "Pin_3")
-					(type "passive")
-				)
-				(pin
-					(num "4")
-					(name "Pin_4")
-					(type "passive")
-				)
-				(pin
-					(num "5")
-					(name "Pin_5")
-					(type "passive")
-				)
-				(pin
-					(num "6")
-					(name "Pin_6")
-					(type "passive")
-				)
-				(pin
-					(num "7")
-					(name "Pin_7")
-					(type "passive")
-				)
-				(pin
-					(num "8")
-					(name "Pin_8")
-					(type "passive")
-				)
-				(pin
-					(num "9")
-					(name "Pin_9")
-					(type "passive")
-				)
-				(pin
-					(num "10")
-					(name "Pin_10")
-					(type "passive")
-				)
-				(pin
-					(num "11")
-					(name "Pin_11")
-					(type "passive")
-				)
-				(pin
-					(num "12")
-					(name "Pin_12")
-					(type "passive")
-				)
-				(pin
-					(num "13")
-					(name "Pin_13")
-					(type "passive")
-				)
-				(pin
-					(num "14")
-					(name "Pin_14")
 					(type "passive")
 				)
 			)
@@ -15993,41 +16211,6 @@
 		)
 		(libpart
 			(lib "Device")
-			(part "Polyfuse")
-			(description "Resettable fuse, polymeric positive temperature coefficient")
-			(footprints
-				(fp "*polyfuse*")
-				(fp "*PTC*")
-			)
-			(fields
-				(field
-					(name "Reference") "F")
-				(field
-					(name "Value") "Polyfuse")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Resettable fuse, polymeric positive temperature coefficient")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Device")
 			(part "R")
 			(description "Resistor")
 			(footprints
@@ -16205,6 +16388,42 @@
 		)
 		(libpart
 			(lib "Transistor_FET")
+			(part "Q_NMOS_GSD")
+			(description "N-MOSFET transistor, gate/source/drain")
+			(fields
+				(field
+					(name "Reference") "Q")
+				(field
+					(name "Value") "Q_NMOS_GSD")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "N-MOSFET transistor, gate/source/drain")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "D")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Transistor_FET")
 			(part "Q_PMOS_GSD")
 			(description "P-MOSFET transistor, gate/source/drain")
 			(fields
@@ -16346,20 +16565,20 @@
 		)
 		(libpart
 			(lib "steering_wheel")
-			(part "BQ24074RGT")
-			(description "1.5 A single-cell Li-ion charger with dynamic power-path management, VQFN-16")
-			(docs "https://www.ti.com/lit/ds/symlink/bq24074.pdf")
+			(part "BQ24073RGT")
+			(description "1.5 A single-cell Li-ion charger with dynamic power-path management, 4.4 V OUT, VQFN-16 (BQ24074 pin-compatible sibling: pin 15 is TD instead of ITERM)")
+			(docs "https://www.ti.com/lit/ds/symlink/bq24073.pdf")
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "BQ24074RGT")
+					(name "Value") "BQ24073RGT")
 				(field
 					(name "Footprint") "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm")
 				(field
-					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/bq24074.pdf")
+					(name "Datasheet") "https://www.ti.com/lit/ds/symlink/bq24073.pdf")
 				(field
-					(name "Description") "1.5 A single-cell Li-ion charger with dynamic power-path management, VQFN-16")
+					(name "Description") "1.5 A single-cell Li-ion charger with dynamic power-path management, 4.4 V OUT, VQFN-16 (BQ24074 pin-compatible sibling: pin 15 is TD instead of ITERM)")
 			)
 			(pins
 				(pin
@@ -16434,8 +16653,8 @@
 				)
 				(pin
 					(num "15")
-					(name "ITERM")
-					(type "passive")
+					(name "TD")
+					(type "input")
 				)
 				(pin
 					(num "16")
@@ -16446,6 +16665,221 @@
 					(num "17")
 					(name "VSS")
 					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "steering_wheel")
+			(part "Conn_01x02_Pin")
+			(description "Generic connector, single row, 01x02, script generated")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+				(fp "Connector*:*_1x??-1MP_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x02_Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x02, script generated")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "steering_wheel")
+			(part "Conn_01x03_Pin")
+			(description "Generic connector, single row, 01x03, script generated")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+				(fp "Connector*:*_1x??-1MP_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x03_Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x03, script generated")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "Pin_3")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "steering_wheel")
+			(part "Conn_01x04_Pin")
+			(description "Generic connector, single row, 01x04, script generated")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+				(fp "Connector*:*_1x??-1MP_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x04_Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x04, script generated")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "Pin_3")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "Pin_4")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "steering_wheel")
+			(part "Conn_01x14_Pin")
+			(description "Generic connector, single row, 01x14, script generated")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+				(fp "Connector*:*_1x??-1MP_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x14_Pin")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x14, script generated")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "Pin_3")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "Pin_4")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "Pin_5")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "Pin_6")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "Pin_7")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "Pin_8")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "Pin_9")
+					(type "passive")
+				)
+				(pin
+					(num "10")
+					(name "Pin_10")
+					(type "passive")
+				)
+				(pin
+					(num "11")
+					(name "Pin_11")
+					(type "passive")
+				)
+				(pin
+					(num "12")
+					(name "Pin_12")
+					(type "passive")
+				)
+				(pin
+					(num "13")
+					(name "Pin_13")
+					(type "passive")
+				)
+				(pin
+					(num "14")
+					(name "Pin_14")
+					(type "passive")
 				)
 			)
 		)
@@ -16670,6 +17104,42 @@
 				(pin
 					(num "9")
 					(name "EP")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "steering_wheel")
+			(part "Polyfuse")
+			(description "Resettable fuse, polymeric positive temperature coefficient")
+			(footprints
+				(fp "*polyfuse*")
+				(fp "*PTC*")
+				(fp "Fuse*")
+			)
+			(fields
+				(field
+					(name "Reference") "F")
+				(field
+					(name "Value") "Polyfuse")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resettable fuse, polymeric positive temperature coefficient")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
 					(type "passive")
 				)
 			)
@@ -17509,42 +17979,6 @@
 		)
 		(libpart
 			(lib "steering_wheel")
-			(part "SW_SPDT")
-			(description "Switch, single pole double throw (pin 2 = common)")
-			(fields
-				(field
-					(name "Reference") "SW")
-				(field
-					(name "Value") "SW_SPDT")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Switch, single pole double throw (pin 2 = common)")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "A")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "B")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "C")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "steering_wheel")
 			(part "TPS61023")
 			(description "Synchronous boost converter, 3.7 A valley limit, true output disconnect, SOT-563")
 			(docs "https://www.ti.com/lit/ds/symlink/tps61023.pdf")
@@ -18108,7 +18542,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C513")
+				(ref "C512")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18157,6 +18591,11 @@
 			)
 			(node
 				(ref "R118")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R125")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18252,11 +18691,6 @@
 			)
 			(node
 				(ref "R527")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R529")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18439,7 +18873,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R530")
+				(ref "R528")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18449,7 +18883,7 @@
 			(name "/hmi/ABTN1_IN_X")
 			(class "Default")
 			(node
-				(ref "R530")
+				(ref "R528")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18471,7 +18905,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R531")
+				(ref "R529")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18481,12 +18915,12 @@
 			(name "/hmi/ABTN1_OUT_X")
 			(class "Default")
 			(node
-				(ref "C515")
+				(ref "C514")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R531")
+				(ref "R529")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18508,7 +18942,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R532")
+				(ref "R530")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18518,7 +18952,7 @@
 			(name "/hmi/ABTN2_IN_X")
 			(class "Default")
 			(node
-				(ref "R532")
+				(ref "R530")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18540,7 +18974,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R533")
+				(ref "R531")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18550,12 +18984,12 @@
 			(name "/hmi/ABTN2_OUT_X")
 			(class "Default")
 			(node
-				(ref "C516")
+				(ref "C515")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R533")
+				(ref "R531")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18577,7 +19011,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R534")
+				(ref "R532")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18587,7 +19021,7 @@
 			(name "/hmi/ABTN3_IN_X")
 			(class "Default")
 			(node
-				(ref "R534")
+				(ref "R532")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18609,7 +19043,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R535")
+				(ref "R533")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18619,12 +19053,12 @@
 			(name "/hmi/ABTN3_OUT_X")
 			(class "Default")
 			(node
-				(ref "C517")
+				(ref "C516")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R535")
+				(ref "R533")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18646,7 +19080,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R536")
+				(ref "R534")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18656,7 +19090,7 @@
 			(name "/hmi/ABTN4_IN_X")
 			(class "Default")
 			(node
-				(ref "R536")
+				(ref "R534")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18678,7 +19112,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R537")
+				(ref "R535")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18688,12 +19122,12 @@
 			(name "/hmi/ABTN4_OUT_X")
 			(class "Default")
 			(node
-				(ref "C518")
+				(ref "C517")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R537")
+				(ref "R535")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18715,7 +19149,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R538")
+				(ref "R536")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18725,7 +19159,7 @@
 			(name "/hmi/ABTN5_IN_X")
 			(class "Default")
 			(node
-				(ref "R538")
+				(ref "R536")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18747,7 +19181,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R539")
+				(ref "R537")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18757,12 +19191,12 @@
 			(name "/hmi/ABTN5_OUT_X")
 			(class "Default")
 			(node
-				(ref "C519")
+				(ref "C518")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R539")
+				(ref "R537")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18784,7 +19218,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R540")
+				(ref "R538")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18794,7 +19228,7 @@
 			(name "/hmi/ABTN6_IN_X")
 			(class "Default")
 			(node
-				(ref "R540")
+				(ref "R538")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18816,7 +19250,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R541")
+				(ref "R539")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18826,12 +19260,12 @@
 			(name "/hmi/ABTN6_OUT_X")
 			(class "Default")
 			(node
-				(ref "C520")
+				(ref "C519")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R541")
+				(ref "R539")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18853,7 +19287,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R542")
+				(ref "R540")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18863,7 +19297,7 @@
 			(name "/hmi/ABTN7_IN_X")
 			(class "Default")
 			(node
-				(ref "R542")
+				(ref "R540")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18885,7 +19319,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R543")
+				(ref "R541")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18895,12 +19329,12 @@
 			(name "/hmi/ABTN7_OUT_X")
 			(class "Default")
 			(node
-				(ref "C521")
+				(ref "C520")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R543")
+				(ref "R541")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18922,7 +19356,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R544")
+				(ref "R542")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -18932,7 +19366,7 @@
 			(name "/hmi/ABTN8_IN_X")
 			(class "Default")
 			(node
-				(ref "R544")
+				(ref "R542")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18954,7 +19388,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R545")
+				(ref "R543")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -18964,12 +19398,12 @@
 			(name "/hmi/ABTN8_OUT_X")
 			(class "Default")
 			(node
-				(ref "C522")
+				(ref "C521")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R545")
+				(ref "R543")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -19003,27 +19437,6 @@
 		)
 		(net
 			(code "37")
-			(name "/hmi/BTN2_RAW")
-			(class "Default")
-			(node
-				(ref "J506")
-				(pin "1")
-				(pinfunction "Pin_1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R527")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R528")
-				(pin "1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "38")
 			(name "/hmi/ENC1_A_RAW")
 			(class "Default")
 			(node
@@ -19044,7 +19457,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "38")
 			(name "/hmi/ENC1_B_RAW")
 			(class "Default")
 			(node
@@ -19065,7 +19478,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "39")
 			(name "/hmi/ENC1_SW_RAW")
 			(class "Default")
 			(node
@@ -19086,7 +19499,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "40")
 			(name "/hmi/ENC2_A_RAW")
 			(class "Default")
 			(node
@@ -19107,7 +19520,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "41")
 			(name "/hmi/ENC2_B_RAW")
 			(class "Default")
 			(node
@@ -19128,7 +19541,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "42")
 			(name "/hmi/ENC2_SW_RAW")
 			(class "Default")
 			(node
@@ -19149,7 +19562,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "43")
 			(name "/hmi/LCD_BL")
 			(class "Default")
 			(node
@@ -19170,7 +19583,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "44")
 			(name "/hmi/LCD_MOSI_R")
 			(class "Default")
 			(node
@@ -19186,7 +19599,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "45")
 			(name "/hmi/LCD_SCK_R")
 			(class "Default")
 			(node
@@ -19202,7 +19615,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "46")
 			(name "/hmi/NEO_DIN")
 			(class "Default")
 			(node
@@ -19218,7 +19631,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "47")
 			(name "/hmi/NEO_DOUT")
 			(class "Default")
 			(node
@@ -19234,11 +19647,11 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "48")
 			(name "/hmi/VCC_BTN")
 			(class "Power")
 			(node
-				(ref "C514")
+				(ref "C513")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -19297,7 +19710,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "49")
 			(name "/mcu_core/AVDD18_J15")
 			(class "CorePower")
 			(node
@@ -19323,7 +19736,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "50")
 			(name "/mcu_core/BUCK11_SW")
 			(class "CorePower")
 			(node
@@ -19340,7 +19753,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "51")
 			(name "/mcu_core/BUCK18_SW")
 			(class "CorePower")
 			(node
@@ -19357,7 +19770,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "52")
 			(name "/mcu_core/ISENSE")
 			(class "Default")
 			(node
@@ -19373,7 +19786,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "53")
 			(name "/mcu_core/ISP_N")
 			(class "Default")
 			(node
@@ -19395,7 +19808,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "54")
 			(name "/mcu_core/RESET_N")
 			(class "Default")
 			(node
@@ -19428,7 +19841,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "55")
 			(name "/mcu_core/XTAL40_IN")
 			(class "Default")
 			(node
@@ -19445,7 +19858,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "56")
 			(name "/mcu_core/XTAL40_OUT")
 			(class "Default")
 			(node
@@ -19462,7 +19875,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "57")
 			(name "/mcu_io/FLASH_CLK")
 			(class "Default")
 			(node
@@ -19479,7 +19892,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "58")
 			(name "/mcu_io/FLASH_CS_N")
 			(class "Default")
 			(node
@@ -19501,7 +19914,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "59")
 			(name "/mcu_io/FLASH_IO0")
 			(class "Default")
 			(node
@@ -19518,7 +19931,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "60")
 			(name "/mcu_io/FLASH_IO1")
 			(class "Default")
 			(node
@@ -19535,7 +19948,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "61")
 			(name "/mcu_io/FLASH_IO2")
 			(class "Default")
 			(node
@@ -19557,7 +19970,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "62")
 			(name "/mcu_io/FLASH_IO3")
 			(class "Default")
 			(node
@@ -19579,7 +19992,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "63")
 			(name "/mcu_io/FLASH_RST_N")
 			(class "Default")
 			(node
@@ -19595,7 +20008,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "64")
 			(name "/mcu_io/LED_USER_K")
 			(class "Default")
 			(node
@@ -19611,7 +20024,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "65")
 			(name "/mcu_io/LED_USER_N")
 			(class "Default")
 			(node
@@ -19627,7 +20040,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "66")
 			(name "/mcu_io/PSRAM_CLK")
 			(class "Default")
 			(node
@@ -19644,7 +20057,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "67")
 			(name "/mcu_io/PSRAM_CS_N")
 			(class "Default")
 			(node
@@ -19666,7 +20079,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "68")
 			(name "/mcu_io/PSRAM_IO0")
 			(class "Default")
 			(node
@@ -19683,7 +20096,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "69")
 			(name "/mcu_io/PSRAM_IO1")
 			(class "Default")
 			(node
@@ -19700,7 +20113,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "70")
 			(name "/mcu_io/PSRAM_IO2")
 			(class "Default")
 			(node
@@ -19717,7 +20130,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "71")
 			(name "/mcu_io/PSRAM_IO3")
 			(class "Default")
 			(node
@@ -19734,7 +20147,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "72")
 			(name "/power/BAT_N")
 			(class "Power")
 			(node
@@ -19768,7 +20181,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "73")
 			(name "/power/BAT_TS")
 			(class "Default")
 			(node
@@ -19790,7 +20203,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "74")
 			(name "/power/BB_L1")
 			(class "Power")
 			(node
@@ -19807,7 +20220,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "75")
 			(name "/power/BB_L2")
 			(class "Power")
 			(node
@@ -19824,7 +20237,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "76")
 			(name "/power/BB_VINA")
 			(class "Default")
 			(node
@@ -19845,7 +20258,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "77")
 			(name "/power/BST_FB")
 			(class "Default")
 			(node
@@ -19866,7 +20279,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "78")
 			(name "/power/BST_SW")
 			(class "Power")
 			(node
@@ -19883,7 +20296,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "79")
 			(name "/power/CC1")
 			(class "Default")
 			(node
@@ -19899,7 +20312,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "80")
 			(name "/power/CC2")
 			(class "Default")
 			(node
@@ -19915,7 +20328,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "81")
 			(name "/power/CHG_ILIM")
 			(class "Default")
 			(node
@@ -19931,7 +20344,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "82")
 			(name "/power/CHG_ISET")
 			(class "Default")
 			(node
@@ -19947,7 +20360,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "83")
 			(name "/power/CHG_PG_N")
 			(class "Default")
 			(node
@@ -19969,7 +20382,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "84")
 			(name "/power/CHG_STAT_N")
 			(class "Default")
 			(node
@@ -19991,7 +20404,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "85")
 			(name "/power/CHG_TMR")
 			(class "Default")
 			(node
@@ -20007,7 +20420,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "86")
 			(name "/power/LED_CHG_A")
 			(class "Default")
 			(node
@@ -20023,7 +20436,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "87")
 			(name "/power/LED_PG_A")
 			(class "Default")
 			(node
@@ -20039,7 +20452,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "88")
 			(name "/power/PROT_CS")
 			(class "Default")
 			(node
@@ -20052,6 +20465,23 @@
 				(pin "2")
 				(pinfunction "CS_2")
 				(pintype "input")
+			)
+		)
+		(net
+			(code "89")
+			(name "/power/PROT_D12")
+			(class "Default")
+			(node
+				(ref "Q101")
+				(pin "1")
+				(pinfunction "D12_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q101")
+				(pin "8")
+				(pinfunction "D12_8")
+				(pintype "passive")
 			)
 		)
 		(net
@@ -20111,28 +20541,6 @@
 		)
 		(net
 			(code "93")
-			(name "/power/PWR_SW_G")
-			(class "Default")
-			(node
-				(ref "Q102")
-				(pin "1")
-				(pinfunction "G_1")
-				(pintype "input")
-			)
-			(node
-				(ref "R119")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "SW101")
-				(pin "2")
-				(pinfunction "B_2")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "94")
 			(name "/rf/ANT_COM")
 			(class "RF")
 			(node
@@ -20153,7 +20561,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "94")
 			(name "/rf/ANT_FEED")
 			(class "RF")
 			(node
@@ -20180,7 +20588,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "95")
 			(name "/rf/BLE_FLT")
 			(class "RF")
 			(node
@@ -20201,7 +20609,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "96")
 			(name "/rf/BLE_SOC")
 			(class "RF")
 			(node
@@ -20223,7 +20631,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "97")
 			(name "/rf/DPX_LB")
 			(class "RF")
 			(node
@@ -20239,7 +20647,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "98")
 			(name "/rf/RF2G_FLT")
 			(class "RF")
 			(node
@@ -20259,7 +20667,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "99")
 			(name "/rf/RF2G_SOC")
 			(class "RF")
 			(node
@@ -20280,7 +20688,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "100")
 			(name "/rf/RF5G_FLT")
 			(class "RF")
 			(node
@@ -20302,7 +20710,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "101")
 			(name "/rf/RF5G_SOC")
 			(class "RF")
 			(node
@@ -20324,7 +20732,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "102")
 			(name "/rf/RFSW_IN")
 			(class "RF")
 			(node
@@ -20340,7 +20748,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "103")
 			(name "/rf/RFSW_OUT1")
 			(class "RF")
 			(node
@@ -20356,7 +20764,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "104")
 			(name "/rf/RFSW_OUT2")
 			(class "RF")
 			(node
@@ -20372,7 +20780,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "105")
 			(name "/rf/RF_CTL0")
 			(class "Default")
 			(node
@@ -20394,7 +20802,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "106")
 			(name "/rf/RF_CTL1")
 			(class "Default")
 			(node
@@ -20416,7 +20824,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "107")
 			(name "/rf/RF_CTL2_STRAP")
 			(class "Default")
 			(node
@@ -20432,7 +20840,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "108")
 			(name "BOOST_EN")
 			(class "Default")
 			(node
@@ -20454,7 +20862,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "109")
 			(name "BTN1_N")
 			(class "Default")
 			(node
@@ -20469,38 +20877,17 @@
 			)
 			(node
 				(ref "U201")
-				(pin "M2")
-				(pinfunction "GPIO_11_M2")
+				(pin "B14")
+				(pinfunction "GPIO_62_B14")
 				(pintype "bidirectional")
 			)
 		)
 		(net
-			(code "111")
-			(name "BTN2_N")
-			(class "Default")
-			(node
-				(ref "C512")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R528")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "U201")
-				(pin "E7")
-				(pinfunction "GPIO_25_E7")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "112")
+			(code "110")
 			(name "BTN_INT_N")
 			(class "Default")
 			(node
-				(ref "R529")
+				(ref "R527")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -20518,7 +20905,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "111")
 			(name "CTP_INT_N")
 			(class "Default")
 			(node
@@ -20540,7 +20927,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "112")
 			(name "CTP_RST_N")
 			(class "Default")
 			(node
@@ -20562,7 +20949,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "113")
 			(name "CTP_SCL")
 			(class "Default")
 			(node
@@ -20584,7 +20971,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "114")
 			(name "CTP_SDA")
 			(class "Default")
 			(node
@@ -20606,7 +20993,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "115")
 			(name "ENC1_A")
 			(class "Default")
 			(node
@@ -20627,7 +21014,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "116")
 			(name "ENC1_B")
 			(class "Default")
 			(node
@@ -20648,7 +21035,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "117")
 			(name "ENC1_SW")
 			(class "Default")
 			(node
@@ -20663,13 +21050,13 @@
 			)
 			(node
 				(ref "U201")
-				(pin "F8")
-				(pinfunction "GPIO_4_F8")
+				(pin "H12")
+				(pinfunction "GPIO_43_H12")
 				(pintype "bidirectional")
 			)
 		)
 		(net
-			(code "120")
+			(code "118")
 			(name "ENC2_A")
 			(class "Default")
 			(node
@@ -20690,7 +21077,7 @@
 			)
 		)
 		(net
-			(code "121")
+			(code "119")
 			(name "ENC2_B")
 			(class "Default")
 			(node
@@ -20711,7 +21098,7 @@
 			)
 		)
 		(net
-			(code "122")
+			(code "120")
 			(name "ENC2_SW")
 			(class "Default")
 			(node
@@ -20732,7 +21119,7 @@
 			)
 		)
 		(net
-			(code "123")
+			(code "121")
 			(name "EXP_GPIO20")
 			(class "Default")
 			(node
@@ -20743,13 +21130,13 @@
 			)
 			(node
 				(ref "U201")
-				(pin "K2")
-				(pinfunction "GPIO_20_K2")
+				(pin "M10")
+				(pinfunction "GPIO_54_M10")
 				(pintype "bidirectional")
 			)
 		)
 		(net
-			(code "124")
+			(code "122")
 			(name "EXP_GPIO21")
 			(class "Default")
 			(node
@@ -20760,13 +21147,13 @@
 			)
 			(node
 				(ref "U201")
-				(pin "H4")
-				(pinfunction "GPIO_21_H4")
+				(pin "L11")
+				(pinfunction "GPIO_53_L11")
 				(pintype "bidirectional")
 			)
 		)
 		(net
-			(code "125")
+			(code "123")
 			(name "FG_ALRT_N")
 			(class "Default")
 			(node
@@ -20788,7 +21175,7 @@
 			)
 		)
 		(net
-			(code "126")
+			(code "124")
 			(name "GND")
 			(class "Default")
 			(node
@@ -21252,11 +21639,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C522")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "FL401")
 				(pin "1")
 				(pinfunction "GND_1")
@@ -21449,6 +21831,18 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "Q103")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q104")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R101")
 				(pin "2")
 				(pintype "passive")
@@ -21494,6 +21888,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R124")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R202")
 				(pin "2")
 				(pintype "passive")
@@ -21511,12 +21910,6 @@
 			(node
 				(ref "R511")
 				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "SW101")
-				(pin "1")
-				(pinfunction "A_1")
 				(pintype "passive")
 			)
 			(node
@@ -21542,6 +21935,12 @@
 				(pin "2")
 				(pinfunction "GND_2")
 				(pintype "passive")
+			)
+			(node
+				(ref "U102")
+				(pin "15")
+				(pinfunction "TD_15")
+				(pintype "input")
 			)
 			(node
 				(ref "U102")
@@ -21857,7 +22256,7 @@
 			)
 		)
 		(net
-			(code "127")
+			(code "125")
 			(name "LCD_BL_PWM")
 			(class "Default")
 			(node
@@ -21873,7 +22272,7 @@
 			)
 		)
 		(net
-			(code "128")
+			(code "126")
 			(name "LCD_CS_N")
 			(class "Default")
 			(node
@@ -21890,7 +22289,7 @@
 			)
 		)
 		(net
-			(code "129")
+			(code "127")
 			(name "LCD_DC")
 			(class "Default")
 			(node
@@ -21907,7 +22306,7 @@
 			)
 		)
 		(net
-			(code "130")
+			(code "128")
 			(name "LCD_MOSI")
 			(class "Default")
 			(node
@@ -21923,7 +22322,7 @@
 			)
 		)
 		(net
-			(code "131")
+			(code "129")
 			(name "LCD_RST_N")
 			(class "Default")
 			(node
@@ -21940,7 +22339,7 @@
 			)
 		)
 		(net
-			(code "132")
+			(code "130")
 			(name "LCD_SCK")
 			(class "Default")
 			(node
@@ -21956,7 +22355,7 @@
 			)
 		)
 		(net
-			(code "133")
+			(code "131")
 			(name "LCD_VCC")
 			(class "Power")
 			(node
@@ -21987,7 +22386,7 @@
 			)
 		)
 		(net
-			(code "134")
+			(code "132")
 			(name "MCU_CHG_PG_N")
 			(class "Default")
 			(node
@@ -22008,7 +22407,7 @@
 			)
 		)
 		(net
-			(code "135")
+			(code "133")
 			(name "MCU_CHG_STAT_N")
 			(class "Default")
 			(node
@@ -22023,13 +22422,13 @@
 			)
 			(node
 				(ref "U201")
-				(pin "K6")
-				(pinfunction "GPIO_55_K6")
+				(pin "H10")
+				(pinfunction "GPIO_45_H10")
 				(pintype "bidirectional")
 			)
 		)
 		(net
-			(code "136")
+			(code "134")
 			(name "NEOPIXEL_DATA")
 			(class "Default")
 			(node
@@ -22051,7 +22450,7 @@
 			)
 		)
 		(net
-			(code "137")
+			(code "135")
 			(name "PM_SCL")
 			(class "Default")
 			(node
@@ -22085,7 +22484,7 @@
 			)
 		)
 		(net
-			(code "138")
+			(code "136")
 			(name "PM_SDA")
 			(class "Default")
 			(node
@@ -22119,7 +22518,90 @@
 			)
 		)
 		(net
+			(code "137")
+			(name "PWR_BTN")
+			(class "Default")
+			(node
+				(ref "Q104")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "R125")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "E11")
+				(pinfunction "GPIO_60_E11")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "138")
+			(name "PWR_HOLD")
+			(class "Default")
+			(node
+				(ref "Q103")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R124")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "D12")
+				(pinfunction "GPIO_59_D12")
+				(pintype "bidirectional")
+			)
+		)
+		(net
 			(code "139")
+			(name "PWR_SW_G")
+			(class "Default")
+			(node
+				(ref "C114")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J506")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q102")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "Q103")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q104")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R119")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "140")
 			(name "SWCLK")
 			(class "Default")
 			(node
@@ -22136,7 +22618,7 @@
 			)
 		)
 		(net
-			(code "140")
+			(code "141")
 			(name "SWDIO")
 			(class "Default")
 			(node
@@ -22153,7 +22635,7 @@
 			)
 		)
 		(net
-			(code "141")
+			(code "142")
 			(name "UART_RX")
 			(class "Default")
 			(node
@@ -22170,7 +22652,7 @@
 			)
 		)
 		(net
-			(code "142")
+			(code "143")
 			(name "UART_TX")
 			(class "Default")
 			(node
@@ -22187,7 +22669,7 @@
 			)
 		)
 		(net
-			(code "143")
+			(code "144")
 			(name "USB_D_N")
 			(class "USB")
 			(node
@@ -22222,7 +22704,7 @@
 			)
 		)
 		(net
-			(code "144")
+			(code "145")
 			(name "USB_D_P")
 			(class "USB")
 			(node
@@ -22257,7 +22739,7 @@
 			)
 		)
 		(net
-			(code "145")
+			(code "146")
 			(name "USB_VBUS_SNS")
 			(class "Default")
 			(node
@@ -22273,7 +22755,7 @@
 			)
 		)
 		(net
-			(code "146")
+			(code "147")
 			(name "VBAT")
 			(class "Power")
 			(node
@@ -22329,7 +22811,7 @@
 			)
 		)
 		(net
-			(code "147")
+			(code "148")
 			(name "VBUS")
 			(class "Power")
 			(node
@@ -22386,7 +22868,7 @@
 			)
 		)
 		(net
-			(code "148")
+			(code "149")
 			(name "VCORE")
 			(class "CorePower")
 			(node
@@ -22477,12 +22959,17 @@
 			)
 		)
 		(net
-			(code "149")
+			(code "150")
 			(name "VSYS")
 			(class "Power")
 			(node
 				(ref "C102")
 				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C114")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -22532,7 +23019,7 @@
 			)
 		)
 		(net
-			(code "150")
+			(code "151")
 			(name "VSYS_SW")
 			(class "Power")
 			(node
@@ -22588,7 +23075,7 @@
 			)
 		)
 		(net
-			(code "151")
+			(code "152")
 			(name "XTAL32K_IN")
 			(class "Default")
 			(node
@@ -22610,7 +23097,7 @@
 			)
 		)
 		(net
-			(code "152")
+			(code "153")
 			(name "XTAL32K_OUT")
 			(class "Default")
 			(node
@@ -22632,7 +23119,7 @@
 			)
 		)
 		(net
-			(code "153")
+			(code "154")
 			(name "unconnected-(J101-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -22643,7 +23130,7 @@
 			)
 		)
 		(net
-			(code "154")
+			(code "155")
 			(name "unconnected-(J101-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -22654,7 +23141,7 @@
 			)
 		)
 		(net
-			(code "155")
+			(code "156")
 			(name "unconnected-(J201-KEY-Pad7)")
 			(class "Default")
 			(node
@@ -22665,7 +23152,7 @@
 			)
 		)
 		(net
-			(code "156")
+			(code "157")
 			(name "unconnected-(J201-NC{slash}TDI-Pad8)")
 			(class "Default")
 			(node
@@ -22676,7 +23163,7 @@
 			)
 		)
 		(net
-			(code "157")
+			(code "158")
 			(name "unconnected-(J201-SWO{slash}TDO-Pad6)")
 			(class "Default")
 			(node
@@ -22687,7 +23174,7 @@
 			)
 		)
 		(net
-			(code "158")
+			(code "159")
 			(name "unconnected-(J501-Pin_9-Pad9)")
 			(class "Default")
 			(node
@@ -22698,7 +23185,7 @@
 			)
 		)
 		(net
-			(code "159")
+			(code "160")
 			(name "unconnected-(J501-Pin_14-Pad14)")
 			(class "Default")
 			(node
@@ -22709,46 +23196,7 @@
 			)
 		)
 		(net
-			(code "160")
-			(name "unconnected-(Q101-D12-Pad1)")
-			(class "Default")
-			(node
-				(ref "Q101")
-				(pin "1")
-				(pinfunction "D12_1")
-				(pintype "passive+no_connect")
-			)
-			(node
-				(ref "Q101")
-				(pin "8")
-				(pinfunction "D12_8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
 			(code "161")
-			(name "unconnected-(SW101-C-Pad3)")
-			(class "Default")
-			(node
-				(ref "SW101")
-				(pin "3")
-				(pinfunction "C_3")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "162")
-			(name "unconnected-(U102-ITERM-Pad15)")
-			(class "Default")
-			(node
-				(ref "U102")
-				(pin "15")
-				(pinfunction "ITERM_15")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "163")
 			(name "unconnected-(U103-TD-Pad4)")
 			(class "Default")
 			(node
@@ -22759,7 +23207,18 @@
 			)
 		)
 		(net
-			(code "164")
+			(code "162")
+			(name "unconnected-(U201GPIO 0-31-GPIO_4-PadF8)")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "F8")
+				(pinfunction "GPIO_4_F8")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "163")
 			(name "unconnected-(U201GPIO 0-31-GPIO_6-PadL5)")
 			(class "Default")
 			(node
@@ -22770,7 +23229,7 @@
 			)
 		)
 		(net
-			(code "165")
+			(code "164")
 			(name "unconnected-(U201GPIO 0-31-GPIO_7-PadL9)")
 			(class "Default")
 			(node
@@ -22781,7 +23240,7 @@
 			)
 		)
 		(net
-			(code "166")
+			(code "165")
 			(name "unconnected-(U201GPIO 0-31-GPIO_8-PadM6)")
 			(class "Default")
 			(node
@@ -22792,13 +23251,24 @@
 			)
 		)
 		(net
-			(code "167")
+			(code "166")
 			(name "unconnected-(U201GPIO 0-31-GPIO_10-PadM3)")
 			(class "Default")
 			(node
 				(ref "U201")
 				(pin "M3")
 				(pinfunction "GPIO_10_M3")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "167")
+			(name "unconnected-(U201GPIO 0-31-GPIO_11-PadM2)")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "M2")
+				(pinfunction "GPIO_11_M2")
 				(pintype "bidirectional+no_connect")
 			)
 		)
@@ -22815,6 +23285,39 @@
 		)
 		(net
 			(code "169")
+			(name "unconnected-(U201GPIO 0-31-GPIO_20-PadK2)")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "K2")
+				(pinfunction "GPIO_20_K2")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "170")
+			(name "unconnected-(U201GPIO 0-31-GPIO_21-PadH4)")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "H4")
+				(pinfunction "GPIO_21_H4")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "171")
+			(name "unconnected-(U201GPIO 0-31-GPIO_25-PadE7)")
+			(class "Default")
+			(node
+				(ref "U201")
+				(pin "E7")
+				(pinfunction "GPIO_25_E7")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "172")
 			(name "unconnected-(U201GPIO 0-31-GPIO_27-PadC5)")
 			(class "Default")
 			(node
@@ -22825,7 +23328,7 @@
 			)
 		)
 		(net
-			(code "170")
+			(code "173")
 			(name "unconnected-(U201GPIO 0-31-GPIO_29-PadD2)")
 			(class "Default")
 			(node
@@ -22836,7 +23339,7 @@
 			)
 		)
 		(net
-			(code "171")
+			(code "174")
 			(name "unconnected-(U201GPIO 32-63-GPIO_37-PadB2)")
 			(class "Default")
 			(node
@@ -22847,7 +23350,7 @@
 			)
 		)
 		(net
-			(code "172")
+			(code "175")
 			(name "unconnected-(U201GPIO 32-63-GPIO_42-PadG13)")
 			(class "Default")
 			(node
@@ -22858,73 +23361,18 @@
 			)
 		)
 		(net
-			(code "173")
-			(name "unconnected-(U201GPIO 32-63-GPIO_43-PadH12)")
-			(class "Default")
-			(node
-				(ref "U201")
-				(pin "H12")
-				(pinfunction "GPIO_43_H12")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "174")
-			(name "unconnected-(U201GPIO 32-63-GPIO_45-PadH10)")
-			(class "Default")
-			(node
-				(ref "U201")
-				(pin "H10")
-				(pinfunction "GPIO_45_H10")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "175")
-			(name "unconnected-(U201GPIO 32-63-GPIO_53-PadL11)")
-			(class "Default")
-			(node
-				(ref "U201")
-				(pin "L11")
-				(pinfunction "GPIO_53_L11")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
 			(code "176")
-			(name "unconnected-(U201GPIO 32-63-GPIO_54-PadM10)")
+			(name "unconnected-(U201GPIO 32-63-GPIO_55-PadK6)")
 			(class "Default")
 			(node
 				(ref "U201")
-				(pin "M10")
-				(pinfunction "GPIO_54_M10")
+				(pin "K6")
+				(pinfunction "GPIO_55_K6")
 				(pintype "bidirectional+no_connect")
 			)
 		)
 		(net
 			(code "177")
-			(name "unconnected-(U201GPIO 32-63-GPIO_59-PadD12)")
-			(class "Default")
-			(node
-				(ref "U201")
-				(pin "D12")
-				(pinfunction "GPIO_59_D12")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "178")
-			(name "unconnected-(U201GPIO 32-63-GPIO_60-PadE11)")
-			(class "Default")
-			(node
-				(ref "U201")
-				(pin "E11")
-				(pinfunction "GPIO_60_E11")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "179")
 			(name "unconnected-(U201GPIO 32-63-GPIO_61-PadA13)")
 			(class "Default")
 			(node
@@ -22935,18 +23383,7 @@
 			)
 		)
 		(net
-			(code "180")
-			(name "unconnected-(U201GPIO 32-63-GPIO_62-PadB14)")
-			(class "Default")
-			(node
-				(ref "U201")
-				(pin "B14")
-				(pinfunction "GPIO_62_B14")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "181")
+			(code "178")
 			(name "unconnected-(U201RF-RF_CNTL3-PadP7)")
 			(class "Default")
 			(node
@@ -22957,7 +23394,7 @@
 			)
 		)
 		(net
-			(code "182")
+			(code "179")
 			(name "unconnected-(U201System / USB-EXT_FREQ{slash}BOOT3-PadJ13)")
 			(class "Default")
 			(node
@@ -22968,7 +23405,7 @@
 			)
 		)
 		(net
-			(code "183")
+			(code "180")
 			(name "unconnected-(U201System / USB-EXT_GNT{slash}BOOT1-PadL13)")
 			(class "Default")
 			(node
@@ -22979,7 +23416,7 @@
 			)
 		)
 		(net
-			(code "184")
+			(code "181")
 			(name "unconnected-(U201System / USB-EXT_PRI{slash}BOOT2-PadK13)")
 			(class "Default")
 			(node
@@ -22990,7 +23427,7 @@
 			)
 		)
 		(net
-			(code "185")
+			(code "182")
 			(name "unconnected-(U201System / USB-USB_ID-PadB7)")
 			(class "Default")
 			(node
