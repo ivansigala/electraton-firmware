@@ -1,0 +1,18 @@
+[Unit]
+Description=IRT CAN logger: every frame on can0 to /home/root/irt/canlog/logs (canlog)
+Wants=sys-subsystem-net-devices-can0.device
+After=sys-subsystem-net-devices-can0.device local-fs.target
+# Never stop retrying: a logger that gave up at boot records nothing all day.
+StartLimitIntervalSec=0
+
+[Service]
+# Brings can0 up at 500 kbit/s itself if it is down; leaves it alone if the
+# speaker or can2wheel already did. Never transmits.
+ExecStart=/home/root/irt/canlog/canlog
+Restart=always
+RestartSec=2
+# SIGTERM: flushes, syncs and writes the final session.txt within a second.
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target
