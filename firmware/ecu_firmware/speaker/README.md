@@ -63,7 +63,7 @@ footprint option if you ever need to run this on an MCU instead.
 sudo apt install libasound2-dev
 
 # the board program: CAN feedback -> decode -> virtual engine -> ALSA
-gcc -O2 -o speaker sampler.c can_feed.c pmac.c -lasound -lm -lpthread
+gcc -O2 -o speaker sampler.c can_feed.c pmac.c can_setup.c -lasound -lm -lpthread
 ./speaker                  # engine sound + PMAC decode printed live, on can0
 ./speaker -q               # engine sound only
 ./speaker --no-audio can0  # decode only - verify the bus before touching audio
@@ -226,8 +226,18 @@ voicing fix, not a keyboard-demo fix.
 
 ### Bring up the bus
 
+`speaker` does this itself (`can_setup.c`): if `can0` is down it sets
+500 kbit/s, loopback off and automatic bus-off recovery (`restart-ms 100`),
+then brings it up. If `can0` is already up it is left alone - another program,
+such as `vtx/can2m33`, may be reading it - and a wrong bitrate or loopback mode
+is reported with the command to fix it. `--can-reset` reconfigures it anyway,
+`-b <bit/s>` picks another bitrate, `--no-can-setup` touches nothing. Changing
+the interface needs root, which is how the board runs it.
+
+By hand, the equivalent is:
+
 ```bash
-sudo ip link set can0 up type can bitrate 500000
+sudo ip link set can0 up type can bitrate 500000 restart-ms 100
 ip -details -statistics link show can0
 ```
 

@@ -6,7 +6,7 @@
  * controller over CAN, decodes all of its frames (pmac.c), turns motor rpm and
  * torque into a virtual engine (can_feed.c) and plays it through ALSA.
  *
- *   gcc -O2 -o speaker sampler.c can_feed.c pmac.c -lasound -lm -lpthread
+ *   gcc -O2 -o speaker sampler.c can_feed.c pmac.c can_setup.c -lasound -lm -lpthread
  *
  *   ./speaker              engine sound + PMAC decode printed live
  *   ./speaker -q           engine sound only, prints nothing
@@ -634,6 +634,7 @@ int main(int argc, char **argv)
 
 #include <signal.h>
 #include <unistd.h>
+#include "can_setup.h"
 
 static void usage(const char *me)
 {
@@ -650,8 +651,13 @@ static void usage(const char *me)
 "  -n <id>      controller node id (default 1)\n"
 "  -T <Nm>      rated torque (2916h:01) to also show torque in Nm\n"
 "  -g <gain>    volume, 0.1 .. 2.0 (default 1.0, or $VOLUME) - same range as drive_kbd +/-\n"
+"  -b <bit/s>   CAN bitrate it brings the interface up at (default 500000)\n"
+"  --can-reset  reconfigure the interface even if it is already up with other\n"
+"               settings (another program reading it loses a moment of frames)\n"
+"  --no-can-setup  leave the interface exactly as it is\n"
 "\n"
-"  can-if       CAN interface (default: $CAN_IF, else can0)\n"
+"  can-if       CAN interface (default: $CAN_IF, else can0). If it is down it is\n"
+"               brought up at the bitrate above; if it is already up it is left alone.\n"
 "  environment  ALSA_DEV (default \"default\"), V8_PACK (default samples),\n"
 "               TONE_* (brightness shelf + low-pass, README 4.1)\n",
             me);
@@ -789,7 +795,8 @@ static int load_pack_quietly(const char *dir)
 
 int main(int argc, char **argv)
 {
-    int sim = 0, no_audio = 0, node = 1;
+    int sim = 0, no_audio = 0, node = 1, can_setup_mode = 1;
+    unsigned bitrate = CAN_SETUP_DEFAULT_BITRATE;
     const char *replay_path = NULL;
     const char *ifn = getenv("CAN_IF") ? getenv("CAN_IF") : "can0";
     if (getenv("VOLUME")) volume = (float)atof(getenv("VOLUME"));
@@ -805,11 +812,15 @@ int main(int argc, char **argv)
         else if (!strcmp(o, "-n") && a + 1 < argc)  node = atoi(argv[++a]);
         else if (!strcmp(o, "-T") && a + 1 < argc)  popt.rated_nm = atof(argv[++a]);
         else if (!strcmp(o, "-g") && a + 1 < argc)  volume = (float)atof(argv[++a]);
+        else if (!strcmp(o, "-b") && a + 1 < argc)  bitrate = (unsigned)strtoul(argv[++a], NULL, 10);
+        else if (!strcmp(o, "--can-reset"))         can_setup_mode = 2;
+        else if (!strcmp(o, "--no-can-setup"))      can_setup_mode = 0;
         else if (!strcmp(o, "-h") || !strcmp(o, "--help")) { usage(argv[0]); return 0; }
         else if (o[0] != '-')                       ifn = o;
         else { usage(argv[0]); return 2; }
     }
     if (node < 1 || node > 127) { usage(argv[0]); return 2; }
+    if (bitrate < 10000U || bitrate > 1000000U) { usage(argv[0]); return 2; }   /* classic CAN */
     if (!(volume >= 0.1f)) volume = 0.1f;          /* drive_kbd's range */
     if (volume > 2.0f)     volume = 2.0f;
 
@@ -877,6 +888,11 @@ int main(int argc, char **argv)
     }
 
     /* ---- car mode: motor rpm and torque from the PMAC over CAN ---- */
+    /* Bring the interface up if it is down, so no manual `ip link set` is
+     * needed. A failure here is not fatal: canfeed_start() below says plainly
+     * if the interface cannot be used. */
+    if (can_setup_mode)
+        (void)can_setup(ifn, bitrate, can_setup_mode == 2, stderr);
     if (out_mode != OUT_QUIET)
         canfeed_set_hook(on_frame);
     if (canfeed_start(ifn, node)) {

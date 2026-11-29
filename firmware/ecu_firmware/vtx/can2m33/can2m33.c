@@ -17,9 +17,12 @@
  * Survives the M33 being restarted (remoteproc stop/start): a failed write
  * drops the device and it is looked up again once a second.
  *
+ * If the CAN interface is down it is brought up at 500 kbit/s first
+ * (speaker/can_setup.c); if it is already up it is left as it is.
+ *
  * Build (see README.md):
  *   gcc -O2 -Wall -Wextra -I../mavlink_vtx/comms -I../../speaker \
- *       -o can2m33 can2m33.c ../../speaker/pmac.c
+ *       -o can2m33 can2m33.c ../../speaker/pmac.c ../../speaker/can_setup.c
  */
 
 #define _GNU_SOURCE
@@ -39,6 +42,7 @@
 #include <linux/can.h>
 #include <linux/can/raw.h>
 
+#include "can_setup.h"
 #include "pmac.h"
 #include "pmac_telem.h"
 
@@ -81,11 +85,13 @@ static void usage(const char *me)
 "  -r <hz>    messages per second to the M33, 1..50 (default 10)\n"
 "  -d <dev>   RPMsg device instead of searching for the \"%s\" channel\n"
 "  -v         one status line per second\n"
+"  -b <bit/s> CAN bitrate it brings the interface up at (default 500000)\n"
+"  --can-reset     reconfigure the interface even if already up with other settings\n"
+"  --no-can-setup  leave the interface exactly as it is\n"
 "\n"
-"The CAN interface must already be up, e.g.\n"
-"  ip link set can0 up type can bitrate 500000\n"
-"and the M33 must be running mavlink_vtx with rpmsg_char loaded\n"
-"  (modprobe rpmsg_char).\n", me, PMAC_TELEM_CHANNEL);
+"A CAN interface that is down is brought up at the bitrate above; one that is\n"
+"already up is left alone. The M33 must be running mavlink_vtx with rpmsg_char\n"
+"loaded (modprobe rpmsg_char).\n", me, PMAC_TELEM_CHANNEL);
 }
 
 /* ---------------------------------------------------------------- CAN --- */
@@ -199,7 +205,8 @@ static void build(pmac_telem_t *m, const pmac_state *st, double t, uint32_t seq)
 int main(int argc, char **argv)
 {
     const char *ifn = "can0", *fixed_dev = NULL;
-    int node = 1, verbose = 0;
+    int node = 1, verbose = 0, can_setup_mode = 1;
+    unsigned bitrate = CAN_SETUP_DEFAULT_BITRATE;
     double rate = 10.0;
 
     for (int a = 1; a < argc; a++) {
@@ -208,9 +215,13 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[a], "-r") && a + 1 < argc) rate = atof(argv[++a]);
         else if (!strcmp(argv[a], "-d") && a + 1 < argc) fixed_dev = argv[++a];
         else if (!strcmp(argv[a], "-v")) verbose = 1;
+        else if (!strcmp(argv[a], "-b") && a + 1 < argc) bitrate = (unsigned)strtoul(argv[++a], NULL, 10);
+        else if (!strcmp(argv[a], "--can-reset")) can_setup_mode = 2;
+        else if (!strcmp(argv[a], "--no-can-setup")) can_setup_mode = 0;
         else { usage(argv[0]); return strcmp(argv[a], "-h") && strcmp(argv[a], "--help") ? 2 : 0; }
     }
-    if (node < 1 || node > 127 || !(rate >= 1.0 && rate <= 50.0)) { usage(argv[0]); return 2; }
+    if (node < 1 || node > 127 || !(rate >= 1.0 && rate <= 50.0) ||
+        bitrate < 10000U || bitrate > 1000000U) { usage(argv[0]); return 2; }
 
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);
@@ -219,6 +230,8 @@ int main(int argc, char **argv)
     sigaction(SIGTERM, &sa, NULL);
     signal(SIGPIPE, SIG_IGN);
 
+    if (can_setup_mode)
+        (void)can_setup(ifn, bitrate, can_setup_mode == 2, stderr);
     int can_fd = can_open(ifn);
     if (can_fd < 0) return 1;
 

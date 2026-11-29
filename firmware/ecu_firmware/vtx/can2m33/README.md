@@ -25,29 +25,32 @@ program: SocketCAN gives every reader its own copy of each frame.
 
 ## Build and run on the board
 
-The board has `gcc`. Copy the four files into one directory and build there:
+The board has `gcc`. Copy the six files into one directory and build there:
 
 ```bash
 # from the repo, on the laptop
-scp vtx/can2m33/can2m33.c speaker/pmac.c speaker/pmac.h \
-    vtx/mavlink_vtx/comms/pmac_telem.h root@<board>:/home/root/can2m33/
+scp vtx/can2m33/can2m33.c speaker/pmac.c speaker/pmac.h speaker/can_setup.c \
+    speaker/can_setup.h vtx/mavlink_vtx/comms/pmac_telem.h root@<board>:/home/root/can2m33/
 
 # on the board
 cd /home/root/can2m33
-gcc -O2 -Wall -Wextra -o can2m33 can2m33.c pmac.c
+gcc -O2 -Wall -Wextra -o can2m33 can2m33.c pmac.c can_setup.c
 ```
 
 In the repo layout the same build is
-`gcc -O2 -Wall -Wextra -I../mavlink_vtx/comms -I../../speaker -o can2m33 can2m33.c ../../speaker/pmac.c`.
+`gcc -O2 -Wall -Wextra -I../mavlink_vtx/comms -I../../speaker -o can2m33 can2m33.c ../../speaker/pmac.c ../../speaker/can_setup.c`.
 
 Then:
 
 ```bash
-ip link set can0 up type can bitrate 500000   # the PMAC: 500 kbit/s, node 1
 modprobe rpmsg_char                           # gives /dev/rpmsgN for the channel
 # start the M33 with mavlink_vtx (remoteproc), then:
 ./can2m33 -v
 ```
+
+`can0` is brought up at 500 kbit/s automatically if it is down, and left
+alone if it is already up (the speaker may be using it) - see the speaker
+README §5. `--can-reset`, `-b <bit/s>` and `--no-can-setup` work as there.
 
 `-v` prints one status line a second. Options: `-i <if>`, `-n <node>`,
 `-r <hz>` (default 10), `-d <dev>` to skip the channel search.

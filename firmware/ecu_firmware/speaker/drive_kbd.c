@@ -1,7 +1,7 @@
 /*
  * drive_kbd.c - keyboard test drive for the engine sampler, desktop Linux.
  *
- * build: gcc -O2 -o drive_kbd drive_kbd.c can_feed.c -lasound -lm -lpthread
+ * build: gcc -O2 -o drive_kbd drive_kbd.c can_feed.c pmac.c -lasound -lm -lpthread
  * run  : ./drive_kbd                (from the folder that contains samples/)
  *
  * Simulates what the PMAC controller would report over CAN (motor rpm and
