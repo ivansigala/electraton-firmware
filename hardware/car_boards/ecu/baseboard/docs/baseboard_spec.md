@@ -365,11 +365,9 @@ about 8 A at 9 V: the pin rating and the fuse value are settled in `parts.md`.
 10. (Closed 2026-12-08.) The video link is digital: the Eachine Sphere Link, the unit
    of the test of 2026-10-04. The analogue transmitter and the audio pin are dropped;
    `J_VTX` stays at 4 pins and carries 12 V in place of 5 V.
-11. **The Sphere Link's own Ethernet connector is not known.** Its manual was not
-   available. This board gives it a standard RJ45
-   port with magnetics; the cable or adapter on the VTX's side depends on what its
-   board or its debugger adapter carries. The unit is in hand: connector type and pin
-   names are to be read from it.
+11. (Closed 2026-12-09.) The Sphere Link has a normal Ethernet port, reached through its
+   own adapter: the standard RJ45 jack with magnetics of sheet 19 fits, with a patch
+   cable.
 12. Bench check before the order: the Sphere Link on 10.5 V with the current limit at
    3 A, transmitting, without rebooting (the runbook records reboots on a weak supply).
 13. The second PHY adds to the load on the SOM's `+3V3` (with point 1).

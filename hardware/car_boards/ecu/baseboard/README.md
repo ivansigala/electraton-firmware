@@ -17,8 +17,9 @@ gen/build.sh              # needs KiCad 10; writes the schematic, checks it, plo
 ```
 
 State: the specification is approved and the schematic is being written sheet by sheet.
-The specification refers to notes that are not in the repository yet: the part research
-(`docs/parts.md` and the earlier carrier's) and the reference note on the SOM.
+`../docs/evk_som_reference.md` is the reference note on the SOM: what it carries, the
+supply it needs and the pin tables of its connectors. The part research the specification
+refers to (`docs/parts.md` and the earlier carrier's) is not in the repository yet.
 The KiCad files are generated: change `gen/`, never the `.kicad_sch` files.
 
 The SOM's connectors are rated for 30 mating cycles. Software is developed with the SOM
