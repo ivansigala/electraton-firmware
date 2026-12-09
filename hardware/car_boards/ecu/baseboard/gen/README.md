@@ -28,7 +28,8 @@ A build passes when it prints `0 problems` (netlist comparison), `ERC violations
 | `libgen.py` | writes `lib/vcu.kicad_sym` from the symbols the block files declare, and the project footprints |
 | `sch.py`, `sch_layout.py` | draw the sheets |
 | `verify_sch.py`, `erc_brief.py`, `sch_overlap.py` | the three checks |
-| `project.py` | writes the project file (net classes) |
+| `barrier_check.py` | derives the pack-side nets from the circuit data and fails if any part other than the isolators, the optocouplers and the DC-DC module joins the pack side and the chassis side |
+| `project.py` | writes the project file (net classes, board rules) and the custom rules, among them the 4 mm barrier |
 | `../calc/bNN_*.py` | the calculation behind the values of a sheet; prints them |
 
 ## Writing a block file

@@ -26,6 +26,9 @@ $KPY "$GEN/sch.py"
 echo "== netlist comparison with design.py"
 $KPY "$GEN/verify_sch.py"
 
+echo "== isolation barrier in the circuit data"
+$KPY "$GEN/barrier_check.py" | tail -1
+
 echo "== ERC"
 kicad-cli sch erc --severity-all --format json -o build/erc.json $P.kicad_sch >/dev/null
 $KPY "$GEN/erc_brief.py" build/erc.json
