@@ -165,9 +165,9 @@ def snapu(v, g=H):
 # --------------------------------------------------------------------------- emitters
 PWR = [0]                                       # power-symbol numbering shared by all sheets (#PWR / #FLG unique)
 # The net of a power symbol is its value, so a rail without a library symbol borrows the drawing of a similar one.
-PWR_SYM = {"GND": "power:GND", "GND_ISO": "power:GND2", "+3V3": "power:+3V3", "+1V8": "power:+1V8", "+5V": "power:+5V",
+PWR_SYM = {"GND": "power:GND", "GND_ISO": "power:GND2", "VED_GND": "power:GNDA", "BMS_COM": "power:GNDD", "+3V3": "power:+3V3", "+1V8": "power:+1V8", "+5V": "power:+5V",
            "+5V2_SOM": "power:+5V", "+12V_PROT": "power:+12V", "+3V3_M2": "power:+3V3", "+5V_ISO": "power:+5V"}
-GNDS = {"GND", "GND_ISO"}                       # drawn hanging down; every other rail stands up
+GNDS = {"GND", "GND_ISO", "VED_GND", "BMS_COM"}                       # drawn hanging down; every other rail stands up
 
 
 class Sheet:

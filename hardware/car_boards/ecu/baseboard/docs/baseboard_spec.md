@@ -52,6 +52,7 @@ NXP's netlist by hand on 2026-12-08 and agree.
 | `VMEAS_3V3` | `+3V3` through a Schottky diode | | J901 pins 1 and 11 | must be present: it closes the SOM's supply switches |
 | `+5V_ISO`, `+3V3_ISO` | isolated module and regulators | `+5V` | pack side: CAN transceiver bus side, VE.Direct isolator | as rev A `parts.md` sections 4 and 5 |
 | `VBUS_DBG` | the debug USB-C port | the PC | the UART bridge only | never reaches the SOM |
+| `USBH_VBUS` | buck, 5.09 V / 1.5 A advertised | `+12V_PROT` | the USB host socket | off at reset; software switches it on when a device is seen on CC (sheet 20) |
 
 Measured by the SOM's ADC: `+12V_PROT` and `+5V2_SOM` through dividers (1.8 V full scale).
 
@@ -68,19 +69,20 @@ points at the section of `../../rev_a/docs/parts.md` that holds the circuit.
 | 4 Traction CAN | isolated transceiver on `CANA_TXD` / `CANA_RXD`, split termination behind a link, bus protection, choke footprint, link in the transmit line (rev A 3, 8); `J_CANA` |
 | 5 Chassis CAN | transceiver on `CANB_TXD` / `CANB_RXD`, 5 V from `+5V`, split termination behind a link, protection (rev A 7.2, 8); bus on `J_PDU` |
 | 6 Pack-side supply | isolated module, its regulators and dummy load (rev A 4) |
-| 7 VE.Direct | isolator, pack-side regulator with the 3.3 V / 5 V link, protection; `J_VED` (rev A 5) |
-| 8 Isolated inputs | five inputs, inverting (rev A 6); `J_BMS` |
+| 7 VE.Direct | isolator whose pack side has its own ground `VED_GND` and runs from the port's Power+ pin, at the SmartShunt's own logic level; protection; `J_VED`. Fallback (not fitted): regulator from `+5V_ISO` and a link to `GND_ISO` |
+| 8 Isolated inputs | five inputs, inverting (rev A 6), returned to their own ground `BMS_COM`; `J_BMS` |
 | 9 Audio | I2S amplifier TAS5805M on SAI1 and I2C1, supplied from `+12V_PROT`, output filters, `J_SPK_W` and `J_SPK_T` (rev A 9.2 and `parts.md` section 13). The amplifier's I2S inputs are high-impedance, so the three lines go to it through series resistors only, with no pull on the two that are boot straps; its logic supply is `+3V3` |
 | 10 Sensors | IMU ICM-42688-P, barometer, magnetometer with its 1.8 V regulator, GNSS receiver with antenna feed and connector; I2C pull-ups (rev A 10) |
 | 11 VTX | `+12V_VTX` behind its protection, `J_VTX` with the UART through series resistors and protection (rev A 5.3) |
 | 12 Ethernet, network | RGMII PHY at 1.8 V on ENET1 (Linux `eqos`), address 1, crystal, straps, jack with magnetics, protection; reset on `ETH_RST_N`, interrupt on `ETH_INT_N` |
-| 13 USB device | USB-C socket on USB1 for download and peripheral use (USB2 is not used); 5.1 k on both CC pins; data-line protection; the VBUS-present circuit that gives `USB1_VBUS_DET` at 3.3 V. The port never powers the board |
+| 13 USB device | USB-C socket on USB1 for download and peripheral use (USB2 is the host port of sheet 20); 5.1 k on both CC pins; data-line protection; the VBUS-present circuit that gives `USB1_VBUS_DET` at 3.3 V. The port never powers the board |
 | 14 Debug | second USB-C socket, two-channel UART bridge powered from that port, buffer supplied from `+3V3` between bridge and SOM; 10-pin debug header at 1.8 V with reset through a diode; links from the JTAG pads to the M.2 UART (not fitted) |
 | 15 Storage and clock | microSD socket on uSDHC2 with protection and card detect; RTC on I2C1 with its cell |
 | 16 Wi-Fi | M.2 Key E socket (4.2 mm class, 2.5 mm standoff) for the Embedded Artists 2EL card (IW612): SDIO on uSDHC3 with pull-ups to `+1V8`; `M2_PD_N`, `M2_WL_EN`, `M2_WL_WAKE_N`; the card's I/O expander on I2C1 at 1.8 V through links; Bluetooth enable (pin 54) pulled down with a test pad, Bluetooth UART through an unfitted buffer; no slow clock, no USB; supply `+3V3_M2` |
 | 17 Field connectors | the Micro-Fit set of section 6, mounting holes, fiducials |
 | 18 Display | LVDS connector with protection, backlight supply by link (`+5V` or `+12V_PROT`), `LVDS_EN`, `LVDS_BL_PWM` |
-| 19 Ethernet, VTX | the same circuit and the same parts as sheet 12, on ENET2 (Linux `fec`), address 2, with its own crystal and jack. `ETH2_RST_N` and `ETH2_INT_N` reach the PHY through links: without them the PHY starts on its internal pull-up and Linux polls the link |
+| 19 Ethernet, VTX | the same circuit and the same parts as sheet 12, on ENET2 (Linux `fec`), address 2, with its own crystal and jack. `ETH2_RST_N` reaches the PHY through a link; the PHY's interrupt stays on the board (its pad became the host port's VBUS enable), and Linux polls the link |
+| 20 USB host | USB-C socket on USB2 as a host: 12 k Rp on each CC (1.5 A), CC read by the SOM's `ADC_IN2` and `ADC_IN3` through 150 k / 100 k dividers, protection array; VBUS from its own TPS62933 buck from `+12V_PROT` (5.09 V), enabled by `USBH_VBUS_EN` (`PDM_DATA1`), off at reset |
 
 Rules for every sheet: a series resistor at the SOM connector on every signal that
 leaves for a field connector; a test pad on every supply rail and on both ends of every
@@ -207,12 +209,12 @@ by hand: change the script and regenerate.
 | 53 | `NVCC_BBSM_1V8` | test pad only | - | `TP_NVCC_BBSM` |
 | 56 | `USB1_ID` | test pad only | - | `TP_USB1_ID` |
 | 57 | `POR_B` | test pad and the debug header's reset pin through a diode (1.8 V) | - | `POR_B` |
-| 58 | `USB2_VBUS_3V3` | port not used: 100 k to ground | - | `USB2_VBUS_DET` |
+| 58 | `USB2_VBUS_3V3` | host port: VBUS detection not used, 100 k to ground | - | `USB2_VBUS_DET` |
 | 59 | `TAMPER1` | 100 k to ground, as NXP's base board | - | `TAMPER1` |
 | 61 | `TAMPER0` | 100 k to ground, as NXP's base board | - | `TAMPER0` |
-| 62 | `USB2_DN` | USB2 not used (the radio card has no USB): test pad only | - | `TP_USB2_DN` |
+| 62 | `USB2_DN` | USB-C host port, D- | Linux | `USB2_DN` |
 | 63 | `PMIC_ON_REQ` | test pad only | - | `TP_PMIC_ON_REQ` |
-| 64 | `USB2_DP` | USB2 not used: test pad only | - | `TP_USB2_DP` |
+| 64 | `USB2_DP` | USB-C host port, D+ | Linux | `USB2_DP` |
 | 67 | `CLKIN1` | not connected (100 k to ground on the SOM) | - |  |
 | 68 | `USB2_ID` | test pad only | - | `TP_USB2_ID` |
 | 69 | `CLKIN2` | not connected (100 k to ground on the SOM) | - |  |
@@ -221,8 +223,8 @@ by hand: change the script and regenerate.
 | 74 | `ADC_IN1` | 5.2 V rail through a divider | Linux | `V5_SENSE` |
 | 75 | `ONOFF` | on/off push button to ground (1.8 V backup domain) | - | `ONOFF` |
 | 77 | `SYS_NRST` | reset push button to ground (PMIC cold reset) | - | `SYS_NRST` |
-| 78 | `ADC_IN2` | unused ADC input: to ground through a 0 ohm link (the processor's data sheet, table 4) | - | `ADC_IN2` |
-| 80 | `ADC_IN3` | unused ADC input: to ground through a 0 ohm link | - | `ADC_IN3` |
+| 78 | `ADC_IN2` | CC1 of the USB host port through a 1:2 divider: software sees a device attach | Linux | `USBH_CC1_SENSE` |
+| 80 | `ADC_IN3` | CC2 of the USB host port through a 1:2 divider | Linux | `USBH_CC2_SENSE` |
 
 ### J803 (100 pins)
 
@@ -241,7 +243,7 @@ by hand: change the script and regenerate.
 | 12 | `SAI1_TXFS` | SAI1 frame clock to the amplifier. BOOT strap 2 | Linux | `I2S_LRCLK` |
 | 13 | `PDM_DATA0` | FlexCAN1 RX from the isolated transceiver | Linux | `CANA_RXD` |
 | 14 | `SAI1_TXC` | SAI1 bit clock to the amplifier | Linux | `I2S_BCLK` |
-| 15 | `PDM_DATA1` | VTX-port PHY interrupt (low = active), through a link; Linux polls the link without it | Linux | `ETH2_INT_N` |
+| 15 | `PDM_DATA1` | VBUS enable of the USB host port (high = on, 100 k pull-down: off at reset) | Linux | `USBH_VBUS_EN` |
 | 16 | `SAI1_TXD0` | SAI1 data to the amplifier. BOOT strap 3 | Linux | `I2S_DOUT` |
 | 17 | `WDOG_B` | test pad only | - | `TP_WDOG_B` |
 | 18 | `SAI1_RXD0` | VTX-port PHY reset (low = reset), through a link; the PHY starts on its own pull-up without it | Linux | `ETH2_RST_N` |
@@ -320,11 +322,11 @@ inside the pack-side area; the speaker connectors away from it.
 | `J_PDU` | 1 x 6 | 1, 2 `+12V_IN`; 3, 4 GND; 5 `CANB_H`; 6 `CANB_L` |
 | `J_VTX` | 1 x 4 | 1 `+12V_VTX`; 2 GND; 3 `VTX_TX`; 4 `VTX_RX` |
 | `J_CANA` | 2 x 2 | 1 `CANA_H`; 2 `CANA_L`; 3 `GND_ISO`; 4 not connected |
-| `J_BMS` | 2 x 3 | 1 Load disconnect; 2 Charge disconnect; 3 Pre-alarm; 4 input 4; 5 input 5; 6 `GND_ISO` |
+| `J_BMS` | 2 x 3 | 1 Load disconnect; 2 Charge disconnect; 3 Pre-alarm; 4 input 4; 5 input 5; 6 `BMS_COM` |
 | `J_SPK_W`, `J_SPK_T` | 2 x 1 each | 1 +; 2 - |
-| `J_VED` | JST PH, 4 | as the SmartShunt's socket |
+| `J_VED` | JST PH, 4 | as the SmartShunt's socket: 1 `VED_GND`; 2 RX into the SmartShunt; 3 TX out of it; 4 Power+ (supplies the isolator's pack side) |
 
-Other connectors: two RJ45 (network and VTX, marked on the silkscreen), USB-C device, USB-C debug, microSD, M.2 Key E with
+Other connectors: two RJ45 (network and VTX, marked on the silkscreen), USB-C device, USB-C host, USB-C debug, microSD, M.2 Key E with
 its standoff, LVDS header, 10-pin debug header, GNSS antenna connector, the four SOM
 receptacles. With 12 V and the two bucks on `J_PDU`'s two supply pins the feed is up to
 about 8 A at 9 V: the pin rating and the fuse value are settled in `parts.md`.
@@ -434,7 +436,8 @@ two sheets, and which sheet holds a circuit where that could be argued.
 | Net | Made on | Used on | What it is |
 |---|---|---|---|
 | `CANB_H`, `CANB_L` | 5 Chassis CAN | 1 Power entry (`J_PDU` pins 5, 6) | the chassis bus, after the protection |
-| `+5V_ISO`, `GND_ISO` | 6 Pack-side supply | 4, 7, 8 | the isolated 5 V and its return (the pack side) |
+| `+5V_ISO`, `GND_ISO` | 6 Pack-side supply | 4 (7 only in the fallback) | the isolated 5 V and its return: the traction CAN's pack-side domain |
+| `VED_GND`, `BMS_COM` | 7, 8 | 7, 8 | the grounds of the VE.Direct port and of the BMS inputs, each its own pack-side domain |
 | `M2_BT_TXD`, `M2_BT_RXD`, `M2_BT_RTS_N`, `M2_BT_CTS_N` | 14 Debug (links from the JTAG pads, not fitted) | 16 Wi-Fi | LPUART5 for the card's Bluetooth, 1.8 V, named from the processor: `TXD` and `RTS_N` leave the processor, `RXD` and `CTS_N` enter it |
 | `POR_B` | SOM (sheet 3) | 14 Debug | the debug header's reset pin, through a diode; test pad on sheet 14 |
 | `I2C1_SCL`, `I2C1_SDA` (3.3 V) | SOM, pull-ups on the SOM | 9 Audio, 15 Storage and clock | amplifier control and RTC |
@@ -454,3 +457,29 @@ two sheets, and which sheet holds a circuit where that could be argued.
 A series resistor at the SOM connector is drawn on the sheet that uses the signal; its
 far side is named with the suffix `_R` (`VTX_TX` at the SOM, `VTX_TX_R` after the
 resistor).
+
+## 11. The three pack-side domains (decision of 2026-12-09)
+
+The traction CAN, the VE.Direct port and the BMS inputs all refer to the traction pack's
+minus, but not to the same point: the SmartShunt measures in the negative line, so its own
+minus and the motor controller's minus sit on the two sides of the shunt, and the BMS's
+minus may sit on either. A board that joined them would carry part of the battery current
+past the shunt, through its own copper and the signal cables.
+
+The board therefore has three pack-side grounds, joined to nothing and to each other only
+through a link that is not fitted:
+
+| Domain | Ground | Supplied by | Parts across the barrier |
+|---|---|---|---|
+| Traction CAN | `GND_ISO` (`J_CANA` pin 3) | the DC-DC module U601 | U401, U601 |
+| VE.Direct | `VED_GND` (`J_VED` pin 1) | the port's own Power+ pin | U701 |
+| BMS inputs | `BMS_COM` (`J_BMS` pin 6) | the BMS's outputs (the optocouplers need no supply on this side) | U811 to U851 |
+
+Each domain keeps 4 mm from the chassis side on every layer and 1 mm from the other two.
+`gen/barrier_check.py` derives the nets of each domain from the circuit data and fails if a
+fitted part joins a domain to the chassis side or to another domain; `gen/project.py`
+turns the three lists into net classes and clearance rules.
+
+In the car the traction pack stays isolated from the chassis (rule 17.1.3); the chassis
+is the 12 V system's negative.
+

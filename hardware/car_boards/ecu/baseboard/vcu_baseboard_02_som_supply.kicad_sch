@@ -3011,7 +3011,7 @@
 		(property "Datasheet" "" (at 134.62 119.38 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "MPN" "0402WGF2432TCE" (at 134.62 119.38 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Manufacturer" "UNI-ROYAL" (at 134.62 119.38 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Spec" "1%, 0402 (feedback bottom: 1.006 V x (1 + 100 / 24.3) = 5.146 V; 4.97 to 5.29 V over tolerances). Order code not looked up, stock not checked. 24.0 k (C25769) gives 5.20 V" (at 134.62 119.38 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Spec" "1%, 0402 (feedback bottom: 1.006 V x (1 + 100 / 24.3) = 5.146 V; 4.97 to 5.29 V over tolerances). 24.0 k (C25769) gives 5.20 V" (at 134.62 119.38 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "3bd814ea-380c-5b1d-9f1e-09a057ef15e8"))
 		(pin "2" (uuid "906b8087-18ee-5675-9d40-07a8e440dc3a"))
 		(instances (project "vcu_baseboard" (path "/31a881ad-bb07-5273-8446-c13cd60cde6b/059fc911-5ee1-5313-94cc-25453d9105b4" (reference "R207") (unit 1))))

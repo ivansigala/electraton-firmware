@@ -1668,7 +1668,7 @@
 		(property "Datasheet" "" (at 33.02 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "MPN" "0451003.MRL" (at 33.02 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Manufacturer" "Littelfuse" (at 33.02 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Spec" "3 A very fast acting, 125 V, 22.7 mohm cold, melting I2t 1.65 A2s: the 3 A element of the input fuse's series, same footprint. Order code not looked up, stock not checked. Opens before the 7 A input fuse (a sixth of its I2t), so a short in the VTX cable does not take the board down" (at 33.02 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Spec" "3 A very fast acting, 125 V, 22.7 mohm cold, melting I2t 1.65 A2s: the 3 A element of the input fuse's series, same footprint. Opens before the 7 A input fuse (a sixth of its I2t), so a short in the VTX cable does not take the board down" (at 33.02 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "5bca9718-18e4-5ff6-b60a-a7ff14990671"))
 		(pin "2" (uuid "1b1e190e-6a29-5390-824d-40e1fc696a07"))
 		(instances (project "vcu_baseboard" (path "/31a881ad-bb07-5273-8446-c13cd60cde6b/84982637-0a99-52be-b142-c9a17bcbc0d4" (reference "F1101") (unit 1))))

@@ -61,7 +61,7 @@ C("C207", "1u", "BK_BIAS", "GND", B, fp=C0603, spec="at pin 8")
 R("R206", "100k", "+5V2_SOM", "BK_FB", B, spec="1%, 0402 (feedback top; at pin 11)")
 R("R207", "24k3", "BK_FB", "GND", B, mpn="0402WGF2432TCE", mfr="UNI-ROYAL",
   spec="1%, 0402 (feedback bottom: 1.006 V x (1 + 100 / 24.3) = 5.146 V; 4.97 to 5.29 V over tolerances). "
-       "Order code not looked up, stock not checked. 24.0 k (C25769) gives 5.20 V")
+       "24.0 k (C25769) gives 5.20 V")
 C("C208", "47p", "BK_FB", "+5V2_SOM", B, dnp=True,
   spec="feed-forward position, not fitted: not needed with 100 k on top; the datasheet's equation gives 67 pF")
 R("R208", "100k", "BK_PGOOD", "+3V3", B, spec="1%, 0402 (power good is open drain; reads low while the SOM is off)")

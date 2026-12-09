@@ -24,7 +24,43 @@
         "priority": 0
       },
       {
-        "name": "PackSide",
+        "name": "PackCAN",
+        "track_width": 0.25,
+        "clearance": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0
+      },
+      {
+        "name": "PackVED",
+        "track_width": 0.25,
+        "clearance": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0
+      },
+      {
+        "name": "PackBMS",
         "track_width": 0.25,
         "clearance": 0.2,
         "via_diameter": 0.6,
@@ -173,156 +209,164 @@
     },
     "netclass_patterns": [
       {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "+3V3_ISO"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "+5V_ISO"
       },
       {
-        "netclass": "PackSide",
-        "pattern": "+VED_ISO"
-      },
-      {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "CANA_H"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "CANA_L"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "CANA_TERM_H"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "CANA_TERM_MID"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "CANA_XCVR_H"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "CANA_XCVR_L"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "GND_ISO"
       },
       {
-        "netclass": "PackSide",
-        "pattern": "ISOIN1_A"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN1_M"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN1_Z"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN2_A"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN2_M"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN2_Z"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN3_A"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN3_M"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN3_Z"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN4_A"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN4_M"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN4_Z"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN5_A"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN5_M"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "ISOIN5_Z"
-      },
-      {
-        "netclass": "PackSide",
+        "netclass": "PackCAN",
         "pattern": "ISOPWR_LED"
       },
       {
-        "netclass": "PackSide",
-        "pattern": "J_BMS_CHG"
+        "netclass": "PackVED",
+        "pattern": "+VED_ISO"
       },
       {
-        "netclass": "PackSide",
-        "pattern": "J_BMS_IN4"
+        "netclass": "PackVED",
+        "pattern": "VED_GND"
       },
       {
-        "netclass": "PackSide",
-        "pattern": "J_BMS_IN5"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "J_BMS_LOAD"
-      },
-      {
-        "netclass": "PackSide",
-        "pattern": "J_BMS_PREALARM"
-      },
-      {
-        "netclass": "PackSide",
+        "netclass": "PackVED",
         "pattern": "VED_INA"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackVED",
         "pattern": "VED_J2"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackVED",
         "pattern": "VED_J3"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackVED",
         "pattern": "VED_J4"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackVED",
         "pattern": "VED_OUTB"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackVED",
         "pattern": "VED_SHUNT_RX"
       },
       {
-        "netclass": "PackSide",
+        "netclass": "PackVED",
         "pattern": "VED_SHUNT_TX"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "BMS_COM"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN1_A"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN1_M"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN1_Z"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN2_A"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN2_M"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN2_Z"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN3_A"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN3_M"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN3_Z"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN4_A"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN4_M"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN4_Z"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN5_A"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN5_M"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "ISOIN5_Z"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "J_BMS_CHG"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "J_BMS_IN4"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "J_BMS_IN5"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "J_BMS_LOAD"
+      },
+      {
+        "netclass": "PackBMS",
+        "pattern": "J_BMS_PREALARM"
       },
       {
         "netclass": "Input",

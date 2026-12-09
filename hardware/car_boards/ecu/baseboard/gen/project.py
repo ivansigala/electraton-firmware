@@ -18,7 +18,7 @@ import barrier_check  # noqa: E402
 NETCLASSES = [
     # name, track, clearance, via dia, via drill, diff pair width, diff pair gap, nets (patterns)
     ("Default", 0.15, 0.15, 0.6, 0.3, 0.2, 0.2, []),
-    ("PackSide", 0.25, 0.2, 0.6, 0.3, 0.2, 0.2, barrier_check.pack_side()),
+    *[(name, 0.25, 0.2, 0.6, 0.3, 0.2, 0.2, nets) for name, nets in barrier_check.domains().items()],
     ("Input", 1.0, 0.25, 0.8, 0.4, 0.2, 0.2, ["+12V_IN", "+12V_FUSED", "+12V_PROT", "BK_SW"]),
     ("Power", 0.5, 0.2, 0.8, 0.4, 0.2, 0.2, ["+12V_VTX", "+5V2_SOM", "+5V", "+3V3_M2", "M2B_SW", "AMP_OUT_*", "SPK_*"]),
     ("Rail", 0.3, 0.15, 0.6, 0.3, 0.2, 0.2, ["+3V3", "+1V8", "+3V3_SD", "+3V3_DBG", "+1V8_MAG", "VMEAS_3V3", "VBUS_DBG"]),
@@ -28,20 +28,49 @@ NETCLASSES = [
     ("CAN", 0.25, 0.2, 0.6, 0.3, 0.25, 0.2, ["CANB_H", "CANB_L"]),
 ]
 
-RULES = """(version 1)
+PACK = list(barrier_check.DOMAINS)
 
-(rule barrier
-  (condition "A.NetClass == 'PackSide' && B.NetClass != 'PackSide'")
-  (constraint clearance (min 4mm)))
 
-(rule barrier_at_the_module
-  (condition "A.NetClass == 'PackSide' && B.NetClass != 'PackSide' && (A.memberOfFootprint('U601') || B.memberOfFootprint('U601'))")
-  (constraint clearance (min 3.5mm)))
+def _rules():
+    """The barrier: 4 mm between each pack-side domain and the chassis side, 1 mm between two pack-side domains
+    (they can differ by the pack voltage when a battery cable is open). Exceptions follow the general rules, because
+    the rule that comes later in the file wins. They apply only between two pads of the same part: the module U601
+    gives about 3.6 mm between its own pins; the two fallback links of the VE.Direct port (R711, JP701) join two
+    domains only when someone fits them."""
+    out = ["(version 1)"]
+    for d in PACK:
+        others = " && ".join(f"B.NetClass != '{o}'" for o in PACK)
+        out.append(f"""
+(rule barrier_{d}
+  (condition "A.NetClass == '{d}' && {others}")
+  (constraint clearance (min 4mm)))""")
+    for i, d in enumerate(PACK):
+        for o in PACK[i + 1:]:
+            out.append(f"""
+(rule between_{d}_{o}
+  (condition "(A.NetClass == '{d}' && B.NetClass == '{o}') || (A.NetClass == '{o}' && B.NetClass == '{d}')")
+  (constraint clearance (min 1mm)))""")
+    out.append("""
+(rule barrier_inside_the_module
+  (condition "A.memberOfFootprint('U601') && B.memberOfFootprint('U601')")
+  (constraint clearance (min 3mm)))
+
+(rule ved_fallback_link_R711
+  (condition "A.memberOfFootprint('R711') && B.memberOfFootprint('R711')")
+  (constraint clearance (min 0.2mm)))
+
+(rule ved_fallback_link_JP701
+  (condition "A.memberOfFootprint('JP701') && B.memberOfFootprint('JP701')")
+  (constraint clearance (min 0.2mm)))
 
 (rule input_width
   (condition "A.NetClass == 'Input'")
   (constraint track_width (min 0.8mm)))
-"""
+""")
+    return "\n".join(out)
+
+
+RULES = _rules()
 
 
 def main():

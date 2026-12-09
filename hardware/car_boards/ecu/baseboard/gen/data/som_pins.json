@@ -963,7 +963,7 @@
 58,
 "USB2_VBUS_3V3",
 "USB2_VBUS_DET",
-"port not used: 100 k to ground"
+"host port: VBUS detection not used, 100 k to ground"
 ],
 [
 "J802",
@@ -990,8 +990,8 @@
 "J802",
 62,
 "USB2_DN",
-"TP_USB2_DN",
-"USB2 not used (the radio card has no USB): test pad only"
+"USB2_DN",
+"USB-C host port, D-"
 ],
 [
 "J802",
@@ -1004,8 +1004,8 @@
 "J802",
 64,
 "USB2_DP",
-"TP_USB2_DP",
-"USB2 not used: test pad only"
+"USB2_DP",
+"USB-C host port, D+"
 ],
 [
 "J802",
@@ -1102,8 +1102,8 @@
 "J802",
 78,
 "ADC_IN2",
-"ADC_IN2",
-"unused ADC input: to ground through a 0 ohm link (the processor's data sheet, table 4)"
+"USBH_CC1_SENSE",
+"CC1 of the USB host port through a 1:2 divider: software sees a device attach"
 ],
 [
 "J802",
@@ -1116,8 +1116,8 @@
 "J802",
 80,
 "ADC_IN3",
-"ADC_IN3",
-"unused ADC input: to ground through a 0 ohm link"
+"USBH_CC2_SENSE",
+"CC2 of the USB host port through a 1:2 divider"
 ],
 [
 "J803",
@@ -1221,8 +1221,8 @@
 "J803",
 15,
 "PDM_DATA1",
-"ETH2_INT_N",
-"VTX-port PHY interrupt (low = active), through a link; Linux polls the link without it"
+"USBH_VBUS_EN",
+"VBUS enable of the USB host port (high = on, 100 k pull-down: off at reset)"
 ],
 [
 "J803",

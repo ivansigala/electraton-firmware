@@ -13,9 +13,9 @@ B = block(11, "VTX: +12V_VTX behind a 3 A fuse, J_VTX with the telemetry UART an
 
 # ---------------------------------------------------------------------------- 11.1 supply of the VTX
 add("F1101", "Device:Fuse", "3A", "Fuse:Fuse_Littelfuse-NANO2-451_453", {1: "+12V_PROT", 2: "+12V_VTX"}, B,
-    mpn="0451003.MRL", mfr="Littelfuse",
+    mpn="0451003.MRL", mfr="Littelfuse", lcsc="C13982",
     spec="3 A very fast acting, 125 V, 22.7 mohm cold, melting I2t 1.65 A2s: the 3 A element of the input fuse's "
-         "series, same footprint. Order code not looked up, stock not checked. Opens before the 7 A input fuse "
+         "series, same footprint. Opens before the 7 A input fuse "
          "(a sixth of its I2t), so a short in the VTX cable does not take the board down")
 C("C1101", "10u", "+12V_VTX", "GND", B, fp=C1206, spec="at J_VTX")
 C("C1102", "100n", "+12V_VTX", "GND", B, fp=C0603, spec="at J_VTX")

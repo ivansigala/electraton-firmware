@@ -20,7 +20,7 @@ from kit import NC, PARTS, Part  # noqa: E402,F401
 SHEETS = ["b01_power_entry", "b02_som_supply", "b03_som_connectors", "b04_traction_can", "b05_chassis_can",
           "b06_pack_supply", "b07_vedirect", "b08_isolated_inputs", "b09_audio", "b10_sensors", "b11_vtx",
           "b12_ethernet_network", "b13_usb_device", "b14_debug", "b15_storage_clock", "b16_wifi", "b17_mechanical",
-          "b18_display", "b19_ethernet_vtx"]
+          "b18_display", "b19_ethernet_vtx", "b20_usb_host"]
 ONLY = {int(n) for n in os.environ.get("VCU_BLOCKS", "").replace(",", " ").split()}
 MISSING = []
 for _name in SHEETS:
@@ -33,7 +33,7 @@ for _name in SHEETS:
     importlib.import_module("blocks." + _name)
 
 # Rails that are fed through a connector, a passive part or a module without a power-output pin: ERC needs a flag.
-_FLAGS = ["GND", "GND_ISO", "+12V_IN", "+12V_PROT", "+5V2_SOM", "+5V", "+3V3", "+1V8", "+3V3_M2", "+12V_VTX",
+_FLAGS = ["GND", "GND_ISO", "VED_GND", "BMS_COM", "+12V_IN", "+12V_PROT", "+5V2_SOM", "+5V", "+3V3", "+1V8", "+3V3_M2", "+12V_VTX",
           "+3V3_SD", "VMEAS_3V3", "+5V_ISO", "VBUS_DBG"]
 
 

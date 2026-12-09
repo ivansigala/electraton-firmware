@@ -47,10 +47,11 @@ def _symbols():
     return phy, jack
 
 
-def eth_port(B, n, P, addr, name, links, soc_port):
+def eth_port(B, n, P, addr, name, links, soc_port, int_to_som=True):
     """Add one port to sheet `n` (block title B). P = net prefix ("ETH" or "ETH2"), addr = PHY address (1 to 7),
     name = what the jack is marked with, links = True puts 0 ohm links between the PHY's reset and interrupt pins and
-    the SOM (the PHY then also works with the links removed), soc_port = the SOM's pad group, for the texts."""
+    the SOM (the PHY then also works with the links removed), soc_port = the SOM's pad group, for the texts,
+    int_to_som = False leaves the interrupt on the PHY side only, with its pull-up and a test pad (Linux polls)."""
     assert 1 <= addr <= 7, "address 0 is the broadcast address"
     PHY, JACK = _symbols()
 
@@ -118,12 +119,15 @@ def eth_port(B, n, P, addr, name, links, soc_port):
     phy_refs = [ref("U", 1)] + rx_refs + [ref("R", 13), ref("R", 15), ref("R", 14)]
     if links:
         R(ref("R", 28), "0", f"{P}_RST_N", rst_phy, B, spec="1%, 0402 (link: remove it if Linux cannot drive this pad)")
-        R(ref("R", 29), "0", f"{P}_INT_N", int_phy, B, spec="1%, 0402 (link: without it Linux polls the PHY)")
+        if int_to_som:
+            R(ref("R", 29), "0", f"{P}_INT_N", int_phy, B, spec="1%, 0402 (link: without it Linux polls the PHY)")
         TPT(ref("TP", 6), rst_phy, B)
         TPT(ref("TP", 7), f"{P}_RST_N", B)
         TPT(ref("TP", 8), int_phy, B)
-        TPT(ref("TP", 9), f"{P}_INT_N", B)
-        phy_refs += [ref("TP", 6), ref("R", 28), ref("TP", 7), ref("R", 16), ref("TP", 8), ref("R", 29), ref("TP", 9)]
+        phy_refs += [ref("TP", 6), ref("R", 28), ref("TP", 7), ref("R", 16), ref("TP", 8)]
+        if int_to_som:
+            TPT(ref("TP", 9), f"{P}_INT_N", B)
+            phy_refs += [ref("R", 29), ref("TP", 9)]
     else:
         phy_refs += [ref("R", 16)]
     phy_refs += [ref("R", 18), ref("R", 19), ref("TP", 4), ref("R", 20), ref("R", 21), ref("R", 22), ref("R", 17),
@@ -174,7 +178,7 @@ def eth_port(B, n, P, addr, name, links, soc_port):
              "(the PHY's limit), drive 0.2 mW max. Pads 1 and 3 crystal, 2 and 4 lid. The PHY wants 50 ppm in total. The 12 pF "
              "is from the distributor's listing, not from the maker's sheet")
     C(ref("C", 1), "18p", f"{P}_XI", "GND", B, rating="50V C0G 0402",
-      spec="load capacitor: 18 / 2 + 3 pF of pins and pads = 12 pF. No order code yet (15 pF is C1548)")
+      spec="load capacitor: 18 / 2 + 3 pF of pins and pads = 12 pF (15 pF, C1548, if the measured frequency is low)")
     C(ref("C", 2), "18p", f"{P}_XO_X", "GND", B, rating="50V C0G 0402", spec="load capacitor, as the other one")
     R(ref("R", 24), "0", f"{P}_XO_X", f"{P}_XO", B,
       spec="1%, 0402 (place for a series resistor if the measured drive level is above the crystal's 0.2 mW)")

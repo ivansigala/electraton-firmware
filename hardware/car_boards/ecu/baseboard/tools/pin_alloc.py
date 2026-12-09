@@ -44,7 +44,7 @@ ALLOC = {
  # traction CAN on FlexCAN1, I2S on SAI1 (straps 2 and 3)
  "PDM_CLK": ("FlexCAN1 TX to the isolated transceiver (traction bus, can0)", "Linux", "CANA_TXD"),
  "PDM_DATA0": ("FlexCAN1 RX from the isolated transceiver", "Linux", "CANA_RXD"),
- "PDM_DATA1": ("VTX-port PHY interrupt (low = active), through a link; Linux polls the link without it", "Linux", "ETH2_INT_N"),
+ "PDM_DATA1": ("VBUS enable of the USB host port (high = on, 100 k pull-down: off at reset)", "Linux", "USBH_VBUS_EN"),
  "SAI1_TXFS": ("SAI1 frame clock to the amplifier. BOOT strap 2", "Linux", "I2S_LRCLK"),
  "SAI1_TXC": ("SAI1 bit clock to the amplifier", "Linux", "I2S_BCLK"),
  "SAI1_TXD0": ("SAI1 data to the amplifier. BOOT strap 3", "Linux", "I2S_DOUT"),
@@ -118,9 +118,9 @@ ALLOC = {
  "USB1_VBUS_3V3": ("3.3 V logic: high when the device port's VBUS is present", "Linux", "USB1_VBUS_DET"),
  "USB1_RXN": ("ends on a no-connect ball: " + NC, "-", ""), "USB1_RXP": ("ends on a no-connect ball: " + NC, "-", ""),
  "USB1_TXN": ("ends on a no-connect ball: " + NC, "-", ""), "USB1_TXP": ("ends on a no-connect ball: " + NC, "-", ""),
- "USB2_DN": ("USB2 not used (the radio card has no USB): " + TP, "-", "TP_USB2_DN"), "USB2_DP": ("USB2 not used: " + TP, "-", "TP_USB2_DP"),
+ "USB2_DN": ("USB-C host port, D-", "Linux", "USB2_DN"), "USB2_DP": ("USB-C host port, D+", "Linux", "USB2_DP"),
  "USB2_ID": (TP, "-", "TP_USB2_ID"),
- "USB2_VBUS_3V3": ("port not used: 100 k to ground", "-", "USB2_VBUS_DET"),
+ "USB2_VBUS_3V3": ("host port: VBUS detection not used, 100 k to ground", "-", "USB2_VBUS_DET"),
  # LVDS
  **{n: ("LVDS to the display connector, 100 ohm pair", "Linux", n) for n in
     ("LVDS_TX0_P", "LVDS_TX0_N", "LVDS_TX1_P", "LVDS_TX1_N", "LVDS_TX2_P", "LVDS_TX2_N", "LVDS_TX3_P", "LVDS_TX3_N", "LVDS_CLK_P", "LVDS_CLK_N")},
@@ -132,8 +132,8 @@ ALLOC = {
  "TAMPER0": ("100 k to ground, as NXP's base board", "-", "TAMPER0"), "TAMPER1": ("100 k to ground, as NXP's base board", "-", "TAMPER1"),
  "ADC_IN0": ("12 V input voltage through a divider (1.8 V full scale)", "Linux", "VIN_SENSE"),
  "ADC_IN1": ("5.2 V rail through a divider", "Linux", "V5_SENSE"),
- "ADC_IN2": ("unused ADC input: to ground through a 0 ohm link (the processor's data sheet, table 4)", "-", "ADC_IN2"),
- "ADC_IN3": ("unused ADC input: to ground through a 0 ohm link", "-", "ADC_IN3"),
+ "ADC_IN2": ("CC1 of the USB host port through a 1:2 divider: software sees a device attach", "Linux", "USBH_CC1_SENSE"),
+ "ADC_IN3": ("CC2 of the USB host port through a 1:2 divider", "Linux", "USBH_CC2_SENSE"),
  "N115339742": ("unnamed net on the SOM: " + NC, "-", ""),
  # measurement connector
  "FT_SCL": (TP, "-", "TP_FT_SCL"), "FT_SDA": (TP, "-", "TP_FT_SDA"), "FT_IO_NINT": (TP, "-", "TP_FT_NINT"),
