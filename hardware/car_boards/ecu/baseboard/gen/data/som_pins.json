@@ -1,0 +1,1906 @@
+[
+[
+"J801",
+1,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+2,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+3,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+4,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+5,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+6,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+7,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+8,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+9,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+10,
+"BB_VSYS_5V",
+"+5V2_SOM",
+"5.2 V into the SOM"
+],
+[
+"J801",
+11,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+12,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+13,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+14,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+15,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+16,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+17,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+18,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+19,
+"VDD_1V8",
+"+1V8",
+"1.8 V from the SOM: PHY I/O pull-ups, JTAG reference, M.2 signalling"
+],
+[
+"J801",
+20,
+"VDD_1V8",
+"+1V8",
+"1.8 V from the SOM: PHY I/O pull-ups, JTAG reference, M.2 signalling"
+],
+[
+"J801",
+21,
+"VDD_1V8",
+"+1V8",
+"1.8 V from the SOM: PHY I/O pull-ups, JTAG reference, M.2 signalling"
+],
+[
+"J801",
+22,
+"VDD_1V8",
+"+1V8",
+"1.8 V from the SOM: PHY I/O pull-ups, JTAG reference, M.2 signalling"
+],
+[
+"J801",
+23,
+"VDD_1V8",
+"+1V8",
+"1.8 V from the SOM: PHY I/O pull-ups, JTAG reference, M.2 signalling"
+],
+[
+"J801",
+24,
+"VDD_1V8",
+"+1V8",
+"1.8 V from the SOM: PHY I/O pull-ups, JTAG reference, M.2 signalling"
+],
+[
+"J801",
+25,
+"VDD_1V8",
+"+1V8",
+"1.8 V from the SOM: PHY I/O pull-ups, JTAG reference, M.2 signalling"
+],
+[
+"J801",
+26,
+"VDD_1V8",
+"+1V8",
+"1.8 V from the SOM: PHY I/O pull-ups, JTAG reference, M.2 signalling"
+],
+[
+"J801",
+27,
+"PMIC_SCLL",
+"I2C1_SCL_1V8",
+"I2C1 at 1.8 V, to the M.2 card's I/O expander (pin 60) through a 0 ohm link"
+],
+[
+"J801",
+28,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+29,
+"PMIC_SDAL",
+"I2C1_SDA_1V8",
+"I2C1 at 1.8 V, to the M.2 card's I/O expander (pin 58) through a 0 ohm link"
+],
+[
+"J801",
+30,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+31,
+"PMIC_SCLH",
+"",
+"same node as I2C1_SCL on the SOM: not connected"
+],
+[
+"J801",
+32,
+"PMIC_NINT",
+"PMIC_INT_N",
+"PMIC interrupt, open drain: pull-up to +1V8, to CLKO2 used as a GPIO (Linux's PMIC driver needs it)"
+],
+[
+"J801",
+33,
+"PMIC_SDAH",
+"",
+"same node as I2C1_SDA on the SOM: not connected"
+],
+[
+"J801",
+34,
+"PMIC_32K_OUT",
+"TP_PMIC_32K",
+"test pad only (the radio card, revision A3, needs no slow clock)"
+],
+[
+"J801",
+35,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+36,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+37,
+"ENET1_MDC",
+"ETH_MDC",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+38,
+"ENET1_TD3",
+"ETH_TD3",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+39,
+"ENET1_MDIO",
+"ETH_MDIO",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+40,
+"ENET1_TD2",
+"ETH_TD2",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+41,
+"ENET1_RD3",
+"ETH_RD3",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+42,
+"ENET1_TD1",
+"ETH_TD1",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+43,
+"ENET1_RD2",
+"ETH_RD2",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+44,
+"ENET1_TD0",
+"ETH_TD0",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+45,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+46,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+47,
+"ENET1_RD1",
+"ETH_RD1",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+48,
+"ENET1_TX_CTL",
+"ETH_TX_CTL",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+49,
+"ENET1_RD0",
+"ETH_RD0",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+50,
+"ENET1_TXC",
+"ETH_TXC",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+51,
+"ENET1_RX_CTL",
+"ETH_RX_CTL",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+52,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+53,
+"ENET1_RXC",
+"ETH_RXC",
+"RGMII to the network port's PHY, 1.8 V"
+],
+[
+"J801",
+54,
+"ENET2_MDC",
+"ETH2_MDC",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+55,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+56,
+"ENET2_MDIO",
+"ETH2_MDIO",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+57,
+"ENET2_RD3",
+"ETH2_RD3",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+58,
+"ENET2_TD3",
+"ETH2_TD3",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+59,
+"ENET2_RD2",
+"ETH2_RD2",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+60,
+"ENET2_TD2",
+"ETH2_TD2",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+61,
+"ENET2_RD1",
+"ETH2_RD1",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+62,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+63,
+"ENET2_RD0",
+"ETH2_RD0",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+64,
+"ENET2_TD1",
+"ETH2_TD1",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+65,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+66,
+"ENET2_TD0",
+"ETH2_TD0",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+67,
+"ENET2_RX_CTL",
+"ETH2_RX_CTL",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+68,
+"ENET2_TX_CTL",
+"ETH2_TX_CTL",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+69,
+"ENET2_RXC",
+"ETH2_RXC",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+70,
+"ENET2_TXC",
+"ETH2_TXC",
+"RGMII to the VTX port's PHY, 1.8 V"
+],
+[
+"J801",
+71,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+72,
+"GND",
+"GND",
+"ground"
+],
+[
+"J801",
+73,
+"CLKO04",
+"RTC_INT_N",
+"RTC interrupt (open drain, pull-up to +1V8)"
+],
+[
+"J801",
+74,
+"JTAG_TDO",
+"JTAG_TDO",
+"debug header; link option to the M.2 UART (LPUART5)"
+],
+[
+"J801",
+75,
+"CLKO03",
+"M2_WL_EN",
+"M.2 pin 23, Wi-Fi enable (1.8 V, high = on, 100 k to ground)"
+],
+[
+"J801",
+76,
+"JTAG_TCK",
+"JTAG_TCK",
+"debug header; link option to the M.2 UART"
+],
+[
+"J801",
+77,
+"CLKO02",
+"PMIC_INT_N",
+"PMIC interrupt input (1.8 V)"
+],
+[
+"J801",
+78,
+"JTAG_TMS",
+"JTAG_TMS",
+"debug header; link option to the M.2 UART"
+],
+[
+"J801",
+79,
+"CLKO01",
+"M2_WL_WAKE_N",
+"M.2 pin 21, Wi-Fi wake to host (1.8 V open drain, 10 k to +1V8)"
+],
+[
+"J801",
+80,
+"JTAG_TDI",
+"JTAG_TDI",
+"debug header; link option to the M.2 UART"
+],
+[
+"J802",
+1,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+2,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+3,
+"DSI_CLK_N",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+4,
+"LVDS_TX3_P",
+"LVDS_TX3_P",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+5,
+"DSI_CLK_P",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+6,
+"LVDS_TX3_N",
+"LVDS_TX3_N",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+7,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+8,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+9,
+"DSI_D0_N",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+10,
+"LVDS_TX2_P",
+"LVDS_TX2_P",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+11,
+"DSI_D0_P",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+12,
+"LVDS_TX2_N",
+"LVDS_TX2_N",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+13,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+14,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+15,
+"DSI_D1_N",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+16,
+"LVDS_CLK_P",
+"LVDS_CLK_P",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+17,
+"DSI_D1_P",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+18,
+"LVDS_CLK_N",
+"LVDS_CLK_N",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+19,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+20,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+21,
+"DSI_D2_N",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+22,
+"LVDS_TX1_P",
+"LVDS_TX1_P",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+23,
+"DSI_D2_P",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+24,
+"LVDS_TX1_N",
+"LVDS_TX1_N",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+25,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+26,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+27,
+"DSI_D3_N",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+28,
+"LVDS_TX0_P",
+"LVDS_TX0_P",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+29,
+"DSI_D3_P",
+"",
+"MIPI DSI, not used: not connected"
+],
+[
+"J802",
+30,
+"LVDS_TX0_N",
+"LVDS_TX0_N",
+"LVDS to the display connector, 100 ohm pair"
+],
+[
+"J802",
+31,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+32,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+33,
+"CSI_D1_P",
+"",
+"MIPI CSI, not used: not connected"
+],
+[
+"J802",
+34,
+"USB1_RXN",
+"",
+"ends on a no-connect ball: not connected"
+],
+[
+"J802",
+35,
+"CSI_D1_N",
+"",
+"MIPI CSI, not used: not connected"
+],
+[
+"J802",
+36,
+"USB1_RXP",
+"",
+"ends on a no-connect ball: not connected"
+],
+[
+"J802",
+37,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+38,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+39,
+"CSI_D0_P",
+"",
+"MIPI CSI, not used: not connected"
+],
+[
+"J802",
+40,
+"USB1_TXN",
+"",
+"ends on a no-connect ball: not connected"
+],
+[
+"J802",
+41,
+"CSI_D0_N",
+"",
+"MIPI CSI, not used: not connected"
+],
+[
+"J802",
+42,
+"USB1_TXP",
+"",
+"ends on a no-connect ball: not connected"
+],
+[
+"J802",
+43,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+44,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+45,
+"CSI_CLK_P",
+"",
+"MIPI CSI, not used: not connected"
+],
+[
+"J802",
+46,
+"USB1_VBUS_3V3",
+"USB1_VBUS_DET",
+"3.3 V logic: high when the device port's VBUS is present"
+],
+[
+"J802",
+47,
+"CSI_CLK_N",
+"",
+"MIPI CSI, not used: not connected"
+],
+[
+"J802",
+48,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+49,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+50,
+"USB1_DN",
+"USB1_DN",
+"USB-C device port, D-"
+],
+[
+"J802",
+51,
+"N115339742",
+"",
+"unnamed net on the SOM: not connected"
+],
+[
+"J802",
+52,
+"USB1_DP",
+"USB1_DP",
+"USB-C device port, D+"
+],
+[
+"J802",
+53,
+"NVCC_BBSM_1V8",
+"TP_NVCC_BBSM",
+"test pad only"
+],
+[
+"J802",
+54,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+55,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+56,
+"USB1_ID",
+"TP_USB1_ID",
+"test pad only"
+],
+[
+"J802",
+57,
+"POR_B",
+"POR_B",
+"test pad and the debug header's reset pin through a diode (1.8 V)"
+],
+[
+"J802",
+58,
+"USB2_VBUS_3V3",
+"USB2_VBUS_DET",
+"port not used: 100 k to ground"
+],
+[
+"J802",
+59,
+"TAMPER1",
+"TAMPER1",
+"100 k to ground, as NXP's base board"
+],
+[
+"J802",
+60,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+61,
+"TAMPER0",
+"TAMPER0",
+"100 k to ground, as NXP's base board"
+],
+[
+"J802",
+62,
+"USB2_DN",
+"TP_USB2_DN",
+"USB2 not used (the radio card has no USB): test pad only"
+],
+[
+"J802",
+63,
+"PMIC_ON_REQ",
+"TP_PMIC_ON_REQ",
+"test pad only"
+],
+[
+"J802",
+64,
+"USB2_DP",
+"TP_USB2_DP",
+"USB2 not used: test pad only"
+],
+[
+"J802",
+65,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+66,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+67,
+"CLKIN1",
+"",
+"not connected (100 k to ground on the SOM)"
+],
+[
+"J802",
+68,
+"USB2_ID",
+"TP_USB2_ID",
+"test pad only"
+],
+[
+"J802",
+69,
+"CLKIN2",
+"",
+"not connected (100 k to ground on the SOM)"
+],
+[
+"J802",
+70,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+71,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+72,
+"ADC_IN0",
+"VIN_SENSE",
+"12 V input voltage through a divider (1.8 V full scale)"
+],
+[
+"J802",
+73,
+"PMIC_STBY_REQ",
+"TP_PMIC_STBY_REQ",
+"test pad only"
+],
+[
+"J802",
+74,
+"ADC_IN1",
+"V5_SENSE",
+"5.2 V rail through a divider"
+],
+[
+"J802",
+75,
+"ONOFF",
+"ONOFF",
+"on/off push button to ground (1.8 V backup domain)"
+],
+[
+"J802",
+76,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+77,
+"SYS_NRST",
+"SYS_NRST",
+"reset push button to ground (PMIC cold reset)"
+],
+[
+"J802",
+78,
+"ADC_IN2",
+"TP_ADC_IN2",
+"test pad only"
+],
+[
+"J802",
+79,
+"GND",
+"GND",
+"ground"
+],
+[
+"J802",
+80,
+"ADC_IN3",
+"TP_ADC_IN3",
+"test pad only"
+],
+[
+"J803",
+1,
+"UART1_TXD",
+"CON_A55_TX",
+"LPUART1 TX, Linux console, to the debug bridge through the buffer. BOOT strap 0"
+],
+[
+"J803",
+2,
+"I2C1_SDA",
+"I2C1_SDA",
+"LPI2C1: amplifier control, RTC. Pull-ups are on the SOM"
+],
+[
+"J803",
+3,
+"UART1_RXD",
+"CON_A55_RX",
+"LPUART1 RX, Linux console"
+],
+[
+"J803",
+4,
+"I2C1_SCL",
+"I2C1_SCL",
+"LPI2C1"
+],
+[
+"J803",
+5,
+"UART2_TXD",
+"CON_M33_TX",
+"LPUART2 TX, M33 console, to the debug bridge through the buffer. BOOT strap 1 (10 k pull-up on the SOM)"
+],
+[
+"J803",
+6,
+"I2C2_SDA",
+"TP_I2C2_SDA",
+"the PMIC's bus: test pad only"
+],
+[
+"J803",
+7,
+"UART2_RXD",
+"CON_M33_RX",
+"LPUART2 RX, M33 console"
+],
+[
+"J803",
+8,
+"I2C2_SCL",
+"TP_I2C2_SCL",
+"the PMIC's bus: test pad only"
+],
+[
+"J803",
+9,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+10,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+11,
+"PDM_CLK",
+"CANA_TXD",
+"FlexCAN1 TX to the isolated transceiver (traction bus, can0)"
+],
+[
+"J803",
+12,
+"SAI1_TXFS",
+"I2S_LRCLK",
+"SAI1 frame clock to the amplifier. BOOT strap 2"
+],
+[
+"J803",
+13,
+"PDM_DATA0",
+"CANA_RXD",
+"FlexCAN1 RX from the isolated transceiver"
+],
+[
+"J803",
+14,
+"SAI1_TXC",
+"I2S_BCLK",
+"SAI1 bit clock to the amplifier"
+],
+[
+"J803",
+15,
+"PDM_DATA1",
+"ETH2_INT_N",
+"VTX-port PHY interrupt (low = active), through a link; Linux polls the link without it"
+],
+[
+"J803",
+16,
+"SAI1_TXD0",
+"I2S_DOUT",
+"SAI1 data to the amplifier. BOOT strap 3"
+],
+[
+"J803",
+17,
+"WDOG_B",
+"TP_WDOG_B",
+"test pad only"
+],
+[
+"J803",
+18,
+"SAI1_RXD0",
+"ETH2_RST_N",
+"VTX-port PHY reset (low = reset), through a link; the PHY starts on its own pull-up without it"
+],
+[
+"J803",
+19,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+20,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+21,
+"GPIO_IO05",
+"VTX_RX",
+"LPUART6 RX from the VTX"
+],
+[
+"J803",
+22,
+"GPIO_IO00",
+"BARO_SDA",
+"LPI2C3 SDA, barometer"
+],
+[
+"J803",
+23,
+"GPIO_IO04",
+"VTX_TX",
+"LPUART6 TX to the VTX"
+],
+[
+"J803",
+24,
+"GPIO_IO01",
+"BARO_SCL",
+"LPI2C3 SCL, barometer"
+],
+[
+"J803",
+25,
+"GPIO_IO07",
+"AMP_FAULT_N",
+"amplifier fault (low = fault, pulled up)"
+],
+[
+"J803",
+26,
+"GPIO_IO03",
+"MAG_SCL",
+"LPI2C4 SCL, magnetometer"
+],
+[
+"J803",
+27,
+"GPIO_IO06",
+"AMP_PDN_N",
+"amplifier power-down (low = off, pulled down)"
+],
+[
+"J803",
+28,
+"GPIO_IO02",
+"MAG_SDA",
+"LPI2C4 SDA, magnetometer"
+],
+[
+"J803",
+29,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+30,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+31,
+"GPIO_IO09",
+"LVDS_EN",
+"LVDS backlight and panel enable (pulled down)"
+],
+[
+"J803",
+32,
+"GPIO_IO11",
+"M2_PD_N",
+"M.2 pin 56, the card's power-down input (high = card on, 100 k to ground); raised at least 1 ms after the 3.3 V is up"
+],
+[
+"J803",
+33,
+"GPIO_IO08",
+"LVDS_BL_PWM",
+"TPM6 channel 0: LVDS backlight PWM"
+],
+[
+"J803",
+34,
+"GPIO_IO10",
+"M2_3V3_EN",
+"enable of the M.2 socket's 3.3 V buck (high = on, 100 k to ground)"
+],
+[
+"J803",
+35,
+"GPIO_IO13",
+"VED_RX",
+"LPUART8 RX, VE.Direct data from the SmartShunt"
+],
+[
+"J803",
+36,
+"GPIO_IO18",
+"IMU_CS_N",
+"LPSPI4 PCS0, IMU chip select"
+],
+[
+"J803",
+37,
+"GPIO_IO12",
+"VED_TX",
+"LPUART8 TX to the SmartShunt through the isolator (link not fitted)"
+],
+[
+"J803",
+38,
+"GPIO_IO19",
+"IMU_MISO",
+"LPSPI4 SIN, data from the IMU"
+],
+[
+"J803",
+39,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+40,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+41,
+"GPIO_IO15",
+"GNSS_TXD",
+"LPUART3 RX from the GNSS receiver"
+],
+[
+"J803",
+42,
+"GPIO_IO14",
+"GNSS_RXD",
+"LPUART3 TX to the GNSS receiver"
+],
+[
+"J803",
+43,
+"GPIO_IO16",
+"ISO_IN4_N",
+"isolated input 4 (controller key line), low = voltage present"
+],
+[
+"J803",
+44,
+"GPIO_IO17",
+"ISO_IN5_N",
+"isolated input 5 (spare), low = voltage present"
+],
+[
+"J803",
+45,
+"GPIO_IO22",
+"BMS_LOAD_OK_N",
+"BMS Load disconnect, low = BMS output high = discharge allowed"
+],
+[
+"J803",
+46,
+"GPIO_IO21",
+"IMU_SCK",
+"LPSPI4 SCK"
+],
+[
+"J803",
+47,
+"GPIO_IO24",
+"BMS_PREALARM_N",
+"BMS Pre-alarm, low = BMS output high = pre-alarm"
+],
+[
+"J803",
+48,
+"GPIO_IO20",
+"IMU_MOSI",
+"LPSPI4 SOUT, data to the IMU"
+],
+[
+"J803",
+49,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+50,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+51,
+"GPIO_IO25",
+"CANB_TXD",
+"FlexCAN2 TX to the chassis transceiver (can1)"
+],
+[
+"J803",
+52,
+"GPIO_IO23",
+"BMS_CHG_OK_N",
+"BMS Charge disconnect, low = BMS output high = charge allowed"
+],
+[
+"J803",
+53,
+"GPIO_IO26",
+"IMU_INT1",
+"IMU interrupt 1, through a link"
+],
+[
+"J803",
+54,
+"GPIO_IO27",
+"CANB_RXD",
+"FlexCAN2 RX from the chassis transceiver"
+],
+[
+"J803",
+55,
+"NVCC_SD2",
+"NVCC_SD2",
+"reference of the card-detect pull-up (1.8 or 3.3 V)"
+],
+[
+"J803",
+56,
+"GPIO_IO28",
+"ETH_INT_N",
+"network-port PHY interrupt (low = active)"
+],
+[
+"J803",
+57,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+58,
+"GPIO_IO29",
+"ETH_RST_N",
+"network-port PHY reset (low = reset, pulled down)"
+],
+[
+"J803",
+59,
+"SD2_DATA2",
+"SD2_DATA2",
+"microSD data 2"
+],
+[
+"J803",
+60,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+61,
+"SD2_DATA3",
+"SD2_DATA3",
+"microSD data 3"
+],
+[
+"J803",
+62,
+"SD3_CLK",
+"M2_SDIO_CLK",
+"M.2 SDIO clock, 1.8 V"
+],
+[
+"J803",
+63,
+"SD2_CMD",
+"SD2_CMD",
+"microSD command"
+],
+[
+"J803",
+64,
+"SD3_CMD",
+"M2_SDIO_CMD",
+"M.2 SDIO command, 1.8 V, pull-up to +1V8"
+],
+[
+"J803",
+65,
+"SD2_CLK",
+"SD2_CLK",
+"microSD clock"
+],
+[
+"J803",
+66,
+"SD3_DATA0",
+"M2_SDIO_D0",
+"M.2 SDIO data 0, 1.8 V, pull-up to +1V8"
+],
+[
+"J803",
+67,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+68,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+69,
+"SD2_DATA0",
+"SD2_DATA0",
+"microSD data 0"
+],
+[
+"J803",
+70,
+"SD3_DATA1",
+"M2_SDIO_D1",
+"M.2 SDIO data 1, 1.8 V, pull-up to +1V8"
+],
+[
+"J803",
+71,
+"SD2_DATA1",
+"SD2_DATA1",
+"microSD data 1"
+],
+[
+"J803",
+72,
+"SD3_DATA2",
+"M2_SDIO_D2",
+"M.2 SDIO data 2, 1.8 V, pull-up to +1V8"
+],
+[
+"J803",
+73,
+"SD2_NCD",
+"SD2_CD_N",
+"microSD card detect (pull-up to NVCC_SD2)"
+],
+[
+"J803",
+74,
+"SD3_DATA3",
+"M2_SDIO_D3",
+"M.2 SDIO data 3, 1.8 V, pull-up to +1V8"
+],
+[
+"J803",
+75,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+76,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+77,
+"VSD2_3V3",
+"+3V3_SD",
+"microSD card supply, switched by the SOM"
+],
+[
+"J803",
+78,
+"VSD2_3V3",
+"+3V3_SD",
+"microSD card supply, switched by the SOM"
+],
+[
+"J803",
+79,
+"VSD2_3V3",
+"+3V3_SD",
+"microSD card supply, switched by the SOM"
+],
+[
+"J803",
+80,
+"VSD2_3V3",
+"+3V3_SD",
+"microSD card supply, switched by the SOM"
+],
+[
+"J803",
+81,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+82,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+83,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+84,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+85,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+86,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+87,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+88,
+"GND",
+"GND",
+"ground"
+],
+[
+"J803",
+89,
+"NVCC_GPIO",
+"TP_NVCC_GPIO",
+"test pad only"
+],
+[
+"J803",
+90,
+"NVCC_AON",
+"TP_NVCC_AON",
+"test pad only"
+],
+[
+"J803",
+91,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+92,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+93,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+94,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+95,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+96,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+97,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+98,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+99,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J803",
+100,
+"VDD_3V3",
+"+3V3",
+"3.3 V from the SOM: all base-board logic"
+],
+[
+"J901",
+1,
+"VMEAS_3V3",
+"VMEAS_3V3",
+"3.3 V into the SOM's measurement circuit, from +3V3 through a Schottky; without it the SOM's supply switches stay open"
+],
+[
+"J901",
+2,
+"GND",
+"GND",
+"ground"
+],
+[
+"J901",
+3,
+"FT_SCL",
+"TP_FT_SCL",
+"test pad only"
+],
+[
+"J901",
+4,
+"FT_IO_NINT",
+"TP_FT_NINT",
+"test pad only"
+],
+[
+"J901",
+5,
+"FT_SDA",
+"TP_FT_SDA",
+"test pad only"
+],
+[
+"J901",
+6,
+"FT_IO_NRST",
+"TP_FT_NRST",
+"test pad only"
+],
+[
+"J901",
+7,
+"FT_EECLK",
+"",
+"not connected"
+],
+[
+"J901",
+8,
+"NC",
+"",
+"not connected"
+],
+[
+"J901",
+9,
+"FT_EEDATA",
+"",
+"not connected"
+],
+[
+"J901",
+10,
+"FT_EECS",
+"",
+"not connected"
+],
+[
+"J901",
+11,
+"VMEAS_3V3",
+"VMEAS_3V3",
+"3.3 V into the SOM's measurement circuit, from +3V3 through a Schottky; without it the SOM's supply switches stay open"
+],
+[
+"J901",
+12,
+"GND",
+"GND",
+"ground"
+]
+]

@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "vcu") (type "KiCad") (uri "${KIPRJMOD}/lib/vcu.pretty") (options "") (descr "VCU base board: project footprints"))
+)
