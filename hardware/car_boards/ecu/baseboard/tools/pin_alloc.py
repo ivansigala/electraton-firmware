@@ -132,7 +132,8 @@ ALLOC = {
  "TAMPER0": ("100 k to ground, as NXP's base board", "-", "TAMPER0"), "TAMPER1": ("100 k to ground, as NXP's base board", "-", "TAMPER1"),
  "ADC_IN0": ("12 V input voltage through a divider (1.8 V full scale)", "Linux", "VIN_SENSE"),
  "ADC_IN1": ("5.2 V rail through a divider", "Linux", "V5_SENSE"),
- "ADC_IN2": (TP, "-", "TP_ADC_IN2"), "ADC_IN3": (TP, "-", "TP_ADC_IN3"),
+ "ADC_IN2": ("unused ADC input: to ground through a 0 ohm link (the processor's data sheet, table 4)", "-", "ADC_IN2"),
+ "ADC_IN3": ("unused ADC input: to ground through a 0 ohm link", "-", "ADC_IN3"),
  "N115339742": ("unnamed net on the SOM: " + NC, "-", ""),
  # measurement connector
  "FT_SCL": (TP, "-", "TP_FT_SCL"), "FT_SDA": (TP, "-", "TP_FT_SDA"), "FT_IO_NINT": (TP, "-", "TP_FT_NINT"),

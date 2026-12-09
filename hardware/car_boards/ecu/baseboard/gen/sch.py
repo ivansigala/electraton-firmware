@@ -937,7 +937,7 @@ def main():
     fx, fy = 20, 45 + ((len(blocks) + 3) // 4) * 45 + 10
     root.text("ERC power flags", fx, fy, size=2.5, bold=True)
     for i, net in enumerate(design.POWER_FLAGS):
-        px, py = snap(fx + 10 + (i % 8) * 30, G), snap(fy + 15, G)
+        px, py = snap(fx + 10 + (i % 8) * 30, G), snap(fy + 15 + (i // 8) * 25, G)     # eight to a row
         root.flag(px, py)
         root.wire(px, py, px, py + G)
         root.glabel(net, px, py + G, (0, 1))           # GND too: a power symbol alone on the root sheet stays unresolved

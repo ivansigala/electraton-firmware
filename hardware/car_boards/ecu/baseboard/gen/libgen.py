@@ -145,7 +145,31 @@ def via_pad(num, x, y, d=0.6, drill=0.3):
             f'(layers "*.Cu") (remove_unused_layers no) (zone_connect 2))')
 
 
-FOOTPRINTS = []          # functions returning (name, text); filled in with the board (plan Phase B2)
+def fp_standoff(name, mpn, height):
+    """Sinhoo SMTSO20xxCTJ reflow standoff, M2: body 5.56 mm, pilot 3.60 mm x 1.53 mm into the board (drawing rev. A).
+    The drawing gives no land pattern. This one: plated hole 3.75 mm, pad 6.2 mm on every copper layer, and solder
+    paste as eight apertures on a 4.95 mm circle (the ring between the hole and the pad's edge)."""
+    import math
+    out = fp_header(name, f"Reflow standoff M2 x {height} mm, Sinhoo {mpn}: pilot 3.6 mm in a 3.75 mm plated hole",
+                    "standoff M2 reflow", smd=False)
+    out += [prop("Reference", "REF**", 0, -4.2, "F.SilkS"), prop("Value", name, 0, 4.2, "F.Fab"),
+            prop("Footprint", "", 0, 0, "F.Fab", hide=True), prop("Datasheet", "", 0, 0, "F.Fab", hide=True),
+            prop("Description", "", 0, 0, "F.Fab", hide=True)]
+    out.append('\t(pad "1" thru_hole circle (at 0 0) (size 6.2 6.2) (drill 3.75) (layers "*.Cu" "*.Mask") '
+               '(remove_unused_layers no) (zone_connect 2))')
+    for k in range(8):
+        a = math.radians(45 * k + 22.5)
+        out.append(f'\t(pad "" smd circle (at {fmt(2.475 * math.cos(a))} {fmt(2.475 * math.sin(a))}) (size 1.0 1.0) '
+                   f'(layers "F.Paste"))')
+    out += [circle(0, 0, 2.78, "F.Fab", 0.1), circle(0, 0, 3.4, "F.CrtYd", 0.05), circle(0, 0, 3.25, "F.SilkS", 0.12)]
+    out.append(")")
+    return name, "\n".join(out) + "\n"
+
+
+FOOTPRINTS = [
+    lambda: fp_standoff("Standoff_SMTSO2015CTJ", "SMTSO2015CTJ", 1.5),      # under the SOM's four holes
+    lambda: fp_standoff("Standoff_SMTSO2025CTJ", "SMTSO2025CTJ", 2.5),      # under the M.2 card's end
+]
 
 
 def write_footprints():

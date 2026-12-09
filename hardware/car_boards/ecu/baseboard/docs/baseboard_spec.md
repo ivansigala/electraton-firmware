@@ -221,8 +221,8 @@ by hand: change the script and regenerate.
 | 74 | `ADC_IN1` | 5.2 V rail through a divider | Linux | `V5_SENSE` |
 | 75 | `ONOFF` | on/off push button to ground (1.8 V backup domain) | - | `ONOFF` |
 | 77 | `SYS_NRST` | reset push button to ground (PMIC cold reset) | - | `SYS_NRST` |
-| 78 | `ADC_IN2` | test pad only | - | `TP_ADC_IN2` |
-| 80 | `ADC_IN3` | test pad only | - | `TP_ADC_IN3` |
+| 78 | `ADC_IN2` | unused ADC input: to ground through a 0 ohm link (the processor's data sheet, table 4) | - | `ADC_IN2` |
+| 80 | `ADC_IN3` | unused ADC input: to ground through a 0 ohm link | - | `ADC_IN3` |
 
 ### J803 (100 pins)
 

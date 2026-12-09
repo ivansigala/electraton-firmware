@@ -106,8 +106,10 @@ C("C312", "100p", "SYS_NRST", "GND", B)
 R("R331", "100k", "TAMPER0", "GND", B)
 R("R332", "100k", "TAMPER1", "GND", B)
 R("R333", "100k", "USB2_VBUS_DET", "GND", B, spec="1%, 0402 (the second USB port is not used)")
-group(B, "3.6  On/off and reset buttons (1.8 V lines, no pull-up on this board), pull-downs of unused inputs",
-      ["SW302", "C311", "SW303", "C312", "R331", "R332", "R333"])
+R("R334", "0", "ADC_IN2", "GND", B, spec="link: an unused ADC input is tied to ground (i.MX 93 data sheet, table 4)")
+R("R335", "0", "ADC_IN3", "GND", B, spec="link: an unused ADC input is tied to ground; remove it to use the input")
+group(B, "3.6  On/off and reset buttons (1.8 V lines, no pull-up on this board), unused inputs tied down",
+      ["SW302", "C311", "SW303", "C312", "R331", "R332", "R333", "R334", "R335"])
 
 for n in range(1, 5):
     add(f"H30{n}", "Mechanical:MountingHole_Pad", "SOM M2", "vcu:Standoff_SMTSO2015CTJ", {1: "GND"}, B,

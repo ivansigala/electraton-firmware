@@ -1,6 +1,7 @@
 """erc_brief.py ERC.json: count KiCad's ERC findings by type and print them. Exit status 1 when any is left.
 
-While only some sheets are built (VCU_BLOCKS), a global label that has no partner yet is expected and not counted.
+While only some sheets are built (VCU_BLOCKS), a global label that has no partner yet and an input whose driver is
+on another sheet are expected and not counted.
 """
 import collections
 import json
@@ -8,7 +9,7 @@ import os
 import sys
 
 partial = bool(os.environ.get("VCU_BLOCKS"))
-skip = {"global_label_dangling", "isolated_pin_label"} if partial else set()
+skip = {"global_label_dangling", "isolated_pin_label", "pin_not_driven"} if partial else set()
 found = collections.OrderedDict()
 todo = set()                      # project footprints named in the schematic and not drawn yet (they come with the board)
 for sheet in json.load(open(sys.argv[1])).get("sheets", []):
