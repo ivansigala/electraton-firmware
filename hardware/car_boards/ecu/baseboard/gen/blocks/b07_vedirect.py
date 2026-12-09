@@ -2,11 +2,12 @@
 
 The SmartShunt's port is referenced to battery minus and has almost no protection of its own, so both lines cross
 the barrier in a two-channel digital isolator. The port has its own ground, VED_GND, which is not joined to the
-traction CAN's VED_GND on this board: the SmartShunt's minus and the motor controller's minus sit on the two sides of
+traction CAN's GND_ISO on this board: the SmartShunt's minus and the motor controller's minus sit on the two sides of
 the shunt, and a board that joined them would carry part of the battery current past the shunt (decision of
-2026-12-09). The isolator's pack side therefore runs from the port's own Power+ pin (Victron: 10 mA average), which
-also makes its logic level the SmartShunt's own, 3.3 V or 5 V. If that pin turns out not to supply it, the
-regulator from +5V_ISO (not fitted) and the link R711 (not fitted) give the old arrangement back.
+2026-12-09). The isolator's pack side is meant to run from the port's own Power+ pin (Victron: 10 mA average), at
+the SmartShunt's own logic level, through R710, which is fitted only after that pin has been measured (Victron
+publishes neither its voltage nor the port's logic level). If the pin does not suit, the regulator from +5V_ISO and
+the link R711 (both not fitted) give the first arrangement back.
 
 Direction: VED_TX is the SOM's output (LPUART8 TX, pad GPIO_IO12), VED_RX its input (pad GPIO_IO13). Only the
 receive path is fitted: the text frames come without being asked for.
@@ -77,9 +78,10 @@ TPT("TP705", "VED_J3", B)
 TPT("TP706", "VED_J4", B)
 
 # Pack-side supply of the isolator
-R("R710", "10", "VED_J4", "+VED_ISO", B,
-  spec="1%, 0402: the isolator's pack side runs from the port's Power+ pin. Limits the inrush into C702 and C705; "
-       "the isolator draws about 1 mA, the port gives 10 mA average")
+R("R710", "10", "VED_J4", "+VED_ISO", B, dnp=True,
+  spec="1%, 0402, NOT FITTED as delivered. Fit it once pin 4 (TP706) has been measured on the real SmartShunt: it "
+       "must be 2.5 to 5.5 V and equal to the high level of its TX line (TP705). Victron publishes neither; the "
+       "isolator's supply pins take 6 V at most. The isolator draws about 1 mA, the port gives 10 mA average")
 C("C705", "1u", "+VED_ISO", "VED_GND", B, spec="supply filter with R710")
 R("R711", "0", "VED_GND", "GND_ISO", B, dnp=True,
   spec="0402 link, not fitted. Fitted only together with U702 and JP701 2-3 or 1-2, if the port's Power+ pin cannot "
@@ -111,6 +113,6 @@ group(B, "7.2  J_VED (pack side, its own ground VED_GND)", ["J701", "TP704", "TP
             "D701 sits at this connector. VED_GND is joined to no other ground on this board."])
 group(B, "7.3  Pack-side supply of the isolator: from the port's Power+ pin; fallback from +5V_ISO (not fitted)",
       ["R710", "C705", "TP708", "R711", "U702", "C703", "C704", "TP707", "JP701"],
-      note=["As made: Power+ (pin 4) - R710 10 ohm - +VED_ISO. The isolator then works at the SmartShunt's own logic level, 3.3 or 5 V.",
+      note=["Power+ (pin 4) - R710 10 ohm - +VED_ISO. R710 is fitted after pin 4 has been measured: 2.5 to 5.5 V, equal to TX's high level.",
             "The port gives 10 mA average (Victron), the isolator's pack side about 1 mA.",
             "Fallback if pin 4 gives nothing: fit U702, C703, C704, R711, close JP701 1-2 (3.3 V) or 2-3 (5 V), remove R710."])

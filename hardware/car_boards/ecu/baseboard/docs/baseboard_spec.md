@@ -52,7 +52,7 @@ NXP's netlist by hand on 2026-12-08 and agree.
 | `VMEAS_3V3` | `+3V3` through a Schottky diode | | J901 pins 1 and 11 | must be present: it closes the SOM's supply switches |
 | `+5V_ISO`, `+3V3_ISO` | isolated module and regulators | `+5V` | pack side: CAN transceiver bus side, VE.Direct isolator | as rev A `parts.md` sections 4 and 5 |
 | `VBUS_DBG` | the debug USB-C port | the PC | the UART bridge only | never reaches the SOM |
-| `USBH_VBUS` | buck, 5.09 V / 1.5 A advertised | `+12V_PROT` | the USB host socket | off at reset; software switches it on when a device is seen on CC (sheet 20) |
+| `USBH_VBUS` | buck, 5.09 V, default USB power (500 mA) advertised, 1.5 A as a not-fitted option | `+12V_PROT` | the USB host socket | off at reset; software switches it on when a device is seen on CC (sheet 20) |
 
 Measured by the SOM's ADC: `+12V_PROT` and `+5V2_SOM` through dividers (1.8 V full scale).
 
@@ -82,11 +82,12 @@ points at the section of `../../rev_a/docs/parts.md` that holds the circuit.
 | 17 Field connectors | the Micro-Fit set of section 6, mounting holes, fiducials |
 | 18 Display | LVDS connector with protection, backlight supply by link (`+5V` or `+12V_PROT`), `LVDS_EN`, `LVDS_BL_PWM` |
 | 19 Ethernet, VTX | the same circuit and the same parts as sheet 12, on ENET2 (Linux `fec`), address 2, with its own crystal and jack. `ETH2_RST_N` reaches the PHY through a link; the PHY's interrupt stays on the board (its pad became the host port's VBUS enable), and Linux polls the link |
-| 20 USB host | USB-C socket on USB2 as a host: 12 k Rp on each CC (1.5 A), CC read by the SOM's `ADC_IN2` and `ADC_IN3` through 150 k / 100 k dividers, protection array; VBUS from its own TPS62933 buck from `+12V_PROT` (5.09 V), enabled by `USBH_VBUS_EN` (`PDM_DATA1`), off at reset |
+| 20 USB host | USB-C socket on USB2 as a host: 36 k Rp on each CC (default USB power; 18 k in parallel, not fitted, for 1.5 A), CC read by the SOM's `ADC_IN2` and `ADC_IN3` through 150 k / 100 k dividers, protection array; VBUS from its own TPS62933 buck from `+12V_PROT` (5.09 V), enabled by `USBH_VBUS_EN` (`PDM_DATA1`), off at reset |
 
 Rules for every sheet: a series resistor at the SOM connector on every signal that
 leaves for a field connector; a test pad on every supply rail and on both ends of every
-link; LEDs on 12 V, 5.2 V, 3.3 V, M.2 3.3 V, VTX 12 V and isolated 5 V.
+link, except the series links of the microSD and SDIO lines, where a test pad would only
+add a stub; LEDs on 12 V, 5.2 V, 3.3 V, M.2 3.3 V, VTX 12 V and isolated 5 V.
 
 ## 4. How the pads were allocated
 
@@ -96,10 +97,14 @@ link; LEDs on 12 V, 5.2 V, 3.3 V, M.2 3.3 V, VTX 12 V and isolated 5 V.
   the display and radio control lines; `IO26` carries the IMU interrupt; `IO28` and
   `IO29`, which the FRDM header did not have, serve the network port's PHY.
 - The second Ethernet port (for the VTX, decision of 2026-12-08) is on the pads named
-  `ENET2_*`. Its PHY's reset and interrupt use the last two free 3.3 V pads,
-  `SAI1_RXD0` and `PDM_DATA1` (both in the always-on domain, not boot straps). Whether
-  Linux can drive pads of that domain while the M33 runs is not tried, which is why
-  both go through links and the PHY works without them.
+  `ENET2_*`. Its PHY's reset uses `SAI1_RXD0` through a link; its interrupt stays on the
+  board and Linux polls the link. `PDM_DATA1` enables the USB host port's VBUS (sheet 20,
+  2026-12-09), with a not-fitted resistor that turns VBUS on whenever the SOM is up.
+  Both pads are in the always-on domain, not boot straps; whether Linux can drive that
+  domain while the M33 runs is not tried, hence the links and the fallback.
+- `ADC_IN2` and `ADC_IN3` read the host port's CC pins; `USB2_VBUS_3V3` reads its VBUS.
+- In this section and in section 5, J801, J802, J803 and J901 are the SOM's connectors
+  (on this board J301 to J304), not the board's own J801 (`J_BMS`) or J901 (a speaker).
 - FlexCAN1 is on `PDM_CLK` / `PDM_BIT_STREAM0`. That excludes the MQS audio output on
   the same pads, which is why the sound is I2S.
 - SAI1 carries the amplifier. SAI3 would collide with the IMU's SPI port.
@@ -209,7 +214,7 @@ by hand: change the script and regenerate.
 | 53 | `NVCC_BBSM_1V8` | test pad only | - | `TP_NVCC_BBSM` |
 | 56 | `USB1_ID` | test pad only | - | `TP_USB1_ID` |
 | 57 | `POR_B` | test pad and the debug header's reset pin through a diode (1.8 V) | - | `POR_B` |
-| 58 | `USB2_VBUS_3V3` | host port: VBUS detection not used, 100 k to ground | - | `USB2_VBUS_DET` |
+| 58 | `USB2_VBUS_3V3` | host port: reads its own VBUS through 68 k / 100 k | Linux | `USB2_VBUS_DET` |
 | 59 | `TAMPER1` | 100 k to ground, as NXP's base board | - | `TAMPER1` |
 | 61 | `TAMPER0` | 100 k to ground, as NXP's base board | - | `TAMPER0` |
 | 62 | `USB2_DN` | USB-C host port, D- | Linux | `USB2_DN` |
@@ -223,8 +228,8 @@ by hand: change the script and regenerate.
 | 74 | `ADC_IN1` | 5.2 V rail through a divider | Linux | `V5_SENSE` |
 | 75 | `ONOFF` | on/off push button to ground (1.8 V backup domain) | - | `ONOFF` |
 | 77 | `SYS_NRST` | reset push button to ground (PMIC cold reset) | - | `SYS_NRST` |
-| 78 | `ADC_IN2` | CC1 of the USB host port through a 1:2 divider: software sees a device attach | Linux | `USBH_CC1_SENSE` |
-| 80 | `ADC_IN3` | CC2 of the USB host port through a 1:2 divider | Linux | `USBH_CC2_SENSE` |
+| 78 | `ADC_IN2` | CC1 of the USB host port through a 150 k / 100 k divider: software sees a device attach | Linux | `USBH_CC1_SENSE` |
+| 80 | `ADC_IN3` | CC2 of the USB host port through a 150 k / 100 k divider | Linux | `USBH_CC2_SENSE` |
 
 ### J803 (100 pins)
 
@@ -482,4 +487,21 @@ turns the three lists into net classes and clearance rules.
 
 In the car the traction pack stays isolated from the chassis (rule 17.1.3); the chassis
 is the 12 V system's negative.
+
+## 12. What software must do (from the schematic and its review)
+
+1. Enable the PMIC's I2C level translator (PCA9451A register CONFIG2, `I2C_LT_EN`; off
+   after reset) before talking to the radio card's expander on `I2C1_SCL_1V8` /
+   `I2C1_SDA_1V8`.
+2. Mux `CCM_CLKO1` (`M2_WL_WAKE_N`) and `CCM_CLKO2` (`PMIC_INT_N`) as GPIO inputs before
+   enabling their interrupts: out of reset they are clock outputs.
+3. Leave the five pads of the BMS inputs without pull-up or pull-down (the board has 47 k
+   pull-ups); release the pull-down of `AMP_FAULT_N` before raising `AMP_PDN_N` (the pad
+   is also the amplifier's address strap).
+4. USB host port: switch VBUS on (`USBH_VBUS_EN`) only when an ADC input reads a device's
+   Rd on CC1 or CC2 and `USB2_VBUS_DET` reads below 0.8 V; switch it off when the device
+   goes, and when `VIN_SENSE` shows the 12 V bank low (the 7 A input fuse).
+5. Radio card: `M2_3V3_EN` first, `M2_PD_N` at least 1 ms later, then `M2_WL_EN`.
+6. The VTX port's PHY has no interrupt line: poll its link.
+7. The traction CAN interface is listen-only by software (and by removing R402).
 

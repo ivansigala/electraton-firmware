@@ -55,6 +55,9 @@ for ref, som, n, mpn, code, fp in _CONN:
             refs.append(f"TP3{_tp:02d}")
     _groups[som] = refs
 
+R("R336", "10k", "PMIC_INT_N", "+1V8", B,
+  spec="1%, 0402 (pull-up of the PMIC's open-drain IRQ_B, SOM J801 pin 32; the SOM has none. 1.8 V: the pad is "
+       "in the NVCC_WAKEUP domain)")
 # Decoupling at the connector pins (bottom side, under the receptacles)
 C("C301", "10u", "+5V2_SOM", "GND", B, spec="at J301 pins 1 to 10")
 C("C302", "10u", "+5V2_SOM", "GND", B, spec="at J301 pins 1 to 10")
@@ -63,7 +66,7 @@ C("C304", "100n", "+3V3", "GND", B, spec="at J303 pins 91 to 100")
 C("C305", "10u", "+1V8", "GND", B, spec="at J301 pins 19 to 26")
 C("C306", "100n", "+1V8", "GND", B, spec="at J301 pins 19 to 26")
 
-group(B, "3.1  J301 mates the SOM's J801: " + _TITLE["J801"], _groups["J801"] + ["C301", "C302", "C305", "C306"],
+group(B, "3.1  J301 mates the SOM's J801: " + _TITLE["J801"], _groups["J801"] + ["C301", "C302", "C305", "C306", "R336"],
       note=["Pins 1 to 10 take the 5.15 V supply: at most 3 A through the ten pins (0.3 A each).",
             "The Ethernet, JTAG and clock-output pads are 1.8 V. Pin names inside the symbol are the SOM's own net names."])
 group(B, "3.2  J302 mates the SOM's J802: " + _TITLE["J802"], _groups["J802"])
@@ -105,7 +108,7 @@ add("SW303", "Switch:SW_Push", "RESET", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1
 C("C312", "100p", "SYS_NRST", "GND", B)
 R("R331", "100k", "TAMPER0", "GND", B)
 R("R332", "100k", "TAMPER1", "GND", B)
-R("R333", "100k", "USB2_VBUS_DET", "GND", B, spec="1%, 0402 (the host port does not use VBUS detection)")
+R("R333", "100k", "USB2_VBUS_DET", "GND", B, spec="1%, 0402 (lower part of the host port's VBUS divider, R2013 on sheet 20)")
 group(B, "3.6  On/off and reset buttons (1.8 V lines, no pull-up on this board), pull-downs of unused inputs",
       ["SW302", "C311", "SW303", "C312", "R331", "R332", "R333"])
 

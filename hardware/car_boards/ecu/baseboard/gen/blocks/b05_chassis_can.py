@@ -26,6 +26,10 @@ add("U501", XCVR, "TJA1051T/3", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
          "VIO pin")
 
 R("R501", "33", "CANB_TXD", "CANB_TXD_R", B, spec="1%, 0402 (series resistor, placed at the SOM connector)")
+R("R509", "4k7", "CANB_TXD_R", "+3V3", B,
+  spec="1%, 0402 (TXD high = recessive while the SOM is in reset: its pad then pulls down with 24 to 87 k; "
+       "0.84 x VIO at the strongest pull-down, the part needs 0.7 x VIO. Without it every boot puts a dominant pulse "
+       "of up to 5 ms on the chassis bus)")
 R("R502", "33", "CANB_RXD_R", "CANB_RXD", B, spec="1%, 0402 (series resistor, placed at the SOM connector)")
 R("R503", "0", "CANB_S", "GND", B, spec="0 ohm link, 0402, fitted: S low = normal mode (transmit and receive)")
 R("R504", "10k", "CANB_S", "+3V3", B, dnp=True,
@@ -61,7 +65,7 @@ add("D501", "Power_Protection:NUP2105L", "NUP2105L", "Package_TO_SOT_SMD:SOT-23"
          "inside the transceiver's +-58 V. 30 pF per line. Placed at J_PDU")
 
 group(B, "5.1  Transceiver: FlexCAN2 of the SOM (can1), 5 V from +5V, I/O level from +3V3",
-      ["U501", "R501", "R502", "R504", "TP501", "R503", "TP502", "R505", "TP503", "R506", "C501", "C502"],
+      ["U501", "R501", "R509", "R502", "R504", "TP501", "R503", "TP502", "R505", "TP503", "R506", "C501", "C502"],
       note=["From +5V: 10 mA recessive, 70 mA at most while driving a dominant bit. From +3V3: 0.5 mA at most.",
             "S low (R503 fitted) = normal. For a node that only listens, fit R504 and leave R503 out.",
             "Chassis side: referenced to GND. No part of this sheet touches the pack side."])

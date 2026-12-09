@@ -120,7 +120,7 @@ ALLOC = {
  "USB1_TXN": ("ends on a no-connect ball: " + NC, "-", ""), "USB1_TXP": ("ends on a no-connect ball: " + NC, "-", ""),
  "USB2_DN": ("USB-C host port, D-", "Linux", "USB2_DN"), "USB2_DP": ("USB-C host port, D+", "Linux", "USB2_DP"),
  "USB2_ID": (TP, "-", "TP_USB2_ID"),
- "USB2_VBUS_3V3": ("host port: VBUS detection not used, 100 k to ground", "-", "USB2_VBUS_DET"),
+ "USB2_VBUS_3V3": ("host port: reads its own VBUS through 68 k / 100 k", "Linux", "USB2_VBUS_DET"),
  # LVDS
  **{n: ("LVDS to the display connector, 100 ohm pair", "Linux", n) for n in
     ("LVDS_TX0_P", "LVDS_TX0_N", "LVDS_TX1_P", "LVDS_TX1_N", "LVDS_TX2_P", "LVDS_TX2_N", "LVDS_TX3_P", "LVDS_TX3_N", "LVDS_CLK_P", "LVDS_CLK_N")},
@@ -132,8 +132,8 @@ ALLOC = {
  "TAMPER0": ("100 k to ground, as NXP's base board", "-", "TAMPER0"), "TAMPER1": ("100 k to ground, as NXP's base board", "-", "TAMPER1"),
  "ADC_IN0": ("12 V input voltage through a divider (1.8 V full scale)", "Linux", "VIN_SENSE"),
  "ADC_IN1": ("5.2 V rail through a divider", "Linux", "V5_SENSE"),
- "ADC_IN2": ("CC1 of the USB host port through a 1:2 divider: software sees a device attach", "Linux", "USBH_CC1_SENSE"),
- "ADC_IN3": ("CC2 of the USB host port through a 1:2 divider", "Linux", "USBH_CC2_SENSE"),
+ "ADC_IN2": ("CC1 of the USB host port through a 150 k / 100 k divider: software sees a device attach", "Linux", "USBH_CC1_SENSE"),
+ "ADC_IN3": ("CC2 of the USB host port through a 150 k / 100 k divider", "Linux", "USBH_CC2_SENSE"),
  "N115339742": ("unnamed net on the SOM: " + NC, "-", ""),
  # measurement connector
  "FT_SCL": (TP, "-", "TP_FT_SCL"), "FT_SDA": (TP, "-", "TP_FT_SDA"), "FT_IO_NINT": (TP, "-", "TP_FT_NINT"),

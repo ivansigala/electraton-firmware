@@ -1,8 +1,8 @@
 """Sheet 6: the supply of the pack side of the isolation barrier.
 
 An isolated, regulated 5 V to 5 V module makes +5V_ISO / GND_ISO from the switched +5V rail. It feeds the bus side of
-the traction CAN transceiver (sheet 4) and the pack side of the VE.Direct isolator (sheet 7). The isolated inputs of
-sheet 8 take their current from their own signals and only share GND_ISO.
+the traction CAN transceiver (sheet 4), and the pack side of the VE.Direct isolator (sheet 7) only in that sheet's
+fallback. The VE.Direct port and the isolated inputs of sheet 8 have grounds of their own (VED_GND, BMS_COM).
 
 The module bridges the barrier. Its input pins 1, 2 are chassis side, its output pins 4, 6 pack side; pins 2 and 4
 are 5.08 mm apart, which leaves 3.6 mm between their pads (the one place under the 4 mm of the specification).

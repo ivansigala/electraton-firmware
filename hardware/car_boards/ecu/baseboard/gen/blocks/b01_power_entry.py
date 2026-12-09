@@ -22,8 +22,10 @@ add("J101", "Connector_Generic:Conn_01x06", "J_PDU", "Connector_Molex:Molex_Micr
 add("F101", "Device:Fuse", "7A", "Fuse:Fuse_Littelfuse-NANO2-451_453", {1: "+12V_IN", 2: "+12V_FUSED"}, B,
     mpn="0451007.MRL", mfr="Littelfuse", lcsc="C99548",
     spec="7 A very fast acting, 125 V, 9.0 mohm cold, melting I2t 10.3 A2s, interrupts 300 A at 32 V DC. Protects "
-         "the board's copper; a hard short on a battery is cleared by the PDU's fuse. The board draws up to 7.8 A "
-         "at 9 V with every rail at its design maximum, which is 11 % over this rating: see the calculation")
+         "the board's copper; a hard short on a battery is cleared by the PDU's fuse. Kept at 7 A by the designer's "
+         "decision of 2026-12-09. With the USB host port at 500 mA the board draws 7.0 A at 9 V with the loads as "
+         "known and 8.1 A with every rail at its design maximum (16 % over); 5.3 A at 12 V. Software switches the host "
+         "port off when VIN_SENSE reads low")
 add("D101", "Device:D_TVS", "SMBJ18CA", "Diode_SMD:D_SMB", {1: "+12V_FUSED", 2: "GND"}, B,
     mpn="SMBJ18CA", mfr="Littelfuse", lcsc="C83327",
     spec="600 W bidirectional TVS: stand-off 18 V, breakdown 20.0 to 22.1 V, clamp 29.2 V at 20.6 A. Bidirectional, "
@@ -34,7 +36,7 @@ TPT("TP104", "GND", B)
 flag("+12V_FUSED")
 group(B, "1.1  J_PDU: 12 V from the PDU and the chassis CAN bus; 7 A fuse, input TVS",
       ["J101", "TP101", "F101", "D101", "TP102", "TP104"], flip={"J101"},
-      note=["Input 9 to 16 V. Up to 7.8 A at 9 V with every rail at its design maximum (6.7 A with the loads as known): 4 A per pin.",
+      note=["Input 9 to 16 V. 7.0 A at 9 V with the loads as known, 8.1 A with every rail at its design maximum (host port at 0.5 A): 4 A per pin.",
             "F101: 7 A, 9 mohm, melting I2t 10.3 A2s; a hot plug costs about a tenth of that. D101 clamps at 29.2 V (20.6 A).",
             "CANB_H and CANB_L come from sheet 5, behind the bus protection."])
 

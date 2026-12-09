@@ -963,7 +963,7 @@
 58,
 "USB2_VBUS_3V3",
 "USB2_VBUS_DET",
-"host port: VBUS detection not used, 100 k to ground"
+"host port: reads its own VBUS through 68 k / 100 k"
 ],
 [
 "J802",
@@ -1103,7 +1103,7 @@
 78,
 "ADC_IN2",
 "USBH_CC1_SENSE",
-"CC1 of the USB host port through a 1:2 divider: software sees a device attach"
+"CC1 of the USB host port through a 150 k / 100 k divider: software sees a device attach"
 ],
 [
 "J802",
@@ -1117,7 +1117,7 @@
 80,
 "ADC_IN3",
 "USBH_CC2_SENSE",
-"CC2 of the USB host port through a 1:2 divider"
+"CC2 of the USB host port through a 150 k / 100 k divider"
 ],
 [
 "J803",

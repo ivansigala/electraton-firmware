@@ -17,6 +17,8 @@ BAUD = 19200
 
 print("Pack-side supply of the isolator (JP701)")
 p("+3V3_ISO min / nominal / max", f"{VISO3[0]:.2f}/{VISO3[1]:.2f}/{VISO3[2]:.2f}", "V")
+# The fallback supply (U702, JP701, R711; not fitted). As delivered the isolator runs from the port's pin 4
+# through R710, fitted after pin 4 is measured; the regulator lines below apply only to the fallback.
 # isolator pack side: 1 mA typ with the input high (idle), 3.4 mA max with it low; regulator 1 uA typ, 3 uA max
 i_max = 3.4e-3
 p("load on the regulator, max", round(i_max * 1e3, 1), "mA")
@@ -29,7 +31,7 @@ p("regulator input limit 6.0 V: margin", round(6.0 - VISO5[2], 2), "V")
 
 print("\nReceive path: SmartShunt TX -> D701 -> R706 -> R703 -> INA")
 # isolator input thresholds: high above 0.7 x its supply, low below 0.3 x its supply
-for name, v in (("3.3 V (JP701 1-2, as made)", VISO3), ("5 V (JP701 2-3)", VISO5)):
+for name, v in (("3.3 V (fallback, JP701 1-2)", VISO3), ("5 V (JP701 2-3)", VISO5)):
     p(f"pack side at {name}: a high must exceed", round(0.7 * v[2], 2), "V")
     p("    a low must stay under", round(0.3 * v[0], 2), "V")
 # a 3.3 V port against the two settings (its high level is taken as 3.0 V or more: not published)

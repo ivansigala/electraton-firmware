@@ -39,8 +39,9 @@ R("R401", "33", "CANA_TXD", "CANA_TXD_R", B, spec="1%, 0402 (series resistor, pl
 R("R402", "0", "CANA_TXD_R", "CANA_TXD_XCVR", B,
   spec="0 ohm link, 0402, fitted. Removed: the node cannot transmit, not even an acknowledge bit; R403 then holds TXD "
        "recessive")
-R("R403", "10k", "CANA_TXD_XCVR", "+3V3", B,
-  spec="1%, 0402 (TXD high = recessive while the SOM pad floats in reset or R402 is out)")
+R("R403", "4k7", "CANA_TXD_XCVR", "+3V3", B,
+  spec="1%, 0402 (TXD high = recessive while the SOM is in reset or R402 is out: against the pad's pull-down of 24 k "
+       "at its strongest the pin sits at 0.84 x VCC1, above the 0.7 x VCC1 the part needs)")
 R("R404", "33", "CANA_RXD_R", "CANA_RXD", B, spec="1%, 0402 (series resistor, placed at the SOM connector)")
 TPT("TP401", "CANA_TXD_R", B)
 TPT("TP402", "CANA_TXD_XCVR", B)

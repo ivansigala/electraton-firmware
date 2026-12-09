@@ -94,7 +94,8 @@ TPT("TP1606", "M2_I2C_SCL", B)
 group(B, "16.1  M.2 Key E socket: SDIO on uSDHC3 at 1.8 V, control lines, I2C links",
       ["J1601", "R1601", "R1602", "R1603", "R1604", "R1605", "R1606", "R1607", "R1608", "TP1601", "R1609", "TP1602",
        "R1610", "TP1603", "TP1604", "R1611", "TP1605", "TP1606"],
-      note=["SDIO pull-ups 47 kohm to +1V8 (card: 10 to 100 kohm): 1.56 V high with 5 uA leakage, threshold 1.26 V. "
+      note=["The card's expander (I2C1 at 1.8 V) answers only after software enables the PMIC's I2C level translator (CONFIG2, I2C_LT_EN; off after reset).",
+            "SDIO pull-ups 47 kohm to +1V8 (card: 10 to 100 kohm): 1.56 V high with 5 uA leakage, threshold 1.26 V. "
             "Wake: 10 kohm, 0.18 mA. They feed 0.37 mA into a card without supply.",
             "Power-up, by software: M2_3V3_EN high; the supply rises in 5.5 ms (card: 0.04 to 100 ms); 20 ms later "
             "M2_PD_N high (card: low for 1 ms after the supply is up); then M2_WL_EN high.",

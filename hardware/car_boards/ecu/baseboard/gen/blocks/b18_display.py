@@ -13,19 +13,16 @@ from kit import NC, R0603, C, R, TPT, add, block, group, symbol
 B = block(18, "Display: LVDS header, protection arrays, panel and backlight supply by solder link, enable and PWM")
 
 # --------------------------------------------------------------------------- panel and backlight supply
-_JP = "Jumper:SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm"
-# KiCad's Jumper:SolderJumper_3_Open has the same three pads. It is redrawn as a box with the common pad on the right
-# so that the supply reads from left to right: the drawing code wires only left and right pins.
-_LINK = symbol("SolderLink_3_Open", "JP", _JP, "", "Solder link with three pads, open: pad 2 is the common pad",
-               left=[("1", "A", "passive"), ("3", "B", "passive")], right=[("2", "COM", "passive")])
+_JP = "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
+# Two separate two-pad links per supply, one from each rail, placed apart: a three-pad link with +5V and +12V_PROT on
+# its outer pads lets a single solder bridge put 12 V on +5V (review of 2026-12-09).
 _FUSE = dict(mpn="0466001.NRHF", mfr="Littelfuse", lcsc="C151135")
 for n, (sel, out, what, pins) in enumerate([("LVDS_VCC_SEL", "LVDS_VCC", "panel supply", "1, 2, 3"),
                                             ("LVDS_BL_VCC_SEL", "LVDS_BL_VCC", "backlight supply", "23, 24, 25")], 1):
-    add(f"JP180{n}", _LINK, "open", _JP, {1: "+5V", 2: sel, 3: "+12V_PROT"}, B,
-        in_bom=False,
-        spec=f"Solder link, three pads, open as delivered: selects the {what}. Bridge pads 1 and 2 for +5V or pads "
-             "2 and 3 for +12V_PROT (9 to 16 V), never all three. Copper only; the bridge carries far more than "
-             "the 1 A of the fuse behind it")
+    for k, rail, label in ((1, "+5V", "5 V"), (2, "+12V_PROT", "12 V")):
+        add(f"JP18{2 * n - 2 + k:02d}", "Jumper:SolderJumper_2_Open", label, _JP, {1: rail, 2: sel}, B, in_bom=False,
+            spec=f"Solder link, open as delivered: bridge it to feed the {what} from {rail}. Its partner link takes "
+                 "the other rail: never both. Placed apart from it, each with its own silkscreen")
     add(f"F180{n}", "Device:Fuse", "1A", "Fuse:Fuse_1206_3216Metric", {1: sel, 2: out}, B,
         spec=f"Fuse 1 A, 63 V, very fast, 1206, 0.075 ohm cold, breaks 50 A: protects the cable and the rail behind "
              f"the {what}. 0.75 A continuous after the maker's 25 % re-rating. The +5V rail has no current limit "
@@ -34,9 +31,9 @@ for n, (sel, out, what, pins) in enumerate([("LVDS_VCC_SEL", "LVDS_VCC", "panel 
       "the link can select 12 V")
     C(f"C18{2 * n:02d}", "100n", out, "GND", B, spec=f"at header pins {pins}")
     TPT(f"TP180{n}", out, B)
-group(B, "18.1  Panel and backlight supply: +5V or +12V_PROT by solder link (open as delivered), 1 A fuses",
-      ["JP1801", "F1801", "C1801", "C1802", "TP1801", "JP1802", "F1802", "C1803", "C1804", "TP1802"],
-      note=["Each link: pads 1-2 = +5V, pads 2-3 = +12V_PROT. Open until a panel is chosen: 12 V on a 5 V panel destroys it.",
+group(B, "18.1  Panel and backlight supply: +5V or +12V_PROT by one of two solder links (open as delivered), 1 A fuses",
+      ["JP1801", "JP1802", "F1801", "C1801", "C1802", "TP1801", "JP1803", "JP1804", "F1802", "C1803", "C1804", "TP1802"],
+      note=["Panel: JP1801 = +5V, JP1802 = +12V_PROT. Backlight: JP1803 = +5V, JP1804 = +12V_PROT. Open until a panel is chosen.",
             "Fuse 1 A (0.75 A continuous): 3.8 W at 5 V, 9 W at 12 V. It is the smallest rating in the path: three "
             "header pins carry 4.5 A, the solder bridge more.",
             "80 mV across the fuse at 1 A. Tracks of these two nets 0.5 mm or wider."])

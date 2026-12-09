@@ -1,6 +1,6 @@
 """Sheet 20, USB host port: the values of the CC dividers, the Rp resistors and the VBUS buck. Plain python3."""
 V33 = (3.135, 3.3, 3.465)            # +3V3 from the SOM, +-5 %
-RP = 12e3                            # Rp to 3.3 V: 1.5 A (USB Type-C 2.0, table 4-24: 12 k +-5 % to 3.3 V)
+RP = 36e3                            # Rp to 3.3 V: default USB power (table 4-24: 36 k to 3.3 V; 12 k = 1.5 A, the option)
 RTOP, RBOT = 150e3, 100e3            # CC divider into the ADC (1.8 V full scale)
 RD, RA = 5.1e3, 1.0e3                # a device's Rd; an active cable's Ra
 
@@ -33,5 +33,10 @@ for vin in (9.0, 12.0, 16.0):
     vo = 0.8 * (1 + R1 / R2)
     ripple = vo * (1 - vo / vin) / (L * F)
     print(f"  Vin {vin:4.1f} V: ripple {ripple:.2f} A, peak at 1.5 A {1.5 + ripple / 2:.2f} A, "
-          f"input current at 1.5 A and 90 % {vo * 1.5 / 0.9 / vin:.2f} A")
+          f"input current at 0.5 A {vo * 0.5 / 0.9 / vin:.2f} A, at 1.5 A {vo * 1.5 / 0.9 / vin:.2f} A (90 %)")
 print(f"soft start {47e-9 * 0.8 / 5.5e-6 * 1e3:.1f} ms; LED {(5.09 - 2.9) / 1e3 * 1e3:.1f} mA (green, about 2.9 V)")
+
+# VBUS read back on USB2_VBUS_3V3 (pin limit 3.95 V) and the bleeder
+for v in (5.09, 5.28):
+    print(f"VBUS {v} V -> USB2_VBUS_DET {v * 100 / 168:.2f} V")
+print(f"bleeder 2.2 k: {5.09 / 2.2:.1f} mA; 44 uF from 5.09 V to 0.8 V in {2.2e3 * 44e-6 * 1.85:.2f} s")

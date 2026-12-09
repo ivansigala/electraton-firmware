@@ -355,8 +355,9 @@ def emit_part(sh, p, x, y, rot, ref_at, val_at, mirror=False, hide_value=False):
     props = {"Footprint": p.fp, "Datasheet": "", "MPN": p.mpn, "Manufacturer": p.mfr, "Spec": p.spec}
     flat = flatten(p.lib)
     # test points and mounting holes are copper features, not purchased parts
-    in_bom = not any(isinstance(t, list) and t[0] == "in_bom" and t[1] == "no" for t in flat) \
-        and p.lib != "Connector:TestPoint" and p.in_bom
+    # a library symbol marked "not in BOM" (a mounting hole) is still bought when it carries an order code (a standoff)
+    lib_no = any(isinstance(t, list) and t[0] == "in_bom" and t[1] == "no" for t in flat)
+    in_bom = p.in_bom and p.lib != "Connector:TestPoint" and (not lib_no or bool(p.lcsc))
     sh.symbol(p.lib, p.ref, shown_value(p), x, y, rot, props, list(p.pins), dnp=p.dnp, in_bom=in_bom, ref_at=ref_at,
               val_at=val_at, field_rot=90 if rot % 180 == 90 else 0, mirror=mirror, hide_value=hide_value)
 

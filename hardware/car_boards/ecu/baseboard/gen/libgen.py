@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import GEN, LIB, LIBNAME, fmt, q, textw, uid  # noqa: E402,F401
 import design  # noqa: E402,F401  (loads the block files)
+import footprints  # noqa: E402
 import kit  # noqa: E402
 
 FONT = '(effects (font (size 1.27 1.27)))'
@@ -170,6 +171,7 @@ FOOTPRINTS = [
     lambda: fp_standoff("Standoff_SMTSO2015CTJ", "SMTSO2015CTJ", 1.5),      # under the SOM's four holes
     lambda: fp_standoff("Standoff_SMTSO2025CTJ", "SMTSO2025CTJ", 2.5),      # under the M.2 card's end
 ]
+FOOTPRINTS += footprints.FOOTPRINTS                                       # the six of gen/footprints.py
 
 
 def write_footprints():
