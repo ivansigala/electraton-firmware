@@ -2,14 +2,17 @@
 
 Reads KiCad's netlist export (build/vcu_baseboard.net, written by gen/verify_sch.py) and writes a 6-layer board with:
 the outline, every footprint with its nets and its link to the schematic symbol, the SOM's four receptacles and four
-standoffs at NXP's coordinates (gen/floorplan.py), the four mounting holes, six fiducials, and the floor-plan zones
-drawn on User.1 as a guide. Those parts are locked. Every other part is parked in rows to the right of the board.
+standoffs at NXP's coordinates (gen/floorplan.py), the two plated mounting holes of the schematic (right corners, on
+GND), the two unplated ones of the pack-side corners (board only, with a copper keep-out circle on every layer), six
+fiducials, and the floor-plan zones drawn on User.1 as a guide. Those parts are locked. Every other part is parked in
+rows to the right of the board.
 
     /usr/bin/python3 gen/pcb_base.py      # writes build/stage0.kicad_pcb and vcu_baseboard.kicad_pcb
 
 The receptacles' rotations are not trusted: for each one the script tries the four rotations and keeps the one that
 puts pads 1, 2 and the last two pads on NXP's coordinates within 0.01 mm, and stops if none does.
 """
+import math
 import os
 import shutil
 import sys
@@ -21,9 +24,12 @@ from common import BUILD, KICAD_FP, LIB, LIBNAME, PCB, PROJECT, parse_sexp, with
 import design  # noqa: E402
 
 OX, OY = 50.0, 50.0                       # where the board's lower-left corner sits on KiCad's page
-STAGE0 = os.path.join(BUILD, "stage0.kicad_pcb")
-FIDUCIALS = {"FID1": (10.0, 3.5, "F"), "FID2": (F.W - 12.0, 3.5, "F"), "FID3": (10.0, F.H - 3.5, "F"),
-             "FID4": (12.0, 3.5, "B"), "FID5": (F.W - 10.0, 3.5, "B"), "FID6": (F.W - 10.0, F.H - 3.5, "B")}
+STAGE0 = os.path.join(BUILD, "stage0.kicad_pcb" if F.LAYERS == 8 else f"stage0_{F.LAYERS}layer.kicad_pcb")
+# The left fiducials sit just right of the barrier (chassis side, more than 4 mm from pack copper), the right ones
+# clear of the radio card's antenna (which overhangs the top edge between x 116 and 139).
+FIDUCIALS = {"FID1": (31.0, 3.5, "F"), "FID2": (F.W - 12.0, 3.5, "F"), "FID3": (31.0, F.H - 3.5, "F"),
+             "FID4": (34.0, 3.5, "B"), "FID5": (F.W - 10.0, 3.5, "B"), "FID6": (34.0, F.H - 3.5, "B")}
+UNPLATED_HOLE_FP = "MountingHole:MountingHole_3.2mm_M3"
 
 
 def V(x, y):
@@ -69,6 +75,29 @@ def shape(board, kind, layer, width=0.1):
     s.SetWidth(pcbnew.FromMM(width))
     board.Add(s)
     return s
+
+
+def add_keepout(board, name, cx, cy, r, n=48):
+    """A circular rule area on every copper layer: no tracks, vias or zone fill inside. Pads are not restricted here,
+    because the hole's own pad would trip it; the rule pack_corner_screws in the .kicad_dru keeps every pad (and all
+    other copper) 5.9 mm from the hole's edge."""
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetZoneName(name)
+    z.SetLayerSet(pcbnew.LSET.AllCuMask(F.LAYERS))
+    z.SetDoNotAllowTracks(True)
+    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowZoneFills(True)
+    z.SetDoNotAllowFootprints(False)
+    ol = z.Outline()
+    ol.NewOutline()
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        v = V(cx + r * math.cos(a), cy + r * math.sin(a))
+        ol.Append(v.x, v.y)
+    z.SetLocked(True)
+    board.Add(z)
 
 
 def add_outline(board):
@@ -170,6 +199,18 @@ def main():
     for ref, (x, y) in F.HOLES.items():
         fps[ref].SetPosition(V(x, y))
         fps[ref].SetLocked(True)
+    for ref, (x, y) in F.HOLES_UNPLATED.items():     # pack-side corners: no net, no copper, nothing near
+        fp = load_fp(UNPLATED_HOLE_FP)
+        fp.SetReference(ref)
+        fp.SetValue("M3 unplated")
+        fp.Reference().SetVisible(False)
+        fp.SetBoardOnly(True)
+        fp.SetExcludedFromBOM(True)
+        fp.SetExcludedFromPosFiles(True)
+        board.Add(fp)
+        fp.SetPosition(V(x, y))
+        fp.SetLocked(True)
+        add_keepout(board, f"SCREW_{ref}", x, y, F.HOLE_KEEPOUT_R)
     for ref, (x, y, side) in FIDUCIALS.items():
         fp = load_fp("Fiducial:Fiducial_1mm_Mask2mm")
         fp.SetReference(ref)
@@ -198,9 +239,10 @@ def main():
 
     os.makedirs(BUILD, exist_ok=True)
     board.Save(STAGE0)
-    shutil.copy(STAGE0, PCB)
+    if F.LAYERS == 8:                                   # another layer count does not replace the project's board
+        shutil.copy(STAGE0, PCB)
     with_rules(STAGE0)
-    print(f"wrote {STAGE0} and {PCB}: {len(fps)} footprints, {len(nets)} nets, {len(FIDUCIALS)} fiducials")
+    print(f"wrote {STAGE0}: {F.LAYERS} copper layers, {len(fps)} footprints, {len(nets)} nets, {len(FIDUCIALS)} fiducials")
     for ref, fpid in missing:
         print("MISSING FOOTPRINT (not on the board yet):", ref, fpid)
 

@@ -2,15 +2,15 @@
 
 No panel is chosen yet. The header has the pin allocation of the display header on NXP's base board for this SOM, so
 that a cable made for that board fits. The five LVDS pairs come straight from the SOM's connector (100 ohm
-differential) and pass three flow-through protection arrays at the header. The panel supply and the backlight supply
+differential) and pass one protection diode per line at the header. The panel supply and the backlight supply
 are each selected by a solder link between +5V and +12V_PROT, open as delivered (12 V on a 5 V panel destroys it),
 and each is fused with 1 A. Enable and backlight PWM leave through 100 ohm.
 
 Values: calc/b18_display.py. Part research: docs/parts.md section 12.
 """
-from kit import NC, R0603, C, R, TPT, add, block, group, symbol
+from kit import NC, R0603, C, ESD1, R, TPT, add, block, group, symbol
 
-B = block(18, "Display: LVDS header, protection arrays, panel and backlight supply by solder link, enable and PWM")
+B = block(18, "Display: LVDS header, protection diodes, panel and backlight supply by solder link, enable and PWM")
 
 # --------------------------------------------------------------------------- panel and backlight supply
 _JP = "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
@@ -39,23 +39,20 @@ group(B, "18.1  Panel and backlight supply: +5V or +12V_PROT by one of two solde
             "80 mV across the fuse at 1 A. Tracks of these two nets 0.5 mm or wider."])
 
 # --------------------------------------------------------------------------- protection
-_ESD = dict(mpn="TPD4E05U06DQAR", mfr="Texas Instruments", lcsc="C138714")
-_ESD_SPEC = ("Four-line protection array, 0.5 pF per line, working voltage 5.5 V, breakdown 6.5 V min, leakage 10 nA "
-             "max, IEC 61000-4-2 12 kV contact. Flow-through: pads 10, 9, 7, 6 have no internal connection and carry "
-             "the net of the pad opposite (1, 2, 4, 5). At the header; keep each pair together through the package. ")
-for ref, nets, what in [
-        ("U1801", ["LVDS_TX0_P", "LVDS_TX0_N", "LVDS_TX1_P", "LVDS_TX1_N"], "Data pairs 0 and 1"),
-        ("U1802", ["LVDS_TX2_P", "LVDS_TX2_N", "LVDS_CLK_P", "LVDS_CLK_N"], "Data pair 2 and the clock pair"),
-        ("U1803", ["LVDS_TX3_P", "LVDS_TX3_N", "LVDS_EN_R", "LVDS_BL_PWM_R"],
-         "Data pair 3; the two spare lines protect the enable and PWM lines on the cable side of their resistors")]:
-    a, b, c, d = nets
-    add(ref, "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-        {1: a, 10: a, 2: b, 9: b, 4: c, 7: c, 5: d, 6: d, 3: "GND", 8: "GND"}, B, spec=_ESD_SPEC + what, **_ESD)
-group(B, "18.2  Protection arrays at the header (flow-through); the five pairs come straight from the SOM, 100 ohm differential",
-      ["U1801", "U1802", "U1803"],
-      note=["0.5 pF per line on a 100 ohm pair: 25 ps, against a bit time of 1.8 ns at an 80 MHz pixel clock. No common-mode "
-            "filters: the cable is short and inside the enclosure.",
-            "Ground on both sides of each pair from the SOM connector to the header, no layer change if it can be avoided."])
+_LINES = ["LVDS_TX0_P", "LVDS_TX0_N", "LVDS_TX1_P", "LVDS_TX1_N", "LVDS_CLK_P", "LVDS_CLK_N", "LVDS_TX2_P", "LVDS_TX2_N",
+          "LVDS_TX3_P", "LVDS_TX3_N"]
+for i, net in enumerate(_LINES):
+    ESD1(f"D18{i + 1:02d}", net, B, "At the header. The two diodes of a pair face each other's ground pads outward and are "
+                                     "staggered along the pair, so the pair keeps its spacing")
+ESD1("D1811", "LVDS_EN_R", B, "At the header, on the cable side of the enable line's resistor")
+ESD1("D1812", "LVDS_BL_PWM_R", B, "At the header, on the cable side of the backlight PWM line's resistor")
+_ESD_REFS = [f"D18{i:02d}" for i in range(1, 13)]
+group(B, "18.2  Protection at the header, one diode per line; the five pairs come straight from the SOM, 100 ohm differential",
+      _ESD_REFS,
+      note=["0.42 pF per line on a 100 ohm pair: 21 ps, against a bit time of 1.8 ns at an 80 MHz pixel clock. No "
+            "common-mode filters: the cable is short and inside the enclosure.",
+            "Ground on both sides of each pair from the SOM connector to the header, no layer change if it can be avoided.",
+            "Each diode's ground is at the end of its body: a plain via beside the pad, no via in a pad."])
 
 # --------------------------------------------------------------------------- header
 add("J1801", "Connector_Generic:Conn_02x20_Odd_Even", "LVDS 2x20 2.0mm",

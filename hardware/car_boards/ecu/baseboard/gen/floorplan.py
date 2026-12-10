@@ -11,13 +11,19 @@ Why this arrangement:
 - J301 (lower edge of the SOM) carries both Ethernet ports: the two jacks are on the bottom edge below it.
 - J302 (upper edge) carries LVDS and USB: the LVDS header, the device USB-C socket, the buttons and the boot switch
   are on the top edge.
-- The radio card lies at the upper right with its printed antenna over the right edge, far from the GNSS antenna
-  connector at the lower left.
+- The radio card stands upright at the upper right, socket at its lower end, its printed antenna over the TOP edge,
+  far from the sensors at the lower left. Over the right edge it does not fit: from the socket to the
+  standoff the card needs about 38 mm, and between the SOM and the right edge there are 34 mm. The standoff's pad
+  must be on the board, so the card overhangs by about 10.5 mm, not 14: the first 3.5 mm of the antenna lie over the
+  board, over the card's own ground screw, with no other copper there.
+- The two left corners are on the pack side: their mounting holes are unplated, with no copper within 7.5 mm of the
+  hole's centre (screw head or standoff, 3.5 mm, plus the 4 mm of the barrier). The two right corners have plated
+  holes on GND, which bond the board to the chassis.
 """
 
 W, H = 150.0, 110.0          # board size
 CORNER_R = 3.0
-LAYERS = 6
+LAYERS = int(__import__('os').environ.get("VCU_LAYERS", "8"))     # 8 (decided 2026-12-09); VCU_LAYERS=6 builds the old 6-layer stage 0
 THICKNESS = 1.6
 
 # SOM frame (NXP's layout, origin = centre of the standoff under SOM hole BH803, X right, Y up, top view)
@@ -35,7 +41,9 @@ SOM_PADS = {                                         # ref: {pad: (x, y)} in the
     "J304": {"1": (13.455, 52.451), "2": (16.535, 52.451), "11": (13.455, 50.451), "12": (16.535, 50.451)},
 }
 
-HOLES = {"H1701": (4.0, 4.0), "H1702": (W - 4.0, 4.0), "H1703": (4.0, H - 4.0), "H1704": (W - 4.0, H - 4.0)}
+HOLES = {"H1702": (W - 4.0, 4.0), "H1704": (W - 4.0, H - 4.0)}             # plated, GND (schematic sheet 17)
+HOLES_UNPLATED = {"H1701": (4.0, 4.0), "H1703": (4.0, H - 4.0)}           # pack side: board only, no net
+HOLE_KEEPOUT_R = 7.5                                                       # no copper of any kind inside, all layers
 
 BARRIER_X = (25.0, 29.0)     # the 4 mm gap: pack side left of it, chassis side right of it
 
@@ -45,13 +53,14 @@ ZONES = {
                                          "and the optocouplers; their pack-side parts"),
     "BARRIER": (BARRIER_X[0], 0.0, BARRIER_X[1], H, "4 mm, no copper on any layer; only U401, U601, U701, U811 to U851 span it"),
     "ISO_CHASSIS": (BARRIER_X[1], 34.0, 42.0, H, "chassis halves of the isolators and optocouplers, chassis CAN"),
-    "SENSORS": (29.0, 0.0, 52.0, 34.0, "GNSS with its antenna connector at the bottom edge, magnetometer, barometer"),
+    "SENSORS": (29.0, 0.0, 52.0, 34.0, "GNSS module connector at the bottom edge, magnetometer, barometer"),
     "ETHERNET": (52.0, 0.0, 112.0, 34.0, "two PHYs and two RJ45 jacks on the bottom edge (NETWORK, VTX), microSD at the edge"),
-    "POWER": (116.0, 0.0, W, 80.0, "J101 PDU, J1101 VTX, J901 and J902 speakers on the right edge; input protection, "
+    "POWER": (116.0, 0.0, W, 70.0, "J101 PDU, J1101 VTX, J901 and J902 speakers on the right edge; input protection, "
                                    "main buck next to J301 pins 1 to 10, the M.2 buck, the amplifier"),
-    "RADIO": (116.0, 80.0, W, H, "M.2 socket and standoff; the card's antenna overhangs the right edge by 14 mm"),
-    "TOP": (42.0, 95.5, 116.0, H, "LVDS header, device and host USB-C with the host port's buck, buttons, boot switch, "
-                                 "debug USB-C and header"),
+    "RADIO": (116.0, 70.0, 140.0, H, "M.2 socket (about x 127, y 77, turned 180 degrees) and standoff H1601 3.5 mm "
+                                     "from the top edge; the card's antenna overhangs the top edge by about 10.5 mm"),
+    "DEBUG": (140.0, 70.0, W, H, "debug USB-C and debug header on the right edge, beside the card"),
+    "TOP": (42.0, 95.5, 116.0, H, "LVDS header, device and host USB-C with the host port's buck, buttons, boot switch"),
     "SOM": (SOM_ORIGIN[0] + SOM_OUTLINE[0], SOM_ORIGIN[1] + SOM_OUTLINE[1], SOM_ORIGIN[0] + SOM_OUTLINE[2],
             SOM_ORIGIN[1] + SOM_OUTLINE[3], "under the SOM: receptacles, standoffs and 0402 parts only (1.5 mm gap)"),
 }

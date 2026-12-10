@@ -4,9 +4,9 @@ A helper, not a sheet: importing it adds nothing. Sheets 12 and 19 call eth_port
 circuit with other net names, another PHY address and, on sheet 19, links in the reset and interrupt lines.
 
 Pin numbers: RTL8211F(I)/RTL8211FD(I) datasheet rev. 1.4, tables 1 to 9; HanRun HR911130A sheet rev. A; TI
-TPD4E05U06 (SLVSBO7O) table 4-2; YXC YSX321SL series sheet. The values are worked out in calc/eth_port.py.
+TPD1E05U06 (SLVSBO7O) p. 3 and 6 to 7; YXC YSX321SL series sheet. The values are worked out in calc/eth_port.py.
 """
-from kit import C, NC, R, TPT, add, flag, group, symbol
+from kit import C, ESD1, NC, R, TPT, add, flag, group, symbol
 
 QFN40 = "Package_DFN_QFN:QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm"
 JACK_FP = "vcu:RJ45_HanRun_HR911130A"
@@ -188,14 +188,9 @@ def eth_port(B, n, P, addr, name, links, soc_port, int_to_som=True):
                 "Check on the first board: 125 MHz on the CLKOUT pad."])
 
     # ------------------------------------------------------------------ line side
-    for k in (0, 1):
-        a = mdi[4 * k:4 * k + 4]                                       # two pairs per array
-        add(ref("U", 2 + k), "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-            {1: a[0], 10: a[0], 2: a[1], 9: a[1], 4: a[2], 7: a[2], 5: a[3], 6: a[3], 3: "GND", 8: "GND"}, B,
-            mpn="TPD4E05U06DQAR", mfr="Texas Instruments", lcsc="C138714",
-            spec="ESD array for two pairs, at the jack: 0.5 pF a line, 5.5 V working, breakdown 6.5 V min, 12 kV "
-                 "contact. Pads 6, 7, 9, 10 have no connection inside and carry the net of the pad they face, so each "
-                 "track crosses the package in a straight line")
+    for i, net in enumerate(mdi):                                     # one diode per line, at the jack
+        ESD1(ref("D", 2 + i), net, B, "At the jack. The two diodes of a pair point their ground pads outward and are "
+                                      "staggered along the pair, so the pair keeps its spacing")
     add(ref("J", 1), JACK, f"HR911130A {name}", JACK_FP,
         {2: mdi[0], 3: mdi[1], 4: mdi[2], 7: mdi[3], 5: mdi[4], 6: mdi[5], 8: mdi[6], 9: mdi[7], 1: f"{P}_CT",
          10: f"{P}_SHIELD", "SH": f"{P}_SHIELD", 11: f"{P}_LED_G_A", 12: f"{P}_LED2", 14: f"{P}_LED_Y_A", 13: "GND"}, B,
@@ -215,6 +210,6 @@ def eth_port(B, n, P, addr, name, links, soc_port, int_to_som=True):
     R(ref("R", 27), "0", f"{P}_SHIELD", "GND", B, fp="Resistor_SMD:R_0603_1608Metric", dnp=True,
       spec="1%, 0603 (position for tying the shield straight to ground)")
     group(B, f'{n}.4  Line side: protection at the jack, jack "{name}" with magnetics and LEDs, shield',
-          [ref("U", 2), ref("U", 3), ref("J", 1), ref("C", 15), ref("R", 23), ref("R", 26), ref("C", 16), ref("R", 27)],
-          note=["100 ohm pairs from the PHY through the arrays to the jack. LEDs through 510 ohm: 1.0 to 2.9 mA.",
+          [*[ref("D", 2 + i) for i in range(8)], ref("J", 1), ref("C", 15), ref("R", 23), ref("R", 26), ref("C", 16), ref("R", 27)],
+          note=["100 ohm pairs from the PHY over the protection diodes to the jack. LEDs through 510 ohm: 1.0 to 2.9 mA.",
                 "Green = link at 1000 Mbit/s, yellow = link at 100 Mbit/s, both blink on traffic."])

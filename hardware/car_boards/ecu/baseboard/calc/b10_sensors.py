@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sheet 10, sensors: the calculations behind the values around the IMU, the barometer, the magnetometer and the
-GNSS receiver.
+connector of the GNSS module.
 
 Run with plain python3. Every figure printed here is quoted in the sheet's group notes or in the part texts.
 Sources: ICM-42688-P DS-000347 rev. 1.2, BMP581 DS004-13, BMM350 DS002-29 and its mounting instructions HS000-08,
@@ -81,48 +81,24 @@ print("  SDO to ground through a 0 ohm link = address 0x46 (the link to +3V3, no
 print(f"  INT to a test pad with 100 k to ground: {V33 / 100e3 * 1e6:.0f} uA when the output is high")
 print("  supply 260 uA at the peak; ramp between 0.01 and 10 ms (a faster rail would need 10 ohm in series)")
 
-# ---------------------------------------------------------------- GNSS antenna bias
-R_BIAS = 47.0 / 2                              # two 47 ohm 1206 in parallel
-PR = 0.25                                      # W, rating of one 1206 resistor
-VRF = V33 - 0.1                                # VCC_RF = VCC - 0.1 V (data sheet p. 12)
-print("\nGNSS antenna feed: VCC_RF -> 2 x 47 ohm in parallel -> 10 nF to ground -> 27 nH -> RF line")
-print(f"  VCC_RF = VCC - 0.1 V = {VRF:.1f} V; the pin may source 50 mA in operation and 250 mA at the very most")
-for name, v in (("nominal", V33), ("+5 %", V33_MAX)):
-    i_sc = (v - 0.1) / R_BIAS
-    print(f"  antenna cable shorted, {name}: I = VCC_RF / {R_BIAS} ohm = {i_sc * 1e3:.0f} mA; each resistor "
-          f"(I / 2)^2 x 47 = {(i_sc / 2) ** 2 * 47:.2f} W of {PR} W")
-print(f"  with u-blox's own 10 ohm and no switch a short would draw {VRF / 10 * 1e3:.0f} mA, above the 250 mA limit")
-for i_ant in (10e-3, 15e-3, 20e-3):
-    print(f"  antenna drawing {i_ant * 1e3:.0f} mA: drop {i_ant * R_BIAS:.2f} V, {VRF - i_ant * R_BIAS:.2f} V at the antenna")
-print(f"  an antenna that needs 2.7 V may draw up to (VCC_RF - 2.7) / R = {(VRF - 2.7) / R_BIAS * 1e3:.0f} mA")
-f_l1 = 1575.42e6
-print(f"  27 nH at 1575 MHz: 2 pi f L = {2 * pi * f_l1 * 27e-9:.0f} ohm as an ideal coil (u-blox asks for more than 500 ohm "
-      "and names this Murata series, which is near its own resonance there); 10 nF is a short at that frequency")
-
-# ---------------------------------------------------------------- GNSS supply and lines
-print("\nGNSS supply and lines")
-print("  VCC straight from +3V3 (no more than 0.2 ohm in series is allowed); 13 mA at most while acquiring, "
-      "2.3 mA into V_IO, up to 100 mA inrush")
-lo, hi = 25e-6, 35000e-6                       # s/V, allowed ramp on V_IO (data sheet p. 11)
-print(f"  V_IO ramp must be between 25 and 35000 us/V: 3.3 V in {lo * V33 * 1e6:.0f} us to {hi * V33 * 1e3:.0f} ms")
-r_f, c_f = 10.0, 10e-6
-print(f"  the V_IO link is 0 ohm. If the SOM's rail turns out faster, 10 ohm with the 10 uF behind it gives "
-      f"{r_f * c_f * 1e6:.0f} us: steepest slope 3.3 V / RC = {r_f * c_f / V33 * 1e6:.0f} us/V; drop {2.3e-3 * r_f * 1e3:.0f} mV")
-# RXD while the SOM is in reset: pad pull-down (24 k at the strongest) against the module's pull-up (8 to 40 k) and
-# the 4.7 k on this board; 10 k would leave 2.48 V, too close to the threshold
-for name, rup in (("module pull-up alone, weakest (40 k)", 40e3), ("with 4.7 k to +3V3 beside it", 1 / (1 / 40e3 + 1 / 4.7e3))):
-    v = V33 * RPD_MIN / (RPD_MIN + rup)
-    print(f"  RXD while the SOM is in reset, {name}: {v:.2f} V (high is above 0.68 x 3.3 = {0.68 * V33:.2f} V)")
-for name, vf in (("green, about 2.9 V", 2.9), ("red, about 2.0 V", 2.0)):
-    print(f"  time pulse LED from +3V3 through 1 k, {name}: {(V33 - vf) / 1e3 * 1e3:.1f} mA (the pin sinks 4 mA)")
-print("  the LED goes to +3V3, never to ground: a low on TIMEPULSE at start-up puts the receiver in safe boot")
+# ---------------------------------------------------------------- GNSS module connector
+print("\nGNSS and compass module on J_GPS (Pixhawk GPS port, JST GH 10)")
+V5 = 5.15                                      # V, +5V (the SOM's 5.15 V behind the load switch)
+print(f"  supply: +5V = {V5} V through a 1 A fuse (0.075 ohm): {V5 - 0.2 * 0.075:.2f} V at 0.2 A; the module takes 4.7 to 5.2 V, under 0.2 A")
+print(f"  3.3 V pin through 220 ohm (feeds the module's switch LED only): a short on the cable draws {V33 / 220 * 1e3:.0f} mA, "
+      f"{V33 ** 2 / 220 * 1e3:.0f} mW in an 0402 rated 62 mW")
+# RXD while the SOM is in reset: pad pull-down (24 k at the strongest) against the 4.7 k on this board
+v = V33 * RPD_MIN / (RPD_MIN + 4.7e3)
+print(f"  module RXD while the SOM is in reset, 4.7 k to +3V3: {v:.2f} V (a u-blox input is high above 0.68 x 3.3 = {0.68 * V33:.2f} V)")
+print("  33 ohm in each of the four signal lines and a 0.42 pF protection diode on the cable side of it")
+print("  I2C: receiver 0x42 and compass IST8310 0x0E on the barometer's bus (0x46), one pair of 2.2 k pull-ups")
 
 # ---------------------------------------------------------------- load on +3V3
 loads = [("IMU", 0.88), ("barometer, peak", 0.26), ("magnetometer through its regulator, average", 0.75),
-         ("GNSS VCC, acquiring", 13.0), ("GNSS V_IO", 2.3), ("active antenna (typical)", 15.0),
-         ("time pulse LED", 0.5), ("four I2C pull-ups, one line low a quarter of the time", 4 * 1.5 * 0.25)]
+         ("GNSS module's 3.3 V pin (switch LED)", 5.0),
+         ("four I2C pull-ups, one line low a quarter of the time", 4 * 1.5 * 0.25)]
 print("\nLoad of this sheet on +3V3")
 for name, ma in loads:
     print(f"  {name:58s} {ma:5.2f} mA")
 print(f"  sum                                                        {sum(m for _, m in loads):5.1f} mA "
-      "(peaks: 100 mA GNSS inrush, 20 mA magnetometer, 136 mA into a shorted antenna)")
+      "(peaks: 20 mA magnetometer, 15 mA into a shorted 3.3 V pin of the GNSS connector)")

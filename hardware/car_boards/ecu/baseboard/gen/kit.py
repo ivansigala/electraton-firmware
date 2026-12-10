@@ -144,6 +144,22 @@ def LED(ref, color, net, block, spec):
                lcsc=code, spec=spec)
 
 
+ESD1_SPEC = ("One-line protection diode, 0.42 pF typical, working voltage 5.5 V, breakdown 6.5 V min, clamping 10 V at "
+             "1 A, IEC 61000-4-2 12 kV contact (TI SLVSBO7O p. 6 to 7). Pad 1 on the line with no stub (the track runs "
+             "over the pad), pad 2 to ground at the other end of the body, its via beside the pad. Second source "
+             "TPD1E05U06QDPYRQ1 (C1974916), same footprint. ")
+
+
+def ESD1(ref, net, block, where=""):
+    """One-line ESD diode, TI TPD1E05U06DPYR (X1SON-2, 1.0 x 0.6 mm): pad 1 I/O, pad 2 GND (SLVSBO7O p. 3). Ground is
+    at one end of the body, so its via needs no via-in-pad option at the fab. Drawn as KiCad's Zener symbol (pin 1
+    cathode on the line, pin 2 anode to ground, the same numbers as the footprint's pads): KiCad's own TPD1E05U06DPY
+    symbol has its ground pin at a right angle, which the drawing code does not place."""
+    return add(ref, "Device:D_Zener", "TPD1E05U06", "Package_SON:Texas_DPY0002A_0.6x1mm_P0.65mm",
+               {1: net, 2: "GND"}, block, mpn="TPD1E05U06DPYR", mfr="Texas Instruments", lcsc="C436349",
+               spec=ESD1_SPEC + where)
+
+
 def flag(net):
     """Tell ERC that this rail is powered although no power-output pin drives it (it comes through a connector, a
     fuse, a diode, an inductor or a module drawn with passive pins). The main rails are flagged in design.py."""

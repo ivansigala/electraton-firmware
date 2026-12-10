@@ -1,6 +1,7 @@
 """Sheet 10: the sensors of the Cortex-M33 firmware. IMU ICM-42688-P on LPSPI4, barometer BMP581 on LPI2C3,
-magnetometer BMM350 on LPI2C4 with its own 1.8 V regulator, GNSS receiver MAX-M10S on LPUART3 with the feed of an
-active antenna. Everything runs from the SOM's +3V3, so no part here is powered before the SOM.
+magnetometer BMM350 on LPI2C4 with its own 1.8 V regulator, and the connector of an external GNSS and compass module
+(LPUART3, and the barometer's bus). The sensors run from the SOM's +3V3 and the module from +5V, which is on only
+with the SOM, so no part here is powered before the SOM.
 
 The SOM has no pull-ups on the two I2C buses: they are here, 2.2 k each. The magnetometer's core supply is 1.8 V;
 its I/O supply is +3V3, so the bus needs no level shifter.
@@ -8,9 +9,9 @@ its I/O supply is +3V3, so the bus needs no level shifter.
 Values: calc/b10_sensors.py. Pin tables: the parts research (rev A section 10, base board section 14), compared with
 the datasheets.
 """
-from kit import NC, C, R, R1206, TPT, add, block, flag, group, symbol
+from kit import ESD1, NC, C, R, TPT, add, block, flag, group, symbol
 
-B = block(10, "Sensors: IMU on SPI, barometer and magnetometer on I2C with their pull-ups, GNSS receiver and antenna feed")
+B = block(10, "Sensors: IMU on SPI, barometer and magnetometer on I2C with their pull-ups, connector of the GNSS module")
 
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 
@@ -134,76 +135,39 @@ group(B, "10.3  Magnetometer BMM350 on LPI2C4, its 1.8 V regulator and the bus p
             "VDDIO = +3V3, so the bus is at 3.3 V on both sides: no level shifter. Pull-ups 2.2 k as on the barometer's bus.",
             "Address 0x14 (ADSEL to ground). 2.2 uF at CRST, nothing else on that ball."])
 
-# ---------------------------------------------------------------- 10.4 GNSS receiver
-# MAX-M10S, data sheet UBX-20035208 R08, table 10 (p. 9). KiCad has RF_GPS:MAX-M10S with the same pin numbers, but
-# it puts VCC_RF, V_IO and V_BCKP on the top edge, where only labels can be attached and three of them would touch.
-# V_BCKP is a supply input; it is typed passive here because it stays open (a test pad only).
-GNSS = symbol("MAX-M10S", "U", "RF_GPS:ublox_MAX", "", "GNSS receiver, UART, LCC-18",
-              left=[("7", "V_IO", "power_in"), None, ("3", "RXD", "input"), ("2", "TXD", "output"), None,
-                    ("5", "EXTINT", "input"), ("9", "RESET_N", "input"), ("18", "SAFEBOOT_N", "input"), None,
-                    ("16", "SDA", "bidirectional"), ("17", "SCL", "input"), ("15", "VIO_SEL", "input")],
-              right=[("11", "RF_IN", "input"), None, ("14", "VCC_RF", "power_out"), None, ("13", "LNA_EN", "output"),
-                     ("4", "TIMEPULSE", "output"), None, ("6", "V_BCKP", "passive")],
-              top=[("8", "VCC", "power_in")],
-              bottom=[None, ("1", "GND", "power_in"), ("10", "GND", "power_in"), ("12", "GND", "power_in"), None])
-add("U1005", GNSS, "MAX-M10S", "RF_GPS:ublox_MAX",
-    {1: "GND", 2: "GNSS_TXD_R", 3: "GNSS_RXD_R", 4: "GNSS_TIMEPULSE", 5: "GNSS_EXTINT", 6: "GNSS_VBCKP", 7: "GNSS_VIO",
-     8: "+3V3", 9: "GNSS_RESET_N", 10: "GND", 11: "GNSS_RF_IN", 12: "GND", 13: "GNSS_LNA_EN", 14: "GNSS_VCC_RF",
-     15: NC, 16: NC, 17: NC, 18: "GNSS_SAFEBOOT_N"}, B, mpn="MAX-M10S-00B", mfr="u-blox", lcsc="C4153167",
-    spec="GNSS receiver on LPUART3, 9600 baud at delivery. VCC 1.76 to 3.6 V (no more than 0.2 ohm in series), V_IO "
-         "2.7 to 3.6 V with VIO_SEL open and never above VCC, 13 mA acquiring, 100 mA inrush, -40 to +85 C. TXD (pin "
-         "2) goes to the net GNSS_TXD, which is the SOM's input. TIMEPULSE low at start-up means safe boot. SDA, SCL "
-         "and VIO_SEL stay open. 50 ohm line to the antenna connector, solid ground under the module")
-R("R1031", "0", "+3V3", "GNSS_VIO", B,
-  spec="link, fitted. V_IO may rise no faster than 25 us/V (3.3 V in 82 us) or the module can be damaged: if the "
-       "SOM's 3.3 V is found faster, fit 10 ohm here (100 us with C1031)")
-C("C1031", "10u", "GNSS_VIO", "GND", B, spec="V_IO, pin 7")
-C("C1032", "100n", "GNSS_VIO", "GND", B, spec="V_IO, at pin 7")
-TPT("TP1031", "GNSS_VIO", B)
-flag("GNSS_VIO")
-C("C1033", "10u", "+3V3", "GND", B, spec="VCC, pin 8: the 100 mA inrush")
-C("C1034", "100n", "+3V3", "GND", B, spec="VCC, at pin 8")
+# ---------------------------------------------------------------- 10.4 GNSS module connector
+# The receiver is not on the board: an external GNSS and compass module (u-blox M10 with patch antenna and IST8310,
+# Pixhawk "GPS" port) plugs in here. Pin allocation of J3 of NXP's sensor expansion board (SM10B-GHS-TB), which the
+# firmware was brought up on: 1 5 V, 2 host TX, 3 host RX, 4 SCL, 5 SDA, 6 safety switch, 7 switch LED, 8 3.3 V,
+# 9 buzzer, 10 ground.
+add("J1002", "Connector_Generic_MountingPin:Conn_01x10_MountingPin", "J_GPS",
+    "Connector_JST:JST_GH_SM10B-GHS-TB_1x10-1MP_P1.25mm_Horizontal",
+    {1: "GPS_5V", 2: "GNSS_RXD_R", 3: "GNSS_TXD_R", 4: "GPS_SCL", 5: "GPS_SDA", 6: NC, 7: NC, 8: "GPS_3V3", 9: NC,
+     10: "GND", "MP": "GND"}, B, mpn="SM10B-GHS-TB(LF)(SN)", mfr="JST", lcsc="C2683602",
+    spec="JST GH header, 10 positions, 1.25 mm, side entry, SMD, 1 A per contact: the GPS port of Pixhawk-style "
+         "modules. 1 = 5 V out, 2 = the SOM's transmit line (module RX), 3 = the SOM's receive line (module TX), "
+         "4 = SCL, 5 = SDA, 8 = 3.3 V out, 10 = ground; 6, 7 and 9 (safety switch, its LED, buzzer) are open. Plug "
+         "GHR-10V-S")
+add("F1001", "Device:Fuse", "1A", "Fuse:Fuse_1206_3216Metric", {1: "+5V", 2: "GPS_5V"}, B,
+    mpn="0466001.NRHF", mfr="Littelfuse", lcsc="C151135",
+    spec="Fuse 1 A, 63 V, very fast, 1206, 0.075 ohm cold: protects the cable; the +5V rail has no current limit of "
+         "its own. The module takes less than 0.2 A")
+C("C1031", "2u2", "GPS_5V", "GND", B, fp=C0603, spec="at connector pin 1, as on the reference board")
+flag("GPS_5V")
+R("R1031", "220", "+3V3", "GPS_3V3", B,
+  spec="1%, 0402 (feeds only the module's switch LED; a short on the cable draws 15 mA, 50 mW)")
+flag("GPS_3V3")
 R("R1032", "33", "GNSS_RXD", "GNSS_RXD_R", B, spec="1%, 0402 (series resistor at the SOM connector; SOM output)")
 R("R1033", "4k7", "GNSS_RXD_R", "+3V3", B,
-  spec="1%, 0402 (holds the module's RXD high, 2.8 V, against the SOM pad's pull-down while the SOM is in reset)")
-R("R1034", "33", "GNSS_TXD_R", "GNSS_TXD", B, spec="1%, 0402 (series resistor at the module, which drives this line)")
-TPT("TP1032", "GNSS_RXD_R", B)
-TPT("TP1033", "GNSS_TXD_R", B)
-TPT("TP1034", "GNSS_EXTINT", B)
-TPT("TP1035", "GNSS_RESET_N", B)
-TPT("TP1036", "GNSS_SAFEBOOT_N", B)
-TPT("TP1037", "GNSS_LNA_EN", B)
-TPT("TP1038", "GNSS_TIMEPULSE", B)
-TPT("TP1039", "GNSS_VBCKP", B)                 # V_BCKP is left open, as the manual asks when no backup supply is fitted
-add("D1001", "Device:LED", "green", "LED_SMD:LED_0603_1608Metric", {1: "GNSS_TIMEPULSE", 2: "GNSS_PPS_LED"}, B,
-    mpn="KT-0603G", mfr="KENTO", lcsc="C12624",
-    spec="Time pulse, lit while the pin is low. Anode to +3V3, never to ground: a load to ground would hold "
-         "TIMEPULSE low at start-up (safe boot)")
-R("R1038", "1k", "+3V3", "GNSS_PPS_LED", B, spec="1%, 0402 (LED current 0.4 mA; the pin sinks 4 mA)")
-group(B, "10.4  GNSS receiver MAX-M10S on LPUART3",
-      ["U1005", "R1031", "C1031", "C1032", "TP1031", "R1033", "R1032", "TP1032", "R1034", "TP1033", "TP1034", "TP1035",
-       "TP1036", "TP1037", "TP1038", "D1001", "R1038", "TP1039", "C1033", "C1034"],
-      note=["GNSS_RXD is the SOM's output (LPUART3 TX) and goes to the module's RXD; the module's TXD goes to GNSS_TXD.",
-            "V_IO ramp limit 25 us/V: link R1031 takes 10 ohm if the SOM's rail is faster. V_BCKP is open (test pad): cold start.",
-            "The time pulse LED hangs from +3V3: a low on TIMEPULSE at start-up would mean safe boot."])
-
-# ---------------------------------------------------------------- 10.5 antenna feed
-for ref in ("R1035", "R1036"):
-    R(ref, "47", "GNSS_VCC_RF", "GNSS_ANT_BIAS", B, fp=R1206,
-      spec="1%, 1206, 0.25 W (two in parallel = 23.5 ohm: a shorted antenna cable draws 136 mA, 0.22 W each)")
-C("C1035", "10n", "GNSS_ANT_BIAS", "GND", B, spec="RF ground of the bias feed (u-blox C14)")
-TPT("TP1040", "GNSS_ANT_BIAS", B)
-add("L1001", "Device:L", "27n", "Inductor_SMD:L_0402_1005Metric", {1: "GNSS_ANT_BIAS", 2: "GNSS_RF"}, B,
-    mpn="LQG15HS27NJ02D", mfr="Murata", lcsc="C12669",
-    spec="NOT VERIFIED: rated current and self-resonance (no datasheet in the folder). 27 nH 5 %, 0402, the bias "
-         "inductor of u-blox's reference design (L3), which names this Murata series")
-R("R1037", "0", "GNSS_RF_IN", "GNSS_RF", B,
-  spec="in the RF line; the position takes a 47 pF C0G instead (u-blox C18). Not needed: the module has its own DC block")
-add("J1001", "Connector:Conn_Coaxial", "GNSS antenna", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical",
-    {1: "GNSS_RF", 2: "GND"}, B, mpn="U.FL-R-SMT-1(80)", mfr="Hirose", lcsc="C88374",
-    spec="U.FL receptacle for the active antenna's pigtail: centre = RF with 3.2 V bias, both side pads ground. A "
-         "few tens of matings; the pigtail needs strain relief in the car")
-group(B, "10.5  GNSS antenna feed: bias for an active antenna, connector",
-      ["J1001", "L1001", "C1035", "TP1040", "R1035", "R1036", "R1037"],
-      note=["VCC_RF = VCC - 0.1 V = 3.2 V. Limit 2 x 47 ohm = 23.5 ohm: shorted cable 136 mA (pin limit 250 mA), 0.22 W per resistor.",
-            "Antenna at 15 mA sees 2.85 V; one that needs 2.7 V may draw 21 mA. 27 nH and 10 nF keep the signal out of the supply."])
+  spec="1%, 0402 (holds the module's RXD high against the SOM pad's pull-down while the SOM is in reset)")
+R("R1034", "33", "GNSS_TXD_R", "GNSS_TXD", B, spec="1%, 0402 (series resistor at the connector; the module drives this line)")
+R("R1035", "33", "BARO_SCL", "GPS_SCL", B, spec="1%, 0402 (series resistor at the connector)")
+R("R1036", "33", "BARO_SDA", "GPS_SDA", B, spec="1%, 0402 (series resistor at the connector)")
+for _ref, _net in (("D1001", "GNSS_RXD_R"), ("D1002", "GNSS_TXD_R"), ("D1003", "GPS_SCL"), ("D1004", "GPS_SDA")):
+    ESD1(_ref, _net, B, "At the GPS connector, on the cable side of the series resistor")
+group(B, "10.4  GNSS and compass module connector (Pixhawk GPS port) on LPUART3 and LPI2C3",
+      ["J1002", "F1001", "C1031", "R1031", "R1032", "R1033", "R1034", "R1035", "R1036",
+       "D1001", "D1002", "D1003", "D1004"],
+      note=["GNSS_RXD is the SOM's output (LPUART3 TX) and goes to pin 2, the module's receive line; pin 3 goes to GNSS_TXD.",
+            "The module's I2C (receiver 0x42, compass IST8310 0x0E) shares the barometer's bus (0x46): its 2.2 k pull-ups serve both.",
+            "Supply: +5V (5.15 V, on with the SOM) through a 1 A fuse. Module: 4.7 to 5.2 V, less than 0.2 A."])

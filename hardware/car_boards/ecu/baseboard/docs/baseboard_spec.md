@@ -72,7 +72,7 @@ points at the section of `../../rev_a/docs/parts.md` that holds the circuit.
 | 7 VE.Direct | isolator whose pack side has its own ground `VED_GND` and runs from the port's Power+ pin, at the SmartShunt's own logic level; protection; `J_VED`. Fallback (not fitted): regulator from `+5V_ISO` and a link to `GND_ISO` |
 | 8 Isolated inputs | five inputs, inverting (rev A 6), returned to their own ground `BMS_COM`; `J_BMS` |
 | 9 Audio | I2S amplifier TAS5805M on SAI1 and I2C1, supplied from `+12V_PROT`, output filters, `J_SPK_W` and `J_SPK_T` (rev A 9.2 and `parts.md` section 13). The amplifier's I2S inputs are high-impedance, so the three lines go to it through series resistors only, with no pull on the two that are boot straps; its logic supply is `+3V3` |
-| 10 Sensors | IMU ICM-42688-P, barometer, magnetometer with its 1.8 V regulator, GNSS receiver with antenna feed and connector; I2C pull-ups (rev A 10) |
+| 10 Sensors | IMU ICM-42688-P, barometer, magnetometer with its 1.8 V regulator, connector for an external GNSS and compass module (`J_GPS`); I2C pull-ups (rev A 10) |
 | 11 VTX | `+12V_VTX` behind its protection, `J_VTX` with the UART through series resistors and protection (rev A 5.3) |
 | 12 Ethernet, network | RGMII PHY at 1.8 V on ENET1 (Linux `eqos`), address 1, crystal, straps, jack with magnetics, protection; reset on `ETH_RST_N`, interrupt on `ETH_INT_N` |
 | 13 USB device | USB-C socket on USB1 for download and peripheral use (USB2 is the host port of sheet 20); 5.1 k on both CC pins; data-line protection; the VBUS-present circuit that gives `USB1_VBUS_DET` at 3.3 V. The port never powers the board |
@@ -82,7 +82,7 @@ points at the section of `../../rev_a/docs/parts.md` that holds the circuit.
 | 17 Field connectors | the Micro-Fit set of section 6, mounting holes, fiducials |
 | 18 Display | LVDS connector with protection, backlight supply by link (`+5V` or `+12V_PROT`), `LVDS_EN`, `LVDS_BL_PWM` |
 | 19 Ethernet, VTX | the same circuit and the same parts as sheet 12, on ENET2 (Linux `fec`), address 2, with its own crystal and jack. `ETH2_RST_N` reaches the PHY through a link; the PHY's interrupt stays on the board (its pad became the host port's VBUS enable), and Linux polls the link |
-| 20 USB host | USB-C socket on USB2 as a host: 36 k Rp on each CC (default USB power; 18 k in parallel, not fitted, for 1.5 A), CC read by the SOM's `ADC_IN2` and `ADC_IN3` through 150 k / 100 k dividers, protection array; VBUS from its own TPS62933 buck from `+12V_PROT` (5.09 V), enabled by `USBH_VBUS_EN` (`PDM_DATA1`), off at reset |
+| 20 USB host | USB-C socket on USB2 as a host: 36 k Rp on each CC (default USB power; 18 k in parallel, not fitted, for 1.5 A), CC read by the SOM's `ADC_IN2` and `ADC_IN3` through 150 k / 100 k dividers, one protection diode per line; VBUS from its own TPS62933 buck from `+12V_PROT` (5.09 V), enabled by `USBH_VBUS_EN` (`PDM_DATA1`), off at reset |
 
 Rules for every sheet: a series resistor at the SOM connector on every signal that
 leaves for a field connector; a test pad on every supply rail and on both ends of every
@@ -268,8 +268,8 @@ by hand: change the script and regenerate.
 | 36 | `GPIO_IO18` | LPSPI4 PCS0, IMU chip select | M33 | `IMU_CS_N` |
 | 37 | `GPIO_IO12` | LPUART8 TX to the SmartShunt through the isolator (link not fitted) | Linux | `VED_TX` |
 | 38 | `GPIO_IO19` | LPSPI4 SIN, data from the IMU | M33 | `IMU_MISO` |
-| 41 | `GPIO_IO15` | LPUART3 RX from the GNSS receiver | M33 | `GNSS_TXD` |
-| 42 | `GPIO_IO14` | LPUART3 TX to the GNSS receiver | M33 | `GNSS_RXD` |
+| 41 | `GPIO_IO15` | LPUART3 RX from the GNSS module on `J_GPS` | M33 | `GNSS_TXD` |
+| 42 | `GPIO_IO14` | LPUART3 TX to the GNSS module on `J_GPS` | M33 | `GNSS_RXD` |
 | 43 | `GPIO_IO16` | isolated input 4 (controller key line), low = voltage present | Linux | `ISO_IN4_N` |
 | 44 | `GPIO_IO17` | isolated input 5 (spare), low = voltage present | Linux | `ISO_IN5_N` |
 | 45 | `GPIO_IO22` | BMS Load disconnect, low = BMS output high = discharge allowed | Linux | `BMS_LOAD_OK_N` |
@@ -329,10 +329,11 @@ inside the pack-side area; the speaker connectors away from it.
 | `J_CANA` | 2 x 2 | 1 `CANA_H`; 2 `CANA_L`; 3 `GND_ISO`; 4 not connected |
 | `J_BMS` | 2 x 3 | 1 Load disconnect; 2 Charge disconnect; 3 Pre-alarm; 4 input 4; 5 input 5; 6 `BMS_COM` |
 | `J_SPK_W`, `J_SPK_T` | 2 x 1 each | 1 +; 2 - |
+| `J_GPS` | JST GH, 10, side entry | the GPS port of Pixhawk-style modules (pin allocation of J3 of NXP's sensor expansion board): 1 `GPS_5V` (5 V out, 1 A fuse); 2 LPUART3 TX (module RX); 3 LPUART3 RX (module TX); 4 SCL and 5 SDA of LPI2C3 (the barometer's bus); 6, 7, 9 open (safety switch, its LED, buzzer); 8 3.3 V through 220 ohm; 10 GND |
 | `J_VED` | JST PH, 4 | as the SmartShunt's socket: 1 `VED_GND`; 2 RX into the SmartShunt; 3 TX out of it; 4 Power+ (supplies the isolator's pack side) |
 
 Other connectors: two RJ45 (network and VTX, marked on the silkscreen), USB-C device, USB-C host, USB-C debug, microSD, M.2 Key E with
-its standoff, LVDS header, 10-pin debug header, GNSS antenna connector, the four SOM
+its standoff, LVDS header, 10-pin debug header, the four SOM
 receptacles. With 12 V and the two bucks on `J_PDU`'s two supply pins the feed is up to
 about 8 A at 9 V: the pin rating and the fuse value are settled in `parts.md`.
 
@@ -349,12 +350,16 @@ about 8 A at 9 V: the pin rating and the fuse value are settled in `parts.md`.
 3. Board outline, mounting holes and connector edges are fixed with the placement
    study in Phase B2; target 130 x 100 mm or less. Pack side on one short edge; both Ethernet jacks,
    both USB-C and microSD on one long edge; `J_PDU`, `J_VTX` and the speakers on the other.
-4. The M.2 card lies beside the SOM, away from the GNSS antenna feed. The card in hand is
+4. The M.2 card lies beside the SOM. The card in hand is
    the variant with the printed antenna: 22 x 44 mm. The socket
    therefore sits so that the last 14 mm of the card overhang a board edge (preferred)
    or lie over an area with no copper and no parts, with 7.5 mm free above and below
    and no metal within 5 mm of the antenna. That edge carries no connector, standoff
    or cable next to the antenna. Nothing taller than 0.9 mm under the card.
+   Layout finding (2026-12-09): beside the SOM the card fits only upright at the upper
+   right with the antenna over the top edge. The standoff's pad must be on the board, so
+   about 10.5 mm overhang and the first 3.5 mm of the antenna lie over the card's own
+   ground screw, with nothing else there.
 5. The SOM's connectors are rated for 30 mating cycles in total. Moving the SOM between
    NXP's base board and this one is counted and kept to a minimum.
 

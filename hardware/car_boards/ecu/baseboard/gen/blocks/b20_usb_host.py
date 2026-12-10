@@ -13,10 +13,10 @@ for more at 9 V. A second resistor per pin, not fitted, raises it to 1.5 A. The 
 peak, then hiccup) is the protection against a short. If the enable pad cannot be driven, R2014 (not fitted) turns
 VBUS on whenever the SOM is up.
 
-Pin numbers: HRO TYPE-C-31-M-12 drawing; TI TPD4E05U06 (SLVSAC3) DQA package; TI TPS62933 (SLUSEA4D) p. 3 to 4.
+Pin numbers: HRO TYPE-C-31-M-12 drawing; TI TPD1E05U06 (SLVSBO7O) DPY package; TI TPS62933 (SLUSEA4D) p. 3 to 4.
 Values: calc/b20_usb_host.py.
 """
-from kit import NC, C, C0603, C1206, LED, R, TPT, add, block, group
+from kit import NC, C, C0603, C1206, ESD1, LED, R, TPT, add, block, group
 
 B = block(20, "USB host: USB-C socket on USB2, VBUS from its own buck, switched on when a device is seen on CC")
 
@@ -40,11 +40,8 @@ R("R2015", "18k", "USBH_CC1", "+3V3", B, dnp=True, lcsc="C25762", mpn="0402WGF18
        "the input fuse is raised")
 R("R2016", "18k", "USBH_CC2", "+3V3", B, dnp=True, lcsc="C25762", mpn="0402WGF1802TCE", mfr="UNI-ROYAL",
   spec="1%, 0402, not fitted: the 1.5 A option of the second CC pin, with R2015")
-add("U2001", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-    {1: "USB2_DP", 10: "USB2_DP", 2: "USB2_DN", 9: "USB2_DN", 4: "USBH_CC1", 7: "USBH_CC1", 5: "USBH_CC2",
-     6: "USBH_CC2", 3: "GND", 8: "GND"}, B, mpn="TPD4E05U06DQAR", mfr="Texas Instruments", lcsc="C138714",
-    spec="Four-line protection array at the socket, 0.5 pF per line, working voltage 5.5 V. Flow-through: pads 10, "
-         "9, 7, 6 carry the net of the pad opposite (1, 2, 4, 5)")
+for i, net in enumerate(["USB2_DP", "USB2_DN", "USBH_CC1", "USBH_CC2"]):
+    ESD1(f"D20{i + 2:02d}", net, B, "At the socket")
 R("R2003", "150k", "USBH_CC1", "USBH_CC1_SENSE", B, spec="1%, 0402 (CC1 divider, upper part)")
 R("R2004", "100k", "USBH_CC1_SENSE", "GND", B, spec="1%, 0402 (CC1 divider, lower part: the ADC sees 0.4 x CC1)")
 C("C2001", "10n", "USBH_CC1_SENSE", "GND", B, spec="at the ADC pin: 0.6 ms with the divider")
@@ -52,7 +49,7 @@ R("R2005", "150k", "USBH_CC2", "USBH_CC2_SENSE", B, spec="1%, 0402 (CC2 divider,
 R("R2006", "100k", "USBH_CC2_SENSE", "GND", B, spec="1%, 0402 (CC2 divider, lower part)")
 C("C2002", "10n", "USBH_CC2_SENSE", "GND", B, spec="at the ADC pin")
 group(B, "20.1  USB-C host socket: Rp for default USB power (1.5 A option), CC read by the SOM's ADC, protection",
-      ["J2001", "R2001", "R2015", "R2003", "R2004", "C2001", "R2002", "R2016", "R2005", "R2006", "C2002", "U2001"],
+      ["J2001", "R2001", "R2015", "R2003", "R2004", "C2001", "R2002", "R2016", "R2005", "R2006", "C2002", "D2002", "D2003", "D2004", "D2005"],
       note=["36 k: CC open 2.88 V, ADC 1.15 V.  Device (Rd 5.1 k): 0.40 V, ADC 0.16 V.  Active cable (Ra 1 k): 0.09 V, ADC 0.04 V.",
             "Software: VBUS on when one CC reads 0.08 to 0.30 V at the ADC (a device), off when both read above 0.8 V.",
             "USB2_DP / USB2_DN: 90 ohm pair straight to the SOM. ADC full scale 1.8 V; another source on CC gives 1.56 V at most."])

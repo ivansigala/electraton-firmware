@@ -1,7 +1,7 @@
 """Sheet 15: the microSD socket on uSDHC2 and the real-time clock on I2C1.
 
-microSD: the six card lines pass 0 ohm links at the SOM connector (places for series resistors) and two protection
-arrays at the socket. The card supply +3V3_SD is switched on the SOM. The card-detect switch closes to ground with a
+microSD: the six card lines pass 0 ohm links at the SOM connector (places for series resistors) and one protection
+diode per line at the socket. The card supply +3V3_SD is switched on the SOM. The card-detect switch closes to ground with a
 card in; its pull-up goes to NVCC_SD2, the supply of the SoC pad, which drops to 1.8 V in the fast modes. The lines
 have no pull-up on this board: the SoC's own pad pull-ups (12 to 72 kohm) are inside the 10 to 100 kohm the card
 interface asks for, as on NXP's base board.
@@ -12,7 +12,7 @@ is open drain and goes to a 1.8 V pad.
 
 Values: calc/b15_storage_clock.py. Part research: docs/parts.md sections 9 and 10.
 """
-from kit import C1206, NC, C, R, TPT, add, block, flag, group, symbol
+from kit import C1206, NC, C, ESD1, R, TPT, add, block, flag, group, symbol
 
 B = block(15, "Storage and clock: microSD socket on uSDHC2 with protection, real-time clock with backup cell")
 
@@ -40,18 +40,9 @@ R("R1507", "10k", "SD2_CD_N", "NVCC_SD2", B,
   spec="1%, 0402 (card-detect pull-up to the supply of the SoC pad, 1.8 or 3.3 V. 0.33 mA with a card in)")
 TPT("TP1502", "NVCC_SD2", B)
 
-_ESD = dict(mpn="TPD4E05U06DQAR", mfr="Texas Instruments", lcsc="C138714")
-_ESD_SPEC = ("Four-line protection array, 0.5 pF per line, working voltage 5.5 V, breakdown 6.5 V min, leakage 10 nA "
-             "max, IEC 61000-4-2 12 kV contact. Flow-through: pads 10, 9, 7, 6 have no internal connection and carry "
-             "the net of the pad opposite (1, 2, 4, 5), so each track crosses the package in a straight line. ")
-add("U1501", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-    {1: "SD2_DATA2_R", 10: "SD2_DATA2_R", 2: "SD2_DATA3_R", 9: "SD2_DATA3_R", 4: "SD2_CMD_R", 7: "SD2_CMD_R",
-     5: "SD2_CLK_R", 6: "SD2_CLK_R", 3: "GND", 8: "GND"}, B,
-    spec=_ESD_SPEC + "At the socket, on contacts 1, 2, 3 and 5", **_ESD)
-add("U1502", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-    {1: "SD2_DATA0_R", 10: "SD2_DATA0_R", 2: "SD2_DATA1_R", 9: "SD2_DATA1_R", 4: "SD2_CD_N", 7: "SD2_CD_N",
-     5: NC, 6: NC, 3: "GND", 8: "GND"}, B,
-    spec=_ESD_SPEC + "At the socket, on contacts 7, 8 and 9 (card detect); one line is spare", **_ESD)
+for i, (net, contact) in enumerate([("SD2_DATA2_R", 1), ("SD2_DATA3_R", 2), ("SD2_CMD_R", 3), ("SD2_CLK_R", 5),
+                                     ("SD2_DATA0_R", 7), ("SD2_DATA1_R", 8), ("SD2_CD_N", 9)]):
+    ESD1(f"D15{i + 1:02d}", net, B, f"At the socket, on contact {contact}")
 
 group(B, "15.1  microSD socket on uSDHC2: links at the SOM, card supply, card detect",
       ["J1501", "R1501", "R1502", "R1503", "R1504", "R1505", "R1506", "C1501", "C1502", "TP1501", "R1507", "TP1502"],
@@ -61,9 +52,9 @@ group(B, "15.1  microSD socket on uSDHC2: links at the SOM, card supply, card de
             "50 mV lost to 5 uA of pad leakage when open.",
             "+3V3_SD is switched on the SOM, 400 mA limit: 10 uF + 100 nF only (charging stays under 400 mA for any rise "
             "slower than 83 us)."])
-group(B, "15.2  Protection arrays at the socket (flow-through)", ["U1501", "U1502"],
-      note=["0.5 pF per line. A track of 80 mm and the array add about 10 pF to a line; host and tracks may have 30 pF.",
-            "Arrays follow the order of the socket's contacts: U1501 on 1, 2, 3, 5 and U1502 on 7, 8, 9."])
+group(B, "15.2  Protection at the socket, one diode per line", [f"D15{i:02d}" for i in range(1, 8)],
+      note=["0.42 pF per line. A track of 80 mm and the diode add about 10 pF to a line; host and tracks may have 30 pF.",
+            "Diodes in the order of the socket's contacts 1, 2, 3, 5, 7, 8, 9; ground via beside each diode's pad 2."])
 
 # --------------------------------------------------------------------------- real-time clock
 # KiCad's own symbol Timer_RTC:RV-3028-C7 has the same pin numbers. It is redrawn here only because the reference

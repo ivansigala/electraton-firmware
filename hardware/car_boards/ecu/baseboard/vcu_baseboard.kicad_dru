@@ -36,6 +36,48 @@
   (condition "A.memberOfFootprint('JP701') && B.memberOfFootprint('JP701')")
   (constraint clearance (min 0.2mm)))
 
+(rule module_chassis_pins_U601
+  (condition "A.memberOfFootprint('U601') && B.memberOfFootprint('U601') && A.NetClass != 'PackCAN' && B.NetClass != 'PackCAN'")
+  (constraint clearance (min 0.2mm)))
+
+(rule bridge_of_JP401
+  (condition "(A.memberOfFootprint('JP401') && A.NetName == '' && B.NetClass == 'PackCAN') || (B.memberOfFootprint('JP401') && B.NetName == '' && A.NetClass == 'PackCAN')")
+  (constraint clearance (min 0.2mm)))
+
+(rule bridge_of_JP401_other_domains
+  (condition "(A.memberOfFootprint('JP401') && A.NetName == '' && (B.NetClass == 'PackVED' || B.NetClass == 'PackBMS')) || (B.memberOfFootprint('JP401') && B.NetName == '' && (A.NetClass == 'PackVED' || A.NetClass == 'PackBMS'))")
+  (constraint clearance (min 1mm)))
+
+(rule ved_fallback_link_R711_entry
+  (condition "A.intersectsCourtyard('R711') && B.intersectsCourtyard('R711')")
+  (constraint clearance (min 0.2mm)))
+
+(rule ved_fallback_link_JP701_entry
+  (condition "A.intersectsCourtyard('JP701') && B.intersectsCourtyard('JP701')")
+  (constraint clearance (min 0.2mm)))
+
 (rule input_width
   (condition "A.NetClass == 'Input'")
   (constraint track_width (min 0.8mm)))
+
+(rule fine_pitch_U2002
+  (condition "A.intersectsCourtyard('U2002') && B.intersectsCourtyard('U2002')")
+  (constraint clearance (min 0.15mm)))
+
+(rule input_neck_U2002
+  (condition "A.NetClass == 'Input' && A.Type == 'Track' && A.intersectsCourtyard('U2002')")
+  (constraint track_width (min 0.25mm)))
+
+(rule pack_corner_screws
+  (condition "A.memberOfFootprint('H1701') || A.memberOfFootprint('H1703')")
+  (constraint hole_clearance (min 5.9mm)))
+
+(rule exposed_pads_solid
+  (condition "A.Type == 'Pad' && (A.memberOfFootprint('U201') || A.memberOfFootprint('U901')) && A.NetName == 'GND'")
+  (constraint zone_connection solid))
+
+# The strap resistors hang on the PHY-side ends of the RGMII receive lines; their stubs pass between
+# 0402 pads at 1 mm pitch (0.36 mm gap) at 0.127 mm with 0.1 mm to the pads.
+(rule strap_stub_between_pads
+  (condition "A.NetName == 'ETH_PHY_RD?' || A.NetName == 'ETH2_PHY_RD?'")
+  (constraint clearance (min 0.1mm)))
